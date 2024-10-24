@@ -1,0 +1,25 @@
+---
+default_target: groups-all
+
+params:
+  project: apothecary
+  python_version: "$PYTHON_VERSION"
+
+compiles:
+  - name: local
+    variables:
+      - local/variables
+    configs:
+      - local/configs
+
+includes:
+  - config/includes/python.yaml
+  - config/includes/license.yaml
+  - config/includes/funding.yaml
+
+groups:
+  - name: all
+    dependencies:
+      - groups-base-project
+      - groups-license
+      - groups-funding

@@ -1,0 +1,11 @@
+pylint
+flake8
+black
+ruff
+mypy
+isort
+yamllint
+yambs
+vmklib>=2.0.3
+sphinx
+sphinx-book-theme
