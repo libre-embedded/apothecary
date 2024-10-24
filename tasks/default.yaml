@@ -1,0 +1,11 @@
+---
+includes_left:
+  - package://runtimepy/server.yaml
+
+config:
+  iframe_dev:
+    paths: [/iframe_dev.html]
+
+app:
+  - apothecary.app.dev
+  - runtimepy.net.apps.wait_for_stop
