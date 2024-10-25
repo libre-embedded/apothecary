@@ -6,6 +6,14 @@ config:
   iframe_dev:
     paths: [/iframe_dev.html]
 
+port_overrides:
+  runtimepy_http_server: 8000
+
+factories:
+  - {name: apothecary.subprocess.task.Process}
+tasks:
+  - {name: process_dev, factory: process}
+
 app:
   - apothecary.app.dev
   - runtimepy.net.apps.wait_for_stop
