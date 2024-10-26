@@ -20,6 +20,7 @@ from vcorelib.platform import reconcile_platform
 
 # internal
 from apothecary import PKG_NAME
+from apothecary.libre_embedded.constants import LIBRE_BIN
 from apothecary.subprocess.enums import (
     ProcessAction,
     ProcessState,
@@ -54,7 +55,10 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
 
     # Sub classes should set these, need to make some dummy program for
     # testing.
-    exec_args: list[str] = ["ls", "-lat"]
+    exec_args: list[str] = [
+        str(LIBRE_BIN.joinpath("sample_program.py")),
+        "asdf",
+    ]
     exec_kwargs: dict[str, Any] = {}
 
     @property
@@ -90,6 +94,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         match action:
             case ProcessAction.START:
                 if self.current_state == ProcessState.RUNNING:
+                    # custom log-level channel for this
                     self.logger.warning("Couldn't 'start' - already running.")
                     return
 
@@ -97,6 +102,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
 
             case ProcessAction.KILL:
                 if self.current_state != ProcessState.RUNNING:
+                    # custom log-level channel for this
                     self.logger.warning("Couldn't 'kill' - not running.")
                     return
 
@@ -203,7 +209,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                     self.protocol.stdin.write_eof()
 
         self._setup_async_commands(
-            kill, start, restart, send_stdin, remind, write_eof
+            start, kill, restart, send_stdin, remind, write_eof
         )
 
         # Check for auto-start.
@@ -219,12 +225,12 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
             if self.protocol.exited.is_set():
                 self.protocol.transport.close()
 
+                # exit code, uptime?
+
                 # Clean up.
                 self.protocol = None
                 self.env.set("pid", -1)
                 self.env.set("state", "exited")
-
-                # exit code, uptime?
 
                 # Check that queues are 'None' ?
 
@@ -241,6 +247,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         queue = self.stdout_queue
         if queue is not None:
             while not queue.empty():
+                # byte stats here
                 data = queue.get_nowait()
                 if data:
                     for line in data.decode().splitlines():
@@ -253,6 +260,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         queue = self.stderr_queue
         if queue is not None:
             while not queue.empty():
+                # byte stats here
                 data = queue.get_nowait()
                 if data:
                     for line in data.decode().splitlines():

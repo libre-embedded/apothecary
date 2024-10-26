@@ -12,7 +12,7 @@ port_overrides:
 factories:
   - {name: apothecary.subprocess.task.Process}
 tasks:
-  - {name: process_dev, factory: process}
+  - {name: process_dev, factory: process, period_s: 0.1}
 
 app:
   - apothecary.app.dev
