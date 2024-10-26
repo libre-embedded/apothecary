@@ -9,12 +9,12 @@ from email.message import EmailMessage
 import smtplib
 from typing import Iterator
 
+# third-party
+from markdown import markdown
+
 # internal
 from apothecary.libre_embedded import BOT_ADDRESS, EMAIL_SERVER
 from apothecary.libre_embedded.ssl import SSL_HOSTNAME, ssl_context
-
-# third-party
-from markdown import markdown
 
 # SAMPLE_MARKDOWN = """\
 # # Libre Embedded

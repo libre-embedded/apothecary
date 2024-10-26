@@ -4,4 +4,5 @@ version: "{{major}}.{{minor}}.{{patch}}"
 description: Top shelf.
 
 requirements: []
-dev_requirements: []
+dev_requirements:
+  - types-markdown
