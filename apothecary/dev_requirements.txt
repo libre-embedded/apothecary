@@ -9,3 +9,4 @@ yambs
 vmklib>=2.0.3
 sphinx
 sphinx-book-theme
+types-markdown

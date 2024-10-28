@@ -5,9 +5,11 @@ A module implementing libre-embedded specific SSL interfaces.
 # built-in
 import ssl
 
-SSL_CERT = "/opt/libre-embedded/site.cert"
-SSL_KEY = "/opt/libre-embedded/site.key"
+# internal
+from apothecary.libre_embedded.constants import LIBRE
 
+SSL_CERT = str(LIBRE.joinpath("site.cert"))
+SSL_KEY = str(LIBRE.joinpath("site.key"))
 SSL_HOSTNAME = "vaughnkottler.com"
 
 
