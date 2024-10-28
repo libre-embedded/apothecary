@@ -15,6 +15,7 @@ from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
 from runtimepy.net.arbiter import AppInfo
 from runtimepy.net.arbiter.task import ArbiterTask, TaskFactory
 from runtimepy.subprocess.protocol import RuntimepySubprocessProtocol
+from vcorelib.math import from_nanos, metrics_time_ns
 from vcorelib.paths.find import PACKAGE_SEARCH
 from vcorelib.platform import reconcile_platform
 
@@ -61,6 +62,10 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
     ]
     exec_kwargs: dict[str, Any] = {}
 
+    # Whether or not to automatically start this process (i.e. on first task
+    # iteration).
+    auto_start: bool = True
+
     @property
     def current_state(self) -> ProcessState:
         """Get the current process state."""
@@ -87,21 +92,32 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         # Update state.
         self.env.set("state", "running")
         self.env.set("pid", self.protocol.pid)
+        self.env.set("uptime", 0.0)
 
     async def handle_action(self, action: ProcessAction) -> None:
         """Handle a process action."""
 
+        is_running = self.current_state == ProcessState.RUNNING
+
         match action:
             case ProcessAction.START:
-                if self.current_state == ProcessState.RUNNING:
+                if is_running:
                     # custom log-level channel for this
                     self.logger.warning("Couldn't 'start' - already running.")
                     return
 
                 await self._start_process()
 
+            case ProcessAction.SEND_EOF:
+                if self.protocol is not None:
+                    if self.protocol.stdin.can_write_eof():
+                        self.logger.info(
+                            "Writing EOF to %d.", self.protocol.pid
+                        )
+                        self.protocol.stdin.write_eof()
+
             case ProcessAction.KILL:
-                if self.current_state != ProcessState.RUNNING:
+                if not is_running:
                     # custom log-level channel for this
                     self.logger.warning("Couldn't 'kill' - not running.")
                     return
@@ -112,14 +128,16 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                     "kill_signal",
                     resolve_enum=False,
                 )
+                pid = self.protocol.pid
                 self.logger.info(
-                    "Sending signal %d (%s) to",
+                    "Sending signal %d (%s) to %d.",
                     sig,
                     self.env.value("kill_signal"),
+                    pid,
                 )
 
                 # Send signal.
-                os.kill(self.protocol.pid, sig)
+                os.kill(pid, sig)
 
             case _:
                 self.logger.error("Action '%s' not handled.", action)
@@ -132,7 +150,26 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         self.stdout_queue = None
         self.stderr_queue = None
         self.protocol = None
+
         self.actions = []
+        if self.auto_start:
+            self.actions.append(ProcessAction.START)
+
+        # Allow controlling log levels for each output.
+        self.env.int_channel(
+            "stdout_level",
+            enum="LogLevel",
+            commandable=True,
+            description="Log level for stdout received.",
+        )
+        self.env.set("stdout_level", "info")
+        self.env.int_channel(
+            "stderr_level",
+            enum="LogLevel",
+            commandable=True,
+            description="Log level for stderr received.",
+        )
+        self.env.set("stderr_level", "info")
 
         self.env.int_channel(
             "state",
@@ -145,6 +182,12 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         )
         self.env.set("pid", -1)
 
+        self.env.int_channel(
+            "exit_code",
+            "int32",
+            description="Process's most recent exit code.",
+        )
+
         register_signals(self.env.enums)
         self.env.int_channel(
             "kill_signal",
@@ -154,16 +197,11 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
             description="Signal that will be sent for 'kill' commands.",
         )
 
-        self.env.int_channel(
-            "start_time_ns",
-            "uint64",
-            description="Nanosecond timestamp that the process started.",
+        self.env.float_channel(
+            "uptime",
+            "double",
+            description="Uptime in seconds that the process has been running.",
         )
-
-        # start time
-        # elapsed time
-        # pid
-        # latest exit code
 
         # process stats (where can we get this?)
 
@@ -189,8 +227,11 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                 self.logger.warning("Couldn't 'send_stdin' - not running.")
                 return
 
-            # should just handle this right here
-            print(args)
+            # Handle stdin.
+            to_send = " ".join(args.extra)
+            assert self.protocol is not None
+            self.logger.info("Sending '%s' to stdin.", to_send)
+            self.protocol.stdin.write(to_send.encode())
 
         async def remind(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Handle a 'remind' command."""
@@ -202,17 +243,30 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
             _: Namespace, __: Optional[FieldOrChannel]
         ) -> None:
             """Handle a 'write_eof' command."""
-
-            if self.protocol is not None:
-                if self.protocol.stdin.can_write_eof():
-                    self.logger.info("Writing EOF to %d.", self.protocol.pid)
-                    self.protocol.stdin.write_eof()
+            self.actions.append(ProcessAction.SEND_EOF)
 
         self._setup_async_commands(
             start, kill, restart, send_stdin, remind, write_eof
         )
 
-        # Check for auto-start.
+    def _handle_exit(self) -> None:
+        """Handle process exit detection."""
+
+        assert self.protocol is not None
+
+        # Clean up.
+        self.env.set(
+            "exit_code",
+            self.protocol.transport.get_returncode(),  # type: ignore
+        )
+        self.env.set("pid", -1)
+        self.env.set("state", "exited")
+
+        # Discard protocol instance.
+        self.protocol.transport.close()
+        self.protocol = None
+
+        # Check that queues are 'None' ?
 
     async def dispatch(self) -> bool:
         """Dispatch an iteration of this task."""
@@ -223,22 +277,33 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         if self.current_state == ProcessState.RUNNING:
             assert self.protocol is not None
             if self.protocol.exited.is_set():
-                self.protocol.transport.close()
-
-                # exit code, uptime?
-
-                # Clean up.
-                self.protocol = None
-                self.env.set("pid", -1)
-                self.env.set("state", "exited")
-
-                # Check that queues are 'None' ?
+                self._handle_exit()
+            else:
+                # Update uptime.
+                self.env.set(
+                    "uptime",
+                    from_nanos(metrics_time_ns() - self.protocol.start_time),
+                )
 
         # Only process one action per iteration.
         if self.actions:
             await self.handle_action(self.actions.pop(0))
 
         return True
+
+    async def stop_extra(self) -> None:
+        """Extra actions to perform when this task is stopping."""
+
+        # Kill the process if it's running.
+        if self.current_state == ProcessState.RUNNING:
+            self.actions.append(ProcessAction.SEND_EOF)
+
+            # Reset kill value to some default here as well?
+            self.actions.append(ProcessAction.KILL)
+
+        # Ensure all actions are serviced.
+        while self.actions:
+            await self.dispatch()
 
     def _poll_queues(self) -> None:
         """Poll stdout and stderr queues."""
@@ -251,7 +316,15 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                 data = queue.get_nowait()
                 if data:
                     for line in data.decode().splitlines():
-                        self.logger.info("stdout - %s", line)
+                        self.logger.log(
+                            int(
+                                self.env.value(
+                                    "stdout_level", resolve_enum=False
+                                )
+                            ),
+                            "stdout - %s",
+                            line,
+                        )
                 else:
                     self.logger.info("'stdout' ended.")
                     self.stdout_queue = None
@@ -264,7 +337,15 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                 data = queue.get_nowait()
                 if data:
                     for line in data.decode().splitlines():
-                        self.logger.info("stderr - %s", line)
+                        self.logger.log(
+                            int(
+                                self.env.value(
+                                    "stderr_level", resolve_enum=False
+                                )
+                            ),
+                            "stderr - %s",
+                            line,
+                        )
                 else:
                     self.logger.info("'stderr' ended.")
                     self.stderr_queue = None

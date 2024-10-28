@@ -27,6 +27,7 @@ class ProcessAction(RuntimeIntEnum):
 
     START = 1
     KILL = 2
+    SEND_EOF = 3
 
 
 def register_int_enum(enums: EnumRegistry, enum: type[IntEnum]) -> RuntimeEnum:
