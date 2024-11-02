@@ -12,6 +12,7 @@ port_overrides:
 
 structs:
   - {name: gc, factory: GcStruct}
+  - {name: tm, factory: TracemallocStruct}
 
 tasks:
   - name: process_dev

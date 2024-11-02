@@ -1,4 +1,5 @@
 ---
 factories:
   - {name: apothecary.subprocess.task.Process}
-  - {name: apothecary.python.GcStruct}
+  - {name: apothecary.python.gc.GcStruct}
+  - {name: apothecary.python.tracemalloc.TracemallocStruct}
