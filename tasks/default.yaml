@@ -11,6 +11,11 @@ port_overrides:
 
 factories:
   - {name: apothecary.subprocess.task.Process}
+  - {name: apothecary.python.GcStruct}
+
+structs:
+  - {name: gc, factory: GcStruct}
+
 tasks:
   - name: process_dev
     factory: process
