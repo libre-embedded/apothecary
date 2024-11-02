@@ -1,0 +1,4 @@
+---
+factories:
+  - {name: apothecary.subprocess.task.Process}
+  - {name: apothecary.python.GcStruct}

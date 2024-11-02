@@ -1,6 +1,7 @@
 ---
 includes_left:
   - package://runtimepy/server.yaml
+  - factories.yaml
 
 config:
   iframe_dev:
@@ -8,10 +9,6 @@ config:
 
 port_overrides:
   runtimepy_http_server: 8000
-
-factories:
-  - {name: apothecary.subprocess.task.Process}
-  - {name: apothecary.python.GcStruct}
 
 structs:
   - {name: gc, factory: GcStruct}
