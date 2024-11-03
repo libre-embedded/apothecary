@@ -7,7 +7,7 @@ https://docs.python.org/3/library/tracemalloc.html
 # built-in
 from contextlib import contextmanager
 import tracemalloc
-from typing import Iterator
+from typing import Iterator, Optional
 
 # third-party
 from runtimepy.net.arbiter.info import RuntimeStruct
@@ -27,7 +27,7 @@ def tracemalloc_running(nframe: int = 1) -> Iterator[tracemalloc.Snapshot]:
 class TracemallocStruct(RuntimeStruct):
     """A struct implementing a runtime interface to tracemalloc."""
 
-    prev_snapshot: tracemalloc.Snapshot
+    prev_snapshot: Optional[tracemalloc.Snapshot]
 
     def init_env(self) -> None:
         """Initialize this sample environment."""
@@ -48,9 +48,7 @@ class TracemallocStruct(RuntimeStruct):
         )
 
         # Initialize.
-        self.prev_snapshot = self.app.stack.enter_context(
-            tracemalloc_running()
-        )
+        self.prev_snapshot = None
 
     def handle_diff(self, diff: tracemalloc.StatisticDiff) -> None:
         """Log diffs."""
@@ -76,20 +74,29 @@ class TracemallocStruct(RuntimeStruct):
         updates to this struct's environment.
         """
 
-        # Write to environment.
-        self.env.set(
-            "tracemalloc_memory", tracemalloc.get_tracemalloc_memory()
-        )
-        current, peak = tracemalloc.get_traced_memory()
-        self.env.set("current", current)
-        self.env.set("peak", peak)
-        self.env.set("traceback_limit", tracemalloc.get_traceback_limit())
+        if tracemalloc.is_tracing():
+            curr = tracemalloc.take_snapshot()
 
-        curr = tracemalloc.take_snapshot()
+            # Don't trace while analyzing.
+            tracemalloc.stop()
 
-        for diff in curr.compare_to(
-            self.prev_snapshot, "lineno", cumulative=True
-        ):
-            self.handle_diff(diff)
+            # Write to environment.
+            self.env.set(
+                "tracemalloc_memory", tracemalloc.get_tracemalloc_memory()
+            )
+            current, peak = tracemalloc.get_traced_memory()
+            self.env.set("current", current)
+            self.env.set("peak", peak)
+            self.env.set("traceback_limit", tracemalloc.get_traceback_limit())
 
-        self.prev_snapshot = curr
+            if self.prev_snapshot is not None:
+                for diff in curr.compare_to(
+                    self.prev_snapshot, "lineno", cumulative=True
+                ):
+                    self.handle_diff(diff)
+
+            self.prev_snapshot = curr
+
+        # Start tracing.
+        if not tracemalloc.is_tracing():
+            tracemalloc.start()
