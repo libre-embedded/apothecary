@@ -15,6 +15,7 @@ from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
 from runtimepy.net.arbiter import AppInfo
 from runtimepy.net.arbiter.task import ArbiterTask, TaskFactory
 from runtimepy.subprocess.protocol import RuntimepySubprocessProtocol
+from vcorelib.logging import LoggerType
 from vcorelib.math import from_nanos, metrics_time_ns
 from vcorelib.paths.find import PACKAGE_SEARCH
 from vcorelib.platform import reconcile_platform
@@ -33,14 +34,20 @@ if PKG_NAME not in PACKAGE_SEARCH:
     PACKAGE_SEARCH.insert(0, PKG_NAME)
 
 
-async def runtimepy_exec(*args: str, **kwargs) -> RuntimepySubprocessProtocol:
+async def runtimepy_exec(
+    logger: LoggerType, *args: str, **kwargs
+) -> RuntimepySubprocessProtocol:
     """Create a subprocess-protocol instance for an 'exec' invocation."""
 
     program, list_args = reconcile_platform(args[0], args[1:])
 
+    as_list = [program, *list_args]
+
+    logger.info("exec=['%s']", "', '".join(as_list))
+
     return (
         await get_running_loop().subprocess_exec(
-            RuntimepySubprocessProtocol, program, *list_args, **kwargs
+            RuntimepySubprocessProtocol, *as_list, **kwargs
         )
     )[1]
 
@@ -84,7 +91,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         self.stdout_queue = Queue()
         self.stderr_queue = Queue()
         self.protocol = await runtimepy_exec(
-            *self.exec_args, **self.exec_kwargs
+            self.logger, *self.exec_args, **self.exec_kwargs
         )
         self.protocol.stdout_queue = self.stdout_queue
         self.protocol.stderr_queue = self.stderr_queue
@@ -254,11 +261,12 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
 
         assert self.protocol is not None
 
+        code = self.protocol.transport.get_returncode()
+
+        self.logger.info("Exit code: %d.", code)
+
         # Clean up.
-        self.env.set(
-            "exit_code",
-            self.protocol.transport.get_returncode(),  # type: ignore
-        )
+        self.env.set("exit_code", code)  # type: ignore
         self.env.set("pid", -1)
         self.env.set("state", "exited")
 
@@ -326,7 +334,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                             line,
                         )
                 else:
-                    self.logger.info("'stdout' ended.")
+                    self.logger.debug("'stdout' ended.")
                     self.stdout_queue = None
 
         # Handle stderr.
@@ -347,7 +355,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                             line,
                         )
                 else:
-                    self.logger.info("'stderr' ended.")
+                    self.logger.debug("'stderr' ended.")
                     self.stderr_queue = None
 
 

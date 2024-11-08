@@ -6,3 +6,4 @@ description: Top shelf.
 requirements: []
 dev_requirements:
   - types-markdown
+  - setuptools-wrapper

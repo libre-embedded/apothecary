@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta:__legacy__"
 
 [project]
 name = "apothecary"
-version = "0.1.0"
+version = "0.1.1"
 description = "Top shelf."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -36,5 +36,6 @@ test = [
   "vmklib>=2.0.3",
   "sphinx",
   "sphinx-book-theme",
-  "types-markdown"
+  "types-markdown",
+  "setuptools-wrapper"
 ]
