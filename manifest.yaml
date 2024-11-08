@@ -20,6 +20,6 @@ includes:
 groups:
   - name: all
     dependencies:
-      - groups-base-project
+      - groups-python-package-renders
       - groups-license
       - groups-funding
