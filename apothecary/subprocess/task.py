@@ -67,6 +67,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         str(LIBRE_BIN.joinpath("sample_program.py")),
         "asdf",
     ]
+    extra_exec_args: list[str]
     exec_kwargs: dict[str, Any] = {}
 
     # Whether or not to automatically start this process (i.e. on first task
@@ -91,7 +92,10 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         self.stdout_queue = Queue()
         self.stderr_queue = Queue()
         self.protocol = await runtimepy_exec(
-            self.logger, *self.exec_args, **self.exec_kwargs
+            self.logger,
+            *self.exec_args,
+            *self.extra_exec_args,
+            **self.exec_kwargs,
         )
         self.protocol.stdout_queue = self.stdout_queue
         self.protocol.stderr_queue = self.stderr_queue
@@ -154,11 +158,23 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
 
         await super().init(app)
 
+        self.extra_exec_args = [
+            str(x)
+            for x in self.config.get(  # type: ignore
+                "extra_exec_args",
+                [],
+            )
+        ]
+
         self.stdout_queue = None
         self.stderr_queue = None
         self.protocol = None
 
         self.actions = []
+        self.auto_start = self.config.get(  # type: ignore
+            "auto_start",
+            self.auto_start,
+        )
         if self.auto_start:
             self.actions.append(ProcessAction.START)
 
