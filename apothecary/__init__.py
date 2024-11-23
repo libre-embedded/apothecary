@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
 # version=3.1.4
-# hash=56d4c64aad38cf212ff7e37e8fee29b0
+# hash=2b73401b58b80ba11c1d7cb8151f53e0
 # =====================================
 
 """
@@ -10,4 +10,4 @@ Useful defaults and other package metadata.
 
 DESCRIPTION = "Top shelf."
 PKG_NAME = "apothecary"
-VERSION = "0.1.2"
+VERSION = "0.1.3"

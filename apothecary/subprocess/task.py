@@ -15,6 +15,7 @@ from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
 from runtimepy.net.arbiter import AppInfo
 from runtimepy.net.arbiter.task import ArbiterTask, TaskFactory
 from runtimepy.subprocess.protocol import RuntimepySubprocessProtocol
+from vcorelib.dict.env import list_resolve_env_vars
 from vcorelib.logging import LoggerType
 from vcorelib.math import from_nanos, metrics_time_ns
 from vcorelib.paths.find import PACKAGE_SEARCH
@@ -69,6 +70,7 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
     ]
     extra_exec_args: list[str]
     exec_kwargs: dict[str, Any] = {}
+    os_env: dict[str, str]
 
     # Whether or not to automatically start this process (i.e. on first task
     # iteration).
@@ -91,10 +93,12 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
 
         self.stdout_queue = Queue()
         self.stderr_queue = Queue()
+
         self.protocol = await runtimepy_exec(
             self.logger,
-            *self.exec_args,
-            *self.extra_exec_args,
+            *list_resolve_env_vars(
+                [*self.exec_args, *self.extra_exec_args], env=self.os_env
+            ),
             **self.exec_kwargs,
         )
         self.protocol.stdout_queue = self.stdout_queue
@@ -157,6 +161,11 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
         """Initialize this task with application information."""
 
         await super().init(app)
+
+        # Load environment variables.
+        self.os_env = {key: str(val) for key, val in self.app.ports.items()}
+        self.os_env.update(self.config.get("env", {}))  # type: ignore
+        self.logger.info("env=%s", self.os_env)
 
         self.extra_exec_args = [
             str(x)
