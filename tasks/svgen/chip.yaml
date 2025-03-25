@@ -1,0 +1,83 @@
+---
+theme: bootstrap
+
+body: {color: scss.dark}
+pins: {color: scss.gray-700}
+symbol: {color: scss.gray-300}
+circle: {color: scss.gray-500}
+
+debug: true
+
+variants:
+  - name: light-circle
+    data:
+      background: {color: scss.light}
+      scale: &scale 0.66667
+
+  - name: dark1
+    data:
+      symbol: &dark_symbol1 {color: scss.gray-500}
+      circle: &dark_circle1 {color: scss.gray-800}
+      background: &dark_background {color: scss.dark}
+
+  - name: dark2
+    data: &dark2
+      symbol: &dark_symbol2 {color: scss.gray-300}
+      circle: &dark_circle2 {color: scss.gray-600}
+      background: *dark_background
+
+  - name: dark1-circle
+    data:
+      scale: *scale
+      symbol: *dark_symbol1
+      circle: *dark_circle1
+      background: *dark_background
+
+  - name: dark2-circle
+    data:
+      scale: *scale
+      symbol: *dark_symbol2
+      circle: *dark_circle2
+      background: *dark_background
+
+  - name: 16x10
+    data:
+      width: 1920
+      height: 1200
+      columns: 3
+      rows: 2
+      scale: *scale
+      symbol: *dark_symbol1
+      circle: *dark_circle1
+      background: *dark_background
+      at_coordinate:
+        "0":
+          "1": *dark2
+        "1":
+          "0": *dark2
+        "2":
+          "1": *dark2
+
+  - name: 21x9
+    data:
+      width: 3440
+      height: 1440
+      columns: 5
+      rows: 3
+      scale: *scale
+      symbol: *dark_symbol1
+      circle: *dark_circle1
+      background: *dark_background
+      at_coordinate:
+        "0":
+          "1": *dark2
+        "1":
+          "0": *dark2
+          "2": *dark2
+        "2":
+          "1": *dark2
+        "3":
+          "0": *dark2
+          "2": *dark2
+        "4":
+          "1": *dark2
