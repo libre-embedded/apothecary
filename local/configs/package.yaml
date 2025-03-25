@@ -3,7 +3,9 @@ name: apothecary
 version: "{{major}}.{{minor}}.{{patch}}"
 description: Top shelf.
 
-requirements: []
+requirements:
+  - runtimepy
+  - svgen
 dev_requirements:
   - types-markdown
   - setuptools-wrapper
