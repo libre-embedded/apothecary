@@ -3,60 +3,75 @@ theme: bootstrap
 
 body: {color: scss.dark}
 pins: {color: scss.gray-700}
-symbol: {color: scss.gray-300}
-circle: {color: scss.gray-500}
+
+symbol: &symbol {color: scss.gray-300}
+circle: &circle {color: scss.gray-600}
 
 debug: true
 
 variants:
+  - name: light
+    data: &light
+      symbol: *symbol
+      circle: *circle
+
   - name: light-circle
     data:
       background: {color: scss.light}
       scale: &scale 0.66667
 
-  - name: dark1
+  - name: dark
     data:
-      symbol: &dark_symbol1 {color: scss.gray-500}
-      circle: &dark_circle1 {color: scss.gray-800}
+      symbol: &dark_symbol {color: scss.gray-500}
+      circle: &dark_circle {color: scss.gray-800}
       background: &dark_background {color: scss.dark}
 
-  - name: dark2
-    data: &dark2
-      symbol: &dark_symbol2 {color: scss.gray-300}
-      circle: &dark_circle2 {color: scss.gray-600}
-      background: *dark_background
-
-  - name: dark1-circle
+  - name: dark-circle
     data:
       scale: *scale
-      symbol: *dark_symbol1
-      circle: *dark_circle1
-      background: *dark_background
-
-  - name: dark2-circle
-    data:
-      scale: *scale
-      symbol: *dark_symbol2
-      circle: *dark_circle2
+      symbol: *dark_symbol
+      circle: *dark_circle
       background: *dark_background
 
   - name: 16x10
     data:
       width: 1920
       height: 1200
-      columns: 3
+      columns: 4
       rows: 2
       scale: *scale
-      symbol: *dark_symbol1
-      circle: *dark_circle1
+      symbol: *dark_symbol
+      circle: *dark_circle
       background: *dark_background
       at_coordinate:
         "0":
-          "1": *dark2
+          "1": *light
         "1":
-          "0": *dark2
+          "0": *light
         "2":
-          "1": *dark2
+          "1": *light
+        "3":
+          "0": *light
+
+  - name: 16x9
+    data:
+      width: 1920
+      height: 1080
+      columns: 4
+      rows: 2
+      scale: *scale
+      symbol: *dark_symbol
+      circle: *dark_circle
+      background: *dark_background
+      at_coordinate:
+        "0":
+          "1": *light
+        "1":
+          "0": *light
+        "2":
+          "1": *light
+        "3":
+          "0": *light
 
   - name: 21x9
     data:
@@ -65,19 +80,19 @@ variants:
       columns: 5
       rows: 3
       scale: *scale
-      symbol: *dark_symbol1
-      circle: *dark_circle1
+      symbol: *dark_symbol
+      circle: *dark_circle
       background: *dark_background
       at_coordinate:
         "0":
-          "1": *dark2
+          "1": *light
         "1":
-          "0": *dark2
-          "2": *dark2
+          "0": *light
+          "2": *light
         "2":
-          "1": *dark2
+          "1": *light
         "3":
-          "0": *dark2
-          "2": *dark2
+          "0": *light
+          "2": *light
         "4":
-          "1": *dark2
+          "1": *light
