@@ -324,6 +324,11 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
 
         return True
 
+    @property
+    def running(self) -> bool:
+        """Determine if the underlying process is still running."""
+        return self.protocol is not None and not self.protocol.exited.is_set()
+
     async def stop_extra(self) -> None:
         """Extra actions to perform when this task is stopping."""
 

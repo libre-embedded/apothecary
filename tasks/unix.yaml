@@ -1,0 +1,15 @@
+---
+includes:
+  - package://runtimepy/server.yaml
+
+factories:
+  - {name: apothecary.subprocess.wigwam.Wigwam}
+port_overrides:
+  runtimepy_http_server: 8000
+
+app: apothecary.subprocess.wigwam.unix.dev
+
+tasks:
+  - name: unix_dev
+    factory: wigwam
+    period_s: 0.1
