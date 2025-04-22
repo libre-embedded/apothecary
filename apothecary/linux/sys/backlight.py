@@ -5,6 +5,7 @@ A module implementing interfaces related to backlight controllers for Linux.
 # third-party
 from runtimepy.channel.environment import ChannelEnvironment
 from runtimepy.primitives import Uint8
+from runtimepy.ui.controls import make_slider
 from vcorelib.logging import LoggerType
 
 # internal
@@ -31,14 +32,18 @@ class Backlight(SysClass):
             #
             # prim.register_callback(bl_power_handler)
 
-            # How should this be used?
-            # max_brightness = 255
-            # print(await self.read_int("max_brightness"))
-
             # Setup 'brightness'.
             name = "brightness"
             brightness = Uint8(value=await self.read_int(name))
-            env.int_channel(name, kind=brightness, commandable=True)
+
+            max_val = await self.read_int("max_brightness")
+
+            env.int_channel(
+                name,
+                kind=brightness,
+                commandable=True,
+                controls=make_slider(1, max_val, max_val - 1),
+            )
 
             def brightness_handler(_: int, curr: int) -> None:
                 """Handle setting the 'brightness' attribute."""
