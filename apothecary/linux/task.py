@@ -3,14 +3,19 @@ A module implementing a Linux housekeeping task.
 """
 
 # built-in
+from argparse import Namespace
 import asyncio
 import os
 from pathlib import Path
+from typing import Optional
 
 # third-party
+from runtimepy.channel.environment.command import FieldOrChannel
+from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
 from runtimepy.mixins.logging import LogCaptureMixin
 from runtimepy.net.arbiter import AppInfo
 from runtimepy.net.arbiter.task import ArbiterTask, TaskFactory
+from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.linux.keyboard import setup_keyboard_toggle
@@ -24,7 +29,12 @@ from apothecary.linux.sys.thermal import setup_thermal_controllers
 from apothecary.util import AsyncPollable
 
 
-class LinuxTask(ArbiterTask, LogCaptureMixin):
+def is_rpi() -> bool:
+    """Check if this platform is a Raspberry Pi."""
+    return "rpi" in os.uname().release
+
+
+class LinuxTask(ArbiterTask, LogCaptureMixin, AsyncCommandProcessingMixin):
     """A base raspberry pi housekeeping task."""
 
     to_poll: list[AsyncPollable]
@@ -43,6 +53,24 @@ class LinuxTask(ArbiterTask, LogCaptureMixin):
         for daemon in self.config.get("wait_for_daemons", []):  # type: ignore
             while not await pgrep(self.logger, daemon):
                 await asyncio.sleep(0.5)
+
+        async def hide_mouse(
+            _: Namespace, __: Optional[FieldOrChannel]
+        ) -> None:
+            """Hide mouse on current Raspberry Pi platform."""
+
+            await run_command(
+                self.logger,
+                "/usr/local/bin/wlrctl",
+                "pointer",
+                "move",
+                "-1280",
+                "800",
+                env={"XDG_RUNTIME_DIR": "/run/user/1000"},
+            )
+
+        if is_rpi():
+            self._setup_async_commands(hide_mouse)
 
         # Register Linux integrations.
         await setup_keyboard_toggle(self.logger, self.env)
