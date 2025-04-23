@@ -20,7 +20,7 @@ class Backlight(SysClass):
     async def init_env(self, env: ChannelEnvironment) -> None:
         """Initialize a channel environment for backlight control."""
 
-        with env.names_pushed(self.path.name):
+        with env.names_pushed("ctl", self.path.name):
             # Setup 'bl_power'.
             # name = "bl_power"
             # prim = Bool(value=await self.read_bool(name))
