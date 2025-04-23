@@ -14,6 +14,7 @@ from runtimepy.net.arbiter.task import ArbiterTask, TaskFactory
 
 # internal
 from apothecary.linux.keyboard import setup_keyboard_toggle
+from apothecary.linux.pid import pgrep
 from apothecary.linux.proc.loadavg import setup_loadavg
 from apothecary.linux.proc.meminfo import setup_meminfo
 from apothecary.linux.proc.stat import setup_stat
@@ -36,6 +37,12 @@ class LinuxTask(ArbiterTask, LogCaptureMixin):
 
         await super().init(app)
         self.to_poll = []
+
+        # Wait for daemons to start if requested.
+        daemon: str
+        for daemon in self.config.get("wait_for_daemons", []):  # type: ignore
+            while not await pgrep(self.logger, daemon):
+                await asyncio.sleep(0.5)
 
         # Register Linux integrations.
         await setup_keyboard_toggle(self.logger, self.env)
