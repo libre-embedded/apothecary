@@ -30,8 +30,11 @@ from apothecary.util import AsyncPollable
 
 
 def is_rpi() -> bool:
-    """Check if this platform is a Raspberry Pi."""
-    return "rpi" in os.uname().release
+    """
+    Check if this platform is a Raspberry Pi (currently relies on hostname
+    convention).
+    """
+    return "rpi" in os.uname().nodename
 
 
 class LinuxTask(ArbiterTask, LogCaptureMixin, AsyncCommandProcessingMixin):
