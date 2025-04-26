@@ -67,6 +67,20 @@ variants:
         "1":
           "0": *light
 
+  - name: 4x1
+    data:
+      width: 1600
+      height: 400
+      columns: 3
+      rows: 1
+      scale: *scale
+      symbol: *dark_symbol
+      circle: *dark_circle
+      background: *dark_background
+      at_coordinate:
+        "1":
+          "0": *light
+
   - name: 16x9
     data:
       width: 1920
