@@ -33,26 +33,6 @@ variants:
       circle: *dark_circle
       background: *dark_background
 
-  - name: 80x33
-    data:
-      width: 800
-      height: 330
-      scale: *scale
-      symbol: *symbol
-      circle: *circle
-      # should have a clear background variant
-      background: *dark_background
-      text:
-        - text: Embedded
-          x: 400
-          y: 180
-          size: 4em
-
-        - text: Libre
-          x: 5
-          y: 180
-          size: 4em
-
   - name: 16x10
     data:
       width: 1920

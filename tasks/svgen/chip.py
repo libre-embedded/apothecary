@@ -9,10 +9,8 @@ from typing import Any
 # third-party
 from svgen.attribute.viewbox import ViewBox
 from svgen.cartesian import UNITY
-from svgen.cartesian.point import Point
 from svgen.cartesian.rectangle import Rectangle
 from svgen.element import Element
-from svgen.element.style import Style
 from svgen.shapes.chip import add_chip
 from vcorelib.dict import MergeStrategy, merge
 
@@ -59,10 +57,6 @@ def compose_index(
     )
 
 
-class Text(Element):
-    """A text element."""
-
-
 def compose(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
     """An example function for composing a document."""
 
@@ -107,22 +101,5 @@ def compose(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
             box,
             box_scale,
         )
-
-    result.append(Style.cascadia_font())
-
-    # Add text elements.
-    for text in configs["text"]:
-        loc = Point(x=text.get("x", 0.0), y=text.get("y", 0.0))
-        elem = Text(text=text["text"], attrib=[loc.x_attr, loc.y_attr])
-
-        elem.style.add(
-            {
-                "font-size": text.get("size", "1em"),
-                "font-family": text.get("family", "CascadiaCode"),
-            }
-        )
-        elem.style.add_color(text.get("color", configs["symbol"]["color"]))
-
-        result.append(elem)
 
     return result
