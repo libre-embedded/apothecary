@@ -8,6 +8,8 @@ version = "0.1.8"
 description = "Top shelf."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
   {name = "Vaughn Kottler", email = "vaughn@libre-embedded.com"}
 ]
@@ -18,8 +20,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Operating System :: POSIX :: Linux",
   "Operating System :: Unix",
-  "Development Status :: 5 - Production/Stable",
-  "License :: OSI Approved :: MIT License"
+  "Development Status :: 5 - Production/Stable"
 ]
 dynamic = ["dependencies"]
 

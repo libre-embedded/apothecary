@@ -38,7 +38,6 @@ def compose_index(
     box = box.to_square(box_scale)
 
     # Create the base chip.
-    # chip_elems, body = add_chip(box, circle_config, body_config, pin_config)
     chip_elems, body = add_chip(
         box,
         body_color=body_config["color"],
@@ -68,6 +67,7 @@ def compose(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
         "body": config["body"],
         "pin": config["pins"],
         "symbol": config.get("symbol", {"name": DEFAULT}),
+        "text": config.get("text", []),
     }
 
     box_scale = config.get("scale", UNITY)
@@ -85,11 +85,12 @@ def compose(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
 
         curr_configs = {}
         for name, data in configs.items():
-            curr_configs[name] = merge(
-                data.copy(),
-                coord.get(name, {}),
-                strategy=MergeStrategy.UPDATE,
-            )
+            if isinstance(data, dict):
+                curr_configs[name] = merge(
+                    data.copy(),
+                    coord.get(name, {}),
+                    strategy=MergeStrategy.UPDATE,
+                )
 
         # Create the portion of the document for this coordinate.
         result += compose_index(

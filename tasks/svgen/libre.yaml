@@ -1,0 +1,37 @@
+---
+theme: bootstrap
+
+variants:
+  - name: 80x33-dark
+    data:
+      width: 800
+      height: 330
+      background: {color: scss.dark}
+      text:
+        - text: Libre
+          x: 20
+          y: 185
+          size: 64px
+
+        - text: Embedded
+          x: 480
+          y: 185
+          size: 64px
+
+  - name: 80x33-light
+    data:
+      width: 800
+      height: 330
+
+      text:
+        - text: Libre
+          x: 20
+          y: 185
+          size: 64px
+          color: scss.dark
+
+        - text: Embedded
+          x: 480
+          y: 185
+          size: 64px
+          color: scss.dark
