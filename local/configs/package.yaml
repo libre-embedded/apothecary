@@ -7,5 +7,6 @@ requirements:
   - runtimepy
   - svgen
 dev_requirements:
+  - ifgen
   - types-markdown
   - setuptools-wrapper

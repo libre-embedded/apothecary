@@ -9,5 +9,6 @@ yambs
 vmklib>=2.0.3
 sphinx
 sphinx-book-theme
+ifgen
 types-markdown
 setuptools-wrapper

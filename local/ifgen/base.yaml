@@ -1,0 +1,11 @@
+---
+includes:
+  - config/python/ifgen/settings.yaml
+
+common: false
+common_test: false
+
+plugins:
+  - apothecary.ifgen.struct_messaging
+custom:
+  struct_receiver: {}

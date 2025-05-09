@@ -1,0 +1,13 @@
+---
+includes:
+  - local/ifgen/base.yaml
+  - config/python/ifgen/sample.yaml
+
+struct:
+  unit_test: false
+enum:
+  unit_test: false
+
+cpp_dir: []
+python_dir: [apothecary]
+namespace: [apothecary]
