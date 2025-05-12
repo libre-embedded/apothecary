@@ -4,6 +4,4 @@ set -x
 
 mk venv
 
-./venv/bin/ig gen &
-./venv/bin/ig gen -c local/ifgen/wigwam.yaml &
-wait
+./venv/bin/ig gen

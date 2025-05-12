@@ -1,7 +1,11 @@
 ---
 includes:
-  - local/ifgen/base.yaml
+  - config/python/ifgen/settings.yaml
   - config/python/ifgen/sample.yaml
+  - package://ifgen/plugins/struct_receiver.yaml
+
+common: false
+common_test: false
 
 struct:
   unit_test: false

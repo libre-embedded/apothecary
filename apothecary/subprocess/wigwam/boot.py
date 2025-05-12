@@ -12,6 +12,7 @@ import uuid
 from vcorelib.io.fifo import ByteFifo
 
 # internal
+from apothecary.generated.custom.struct_receiver import RECEIVER
 from apothecary.subprocess.enums import ProcessAction
 from apothecary.subprocess.wigwam.base import WigwamTask
 
@@ -47,8 +48,17 @@ def unix_socket(
     return sock
 
 
+class StructReceiverProtocol(asyncio.DatagramProtocol):
+    """A simple protocol for publishing to a queue."""
+
+    def datagram_received(self, data, _) -> None:
+        """Process a message via struct receiver."""
+        RECEIVER.process(data)
+
+
 async def boot_wigwam(
-    task: WigwamTask, queue: asyncio.Queue[bytes]
+    task: WigwamTask,
+    protocol: type[asyncio.DatagramProtocol] = StructReceiverProtocol,
 ) -> asyncio.DatagramTransport:
     """Boot wigwam and connect to it."""
 
@@ -71,35 +81,9 @@ async def boot_wigwam(
             break
         await asyncio.sleep(0.1)
 
-    class QueueProtocol(asyncio.DatagramProtocol):
-        """A simple protocol for publishing to a queue."""
-
-        def datagram_received(self, data, _) -> None:
-            """Put data in queue."""
-            queue.put_nowait(data)
-
     # Create asyncio interface.
     (transport, _) = await asyncio.get_running_loop().create_datagram_endpoint(
-        QueueProtocol, sock=sock
+        protocol, sock=sock
     )
 
     return transport
-
-
-class WigwamInterface:
-    """A class for interfacing with the wigwam runtime."""
-
-    def __init__(
-        self, queue: asyncio.Queue[bytes], transport: asyncio.DatagramTransport
-    ) -> None:
-        """Initialize this instance."""
-
-        self.queue = queue
-        self.transport = transport
-
-    @staticmethod
-    async def boot(task: WigwamTask) -> "WigwamInterface":
-        """Boot wigwam to create a connected interface."""
-
-        queue: asyncio.Queue[bytes] = asyncio.Queue()
-        return WigwamInterface(queue, await boot_wigwam(task, queue))

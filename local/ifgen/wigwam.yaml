@@ -1,7 +1,0 @@
----
-includes:
-  - base.yaml
-
-namespace: [Wigwam]
-output_dir: []
-cpp_dir: ["..", wigwam, src, apothecary]
