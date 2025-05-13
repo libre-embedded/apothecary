@@ -5,6 +5,7 @@ A module implementing a subprocess-monitoring task.
 # built-in
 from argparse import Namespace
 from asyncio import Queue, get_running_loop
+from contextlib import suppress
 import os
 from signal import Signals
 from typing import Any, Optional
@@ -152,7 +153,8 @@ class ProcessTask(ArbiterTask, AsyncCommandProcessingMixin):
                 )
 
                 # Send signal.
-                os.kill(pid, sig)
+                with suppress(ProcessLookupError):
+                    os.kill(pid, sig)
 
             case _:
                 self.logger.error("Action '%s' not handled.", action)
