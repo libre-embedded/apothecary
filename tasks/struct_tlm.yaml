@@ -1,10 +1,4 @@
 ---
 includes:
   - unix.yaml
-
-structs:
-  - name: struct1
-    config: {protocol_factory: apothecary.generated.structs.struct1.Struct1}
-
-  - name: struct2
-    config: {protocol_factory: apothecary.generated.structs.struct2.Struct2}
+  - ../apothecary/generated/custom/struct_receiver.yaml

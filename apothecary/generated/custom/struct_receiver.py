@@ -8,8 +8,10 @@ from runtimepy.codec.protocol.receiver import StructReceiver
 # internal
 from ..structs.struct1 import Struct1
 from ..structs.struct2 import Struct2
+from ..structs.struct3 import Struct3
 
 RECEIVER = StructReceiver(
     Struct1,
     Struct2,
+    Struct3,
 )

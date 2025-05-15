@@ -25,10 +25,15 @@ class Struct1(ProtocolFactory):
     def initialize(cls, protocol: Protocol) -> None:
         """Initialize this protocol."""
 
-        protocol.add_field(
-            "field1",
-            kind="uint8",
-        )
+        with protocol.add_bit_fields("field1", kind="uint8") as fields:
+            fields.flag("b0", index=0)
+            fields.flag("b1", index=1)
+            fields.flag("b2", index=2)
+            fields.flag("b3", index=3)
+            fields.flag("b4", index=4)
+            fields.flag("b5", index=5)
+            fields.flag("b6", index=6)
+            fields.flag("b7", index=7)
         protocol.add_field(
             "field2",
             enum="Enum1",
