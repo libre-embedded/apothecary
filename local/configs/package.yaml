@@ -5,7 +5,7 @@ description: Top shelf.
 
 requirements:
   - runtimepy
-  - svgen
+  - svgen>=0.8.1
 dev_requirements:
   - ifgen
   - types-markdown
