@@ -1,8 +1,11 @@
 ---
 theme: bootstrap
-color: scss.dark
+color: &color scss.dark
 
 variants:
   - name: light
     data:
       color: scss.light
+  - name: dark
+    data:
+      color: *color
