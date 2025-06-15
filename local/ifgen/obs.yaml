@@ -1,0 +1,19 @@
+---
+# https://github.com/obsproject/obs-websocket/
+# blob/master/docs/generated/protocol.md#enums
+
+enums:
+  WebSocketOpCode:
+    enum: {}
+  WebSocketCloseCode:
+    enum: {}
+  RequestBatchExecutionType:
+    enum: {}
+  RequestStatus:
+    enum: {}
+  EventSubscription:
+    enum: {}
+  ObsMediaInputAction:
+    enum: {}
+  ObsOutputState:
+    enum: {}
