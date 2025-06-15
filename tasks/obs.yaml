@@ -1,0 +1,17 @@
+---
+includes:
+  - common.yaml
+
+factories:
+  - {name: apothecary.obs.ObsWebsocket}
+
+# websocket client to obs
+clients:
+  - factory: obs_websocket
+    name: obs_client
+
+    # any way to determine windows IP?
+    args: ["ws://192.168.1.84:4455"]
+
+    kwargs:
+      subprotocols: [obswebsocket.json]
