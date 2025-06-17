@@ -2,16 +2,14 @@
 includes:
   - common.yaml
 
-factories:
-  - {name: apothecary.obs.ObsWebsocket}
-
 clients:
   - factory: obs_websocket
     name: obs_client
 
     # https://learn.microsoft.com/en-us/windows/wsl/networking
     # ip route show | grep -i default | awk '{ print $3}'
-    args: ["ws://172.21.128.1:4455"]
+    # args: ["ws://172.21.128.1:4455"]
+    args: ["ws://vkottler-win-desktop:4455"]
 
     kwargs:
       subprotocols: [obswebsocket.json]
