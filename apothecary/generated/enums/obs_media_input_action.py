@@ -10,11 +10,49 @@ from runtimepy.enum.registry import RuntimeIntEnum
 
 
 class ObsMediaInputAction(RuntimeIntEnum):
-    """No description."""
+    """
+    No description.
+    """
 
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NONE = 1
+    """
+    No action.
+    """
+
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY = 2
+    """
+    Play the media input.
+    """
+
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE = 3
+    """
+    Pause the media input.
+    """
+
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP = 4
+    """
+    Stop the media input.
+    """
+
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART = 5
+    """
+    Restart the media input.
+    """
+
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NEXT = 6
+    """
+    Go to the next playlist item.
+    """
+
+    OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PREVIOUS = 7
+    """
+    Go to the previous playlist item.
+    """
 
     @classmethod
     def id(cls) -> Optional[int]:
-        """Get this enumeration's integer identifier."""
+        """
+        Get this enumeration's integer identifier.
+        """
 
-        return 10
+        return 9

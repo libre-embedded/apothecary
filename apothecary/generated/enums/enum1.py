@@ -11,27 +11,39 @@ from runtimepy.enum.registry import RuntimeIntEnum, T
 
 
 class Enum1(RuntimeIntEnum):
-    """No description."""
+    """
+    No description.
+    """
 
     A = auto()
-    B = auto()  # A sample value.
+    B = auto()
+    """
+    A sample value.
+    """
+
     C = 1000
     D = 2000
 
     @classmethod
     def primitive(cls) -> str:
-        """The underlying primitive type for this runtime enumeration."""
+        """
+        The underlying primitive type for this runtime enumeration.
+        """
 
         return "uint16"
 
     @classmethod
     def id(cls) -> Optional[int]:
-        """Get this enumeration's integer identifier."""
+        """
+        Get this enumeration's integer identifier.
+        """
 
         return 3
 
     @classmethod
     def default(cls: type[T]) -> Optional[T]:
-        """Get a possible default value for this enumeration."""
+        """
+        Get a possible default value for this enumeration.
+        """
 
         return cls.normalize("C")

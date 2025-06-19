@@ -5,3 +5,4 @@ factories:
   - {name: apothecary.python.tracemalloc.TracemallocStruct}
   - {name: apothecary.python.http.PythonHttp}
   - {name: apothecary.obs.ObsWebsocket}
+  - {name: apothecary.gak.GakUi}

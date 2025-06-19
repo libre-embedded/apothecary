@@ -12,7 +12,9 @@ from ..enums.enum2 import Enum2
 
 
 class Struct1(ProtocolFactory):
-    """No description."""
+    """
+    No description.
+    """
 
     protocol = Protocol(
         enum_registry(Enum1, Enum2),
@@ -23,7 +25,9 @@ class Struct1(ProtocolFactory):
 
     @classmethod
     def initialize(cls, protocol: Protocol) -> None:
-        """Initialize this protocol."""
+        """
+        Initialize this protocol.
+        """
 
         with protocol.add_bit_fields("field1", kind="uint8") as fields:
             fields.flag("b0", index=0)

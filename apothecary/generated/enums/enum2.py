@@ -11,21 +11,31 @@ from runtimepy.enum.registry import RuntimeIntEnum, T
 
 
 class Enum2(RuntimeIntEnum):
-    """No description."""
+    """
+    No description.
+    """
 
     A = auto()
-    B = auto()  # A sample value.
+    B = auto()
+    """
+    A sample value.
+    """
+
     C = 6
     D = 7
 
     @classmethod
     def id(cls) -> Optional[int]:
-        """Get this enumeration's integer identifier."""
+        """
+        Get this enumeration's integer identifier.
+        """
 
         return 4
 
     @classmethod
     def default(cls: type[T]) -> Optional[T]:
-        """Get a possible default value for this enumeration."""
+        """
+        Get a possible default value for this enumeration.
+        """
 
         return cls.normalize("D")

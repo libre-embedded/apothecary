@@ -10,11 +10,59 @@ from runtimepy.enum.registry import RuntimeIntEnum
 
 
 class WebSocketOpCode(RuntimeIntEnum):
-    """No description."""
+    """
+    No description.
+    """
 
+    HELLO = 0
+    """
+    The initial message sent by obs-websocket to newly connected clients. (0)
+    """
+
+    IDENTIFY = 1
+    """
+    The message sent by a newly connected client to obs-websocket in response to a `Hello`. (1)
+    """
+
+    IDENTIFIED = 2
+    """
+    The response sent by obs-websocket to a client after it has successfully identified with obs-websocket. (2)
+    """
+
+    REIDENTIFY = 3
+    """
+    The message sent by an already-identified client to update identification parameters. (3)
+    """
+
+    EVENT = 5
+    """
+    The message sent by obs-websocket containing an event payload. (5)
+    """
+
+    REQUEST = 6
+    """
+    The message sent by a client to obs-websocket to perform a request. (6)
+    """
+
+    REQUESTRESPONSE = 7
+    """
+    The message sent by obs-websocket in response to a particular request from a client. (7)
+    """
+
+    REQUESTBATCH = 8
+    """
+    The message sent by a client to obs-websocket to perform a batch of requests. (8)
+    """
+
+    REQUESTBATCHRESPONSE = 9
+    """
+    The message sent by obs-websocket in response to a particular batch of requests from a client. (9)
+    """
 
     @classmethod
     def id(cls) -> Optional[int]:
-        """Get this enumeration's integer identifier."""
+        """
+        Get this enumeration's integer identifier.
+        """
 
-        return 5
+        return 11

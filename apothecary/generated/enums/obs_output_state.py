@@ -10,11 +10,59 @@ from runtimepy.enum.registry import RuntimeIntEnum
 
 
 class ObsOutputState(RuntimeIntEnum):
-    """No description."""
+    """
+    No description.
+    """
 
+    OBS_WEBSOCKET_OUTPUT_UNKNOWN = 1
+    """
+    Unknown state.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_STARTING = 2
+    """
+    The output is starting.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_STARTED = 3
+    """
+    The input has started.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_STOPPING = 4
+    """
+    The output is stopping.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_STOPPED = 5
+    """
+    The output has stopped.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_RECONNECTING = 6
+    """
+    The output has disconnected and is reconnecting.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_RECONNECTED = 7
+    """
+    The output has reconnected successfully.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_PAUSED = 8
+    """
+    The output is now paused.
+    """
+
+    OBS_WEBSOCKET_OUTPUT_RESUMED = 9
+    """
+    The output has been resumed (unpaused).
+    """
 
     @classmethod
     def id(cls) -> Optional[int]:
-        """Get this enumeration's integer identifier."""
+        """
+        Get this enumeration's integer identifier.
+        """
 
-        return 11
+        return 8

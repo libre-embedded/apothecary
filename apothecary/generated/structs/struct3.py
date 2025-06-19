@@ -14,7 +14,9 @@ from .struct2 import Struct2
 
 
 class Struct3(ProtocolFactory):
-    """No description."""
+    """
+    No description.
+    """
 
     protocol = Protocol(
         enum_registry(Enum1, Enum2),
@@ -25,7 +27,9 @@ class Struct3(ProtocolFactory):
 
     @classmethod
     def initialize(cls, protocol: Protocol) -> None:
-        """Initialize this protocol."""
+        """
+        Initialize this protocol.
+        """
 
         protocol.add_field(
             "field9",

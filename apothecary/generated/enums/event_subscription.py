@@ -10,11 +10,99 @@ from runtimepy.enum.registry import RuntimeIntEnum
 
 
 class EventSubscription(RuntimeIntEnum):
-    """No description."""
+    """
+    No description.
+    """
 
+    NONE = 0
+    """
+    Subcription value used to disable all events. (0)
+    """
+
+    GENERAL = 1
+    """
+    Subscription value to receive events in the `General` category. ((1 << 0))
+    """
+
+    CONFIG = 2
+    """
+    Subscription value to receive events in the `Config` category. ((1 << 1))
+    """
+
+    SCENES = 4
+    """
+    Subscription value to receive events in the `Scenes` category. ((1 << 2))
+    """
+
+    INPUTS = 8
+    """
+    Subscription value to receive events in the `Inputs` category. ((1 << 3))
+    """
+
+    TRANSITIONS = 16
+    """
+    Subscription value to receive events in the `Transitions` category. ((1 << 4))
+    """
+
+    FILTERS = 32
+    """
+    Subscription value to receive events in the `Filters` category. ((1 << 5))
+    """
+
+    OUTPUTS = 64
+    """
+    Subscription value to receive events in the `Outputs` category. ((1 << 6))
+    """
+
+    SCENEITEMS = 128
+    """
+    Subscription value to receive events in the `SceneItems` category. ((1 << 7))
+    """
+
+    MEDIAINPUTS = 256
+    """
+    Subscription value to receive events in the `MediaInputs` category. ((1 << 8))
+    """
+
+    VENDORS = 512
+    """
+    Subscription value to receive the `VendorEvent` event. ((1 << 9))
+    """
+
+    UI = 1024
+    """
+    Subscription value to receive events in the `Ui` category. ((1 << 10))
+    """
+
+    ALL = 2047
+    """
+    Helper to receive all non-high-volume events. ((General | Config | Scenes | Inputs | Transitions | Filters | Outputs | SceneItems | MediaInputs | Vendors | Ui))
+    """
+
+    INPUTVOLUMEMETERS = 65536
+    """
+    Subscription value to receive the `InputVolumeMeters` high-volume event. ((1 << 16))
+    """
+
+    INPUTACTIVESTATECHANGED = 131072
+    """
+    Subscription value to receive the `InputActiveStateChanged` high-volume event. ((1 << 17))
+    """
+
+    INPUTSHOWSTATECHANGED = 262144
+    """
+    Subscription value to receive the `InputShowStateChanged` high-volume event. ((1 << 18))
+    """
+
+    SCENEITEMTRANSFORMCHANGED = 524288
+    """
+    Subscription value to receive the `SceneItemTransformChanged` high-volume event. ((1 << 19))
+    """
 
     @classmethod
     def id(cls) -> Optional[int]:
-        """Get this enumeration's integer identifier."""
+        """
+        Get this enumeration's integer identifier.
+        """
 
-        return 9
+        return 5

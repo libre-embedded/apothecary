@@ -2,6 +2,10 @@
 includes:
   - common.yaml
 
+app:
+  # - tasks.obs.update_protocol
+  - tasks.obs.obs_requests
+
 clients:
   - factory: obs_websocket
     name: obs_client
