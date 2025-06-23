@@ -6,6 +6,7 @@ blob/master/docs/generated/protocol.md#enums
 """
 
 # built-in
+import asyncio
 from typing import Any
 
 # third-party
@@ -21,8 +22,9 @@ async def obs_requests(app: AppInfo) -> int:
 
     conn = app.single(kind=ObsWebsocketConnection)
 
-    # ToggleRecord
-    await conn.obs_request("GetStats")
+    while not app.stop.is_set() and not conn.disabled:
+        await conn.poll()
+        await asyncio.sleep(0.1)
 
     return 0
 

@@ -13,10 +13,12 @@ from typing import Any, Optional
 from uuid import uuid4
 
 # third-party
+from runtimepy.channel import AnyChannel
 from runtimepy.channel.environment.command import FieldOrChannel
 from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
 from runtimepy.net.arbiter.websocket import WebsocketConnectionFactory
 from runtimepy.net.websocket import WebsocketConnection
+from vcorelib.names import to_snake
 
 # internal
 from apothecary.generated.enums.request_status import RequestStatus
@@ -39,8 +41,30 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         self.request_events = {}
         self.request_data = {}
         self.obs_data = {}
+        self.channels: dict[str, AnyChannel] = {}
 
-        # add stats/state channels
+        # From GetStats message.
+        with self.env.names_pushed("stats"):
+            for name, kind in [
+                ("cpu_usage", "double"),
+                ("memory_usage", "double"),
+                ("available_disk_space", "double"),
+                ("active_fps", "double"),
+                ("average_frame_render_time", "double"),
+                ("render_skipped_frames", "uint32"),
+                ("render_total_frames", "uint32"),
+                ("output_skipped_frames", "uint32"),
+                ("output_total_frames", "uint32"),
+                ("web_socket_session_incoming_messages", "uint32"),
+                ("web_socket_session_outgoing_messages", "uint32"),
+            ]:
+                self.channels[name] = self.env.channel(name, kind)[0]
+
+        # From GetRecordStatus message.
+        for name in ["output_active", "output_paused"]:
+            self.channels[name] = self.env.channel(name, "bool")[0]
+        for name in ["output_duration", "output_bytes"]:
+            self.channels[name] = self.env.channel(name, "double")[0]
 
     async def async_init(self) -> bool:
         """A runtime initialization routine."""
@@ -93,13 +117,16 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
     async def poll(self) -> None:
         """Poll statistics for this connection."""
 
-        # data = await self.obs_request("GetStats")
-        # print(data)
+        for data in (
+            await self.obs_request("GetStats"),
+            await self.obs_request("GetRecordStatus"),
+        ):
+            for key, val in data.items():
+                snake = to_snake(key)
+                if snake in self.channels:
+                    self.channels[snake].raw.value = val
 
         # seems EVENT message might be better for this
-
-        # data = await self.obs_request("GetRecordStatus")
-        # print(data)
 
     async def start_recording(self) -> bool:
         """Attempt to start recording."""
