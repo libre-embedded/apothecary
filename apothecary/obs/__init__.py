@@ -37,6 +37,9 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
 
     def init(self) -> None:
         """Initialize this instance."""
+
+        super().init()
+
         self.identified = asyncio.Event()
         self.request_events = {}
         self.request_data = {}

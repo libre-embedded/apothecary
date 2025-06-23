@@ -180,8 +180,12 @@ class UiTask(GakRuntimeTask, AsyncCommandProcessingMixin):
         for queue, _ in self.queues.values():
             if not queue.empty():
                 # await (await play_sound_effect(self.logger, "telegram"))
+
                 while not queue.empty():
-                    await self.handle_event(queue.get_nowait(), tasks)
+                    # Keep event handling off for now
+                    queue.get_nowait()
+                    # await self.handle_event(queue.get_nowait(), tasks)
+
                 # tasks.append(await play_sound_effect(self.logger, "stop"))
 
         await asyncio.gather(*tasks)
