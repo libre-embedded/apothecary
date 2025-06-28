@@ -1,0 +1,10 @@
+---
+includes:
+  - common.yaml
+
+structs:
+  - name: gamepad
+    factory: gamepad
+    config:
+      js_uris:
+        - package://apothecary/js/gamepad.js
