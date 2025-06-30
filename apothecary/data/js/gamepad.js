@@ -1,4 +1,6 @@
-console.log("test");
+function gamepadMessage(data) {
+  tab.worker.bus({gamepad: data});
+}
 
 window.addEventListener("gamepadconnected", (e) => {
   console.log(
@@ -9,6 +11,7 @@ window.addEventListener("gamepadconnected", (e) => {
     e.gamepad.buttons.length,
     e.gamepad.axes.length,
   );
+  // gamepadMessage({gamepadconnected: e.gamepad});
 });
 
 window.addEventListener("gamepaddisconnected", (e) => {
@@ -18,4 +21,7 @@ window.addEventListener("gamepaddisconnected", (e) => {
     e.gamepad.index,
     e.gamepad.id,
   );
+  // gamepadMessage({gamepaddisconnected: e.gamepad});
 });
+
+gamepadMessage({test: {a: 1}});

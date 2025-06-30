@@ -4,6 +4,8 @@ A module implementing a gamepad interface.
 
 # third-party
 from runtimepy.net.arbiter.info import RuntimeStruct
+from vcorelib.dict import GenericStrDict
+from vcorelib.io.bus import BUS
 
 
 class Gamepad(RuntimeStruct):
@@ -12,9 +14,13 @@ class Gamepad(RuntimeStruct):
     def init_env(self) -> None:
         """Initialize this sample environment."""
 
-        # need to build async message bus and hook one up to AppInfo
-        # vcorelib#176
-        # self.app
+        async def ro_handler(payload: GenericStrDict) -> None:
+            """Handle a bus message."""
+
+            if "gamepad" in payload:
+                self.logger.info("gamepad: %s", payload["gamepad"])
+
+        BUS.register_ro("ui", ro_handler)
 
     def poll(self) -> None:
         """
