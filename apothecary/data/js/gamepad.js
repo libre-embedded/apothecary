@@ -1,5 +1,5 @@
 function gamepadMessage(data) {
-  tab.worker.bus({gamepad: data});
+  tab.worker.bus("gamepad", data);
 }
 
 window.addEventListener("gamepadconnected", (e) => {

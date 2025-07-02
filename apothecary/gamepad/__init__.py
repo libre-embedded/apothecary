@@ -17,10 +17,9 @@ class Gamepad(RuntimeStruct):
         async def ro_handler(payload: GenericStrDict) -> None:
             """Handle a bus message."""
 
-            if "gamepad" in payload:
-                self.logger.info("gamepad: %s", payload["gamepad"])
+            self.logger.info("gamepad: %s", payload)
 
-        BUS.register_ro("ui", ro_handler)
+        BUS.register_ro("gamepad", ro_handler)
 
     def poll(self) -> None:
         """
