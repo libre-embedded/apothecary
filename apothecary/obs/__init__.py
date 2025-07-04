@@ -18,6 +18,8 @@ from runtimepy.channel.environment.command import FieldOrChannel
 from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
 from runtimepy.net.arbiter.websocket import WebsocketConnectionFactory
 from runtimepy.net.websocket import WebsocketConnection
+from vcorelib.dict import GenericStrDict
+from vcorelib.io.bus import BUS
 from vcorelib.names import to_snake
 
 # internal
@@ -113,7 +115,21 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
             """Stop recording."""
             await self.stop_recording()
 
-        self._setup_async_commands(dump_info, start_recording, stop_recording)
+        async def poll(_: Namespace, __: Optional[FieldOrChannel]) -> None:
+            """Poll stats."""
+            await self.poll()
+
+        self._setup_async_commands(
+            dump_info, start_recording, stop_recording, poll
+        )
+
+        async def obs_handler(payload: GenericStrDict) -> None:
+            """Handle a bus message."""
+
+            if payload.get("toggle_record"):
+                await self.obs_request("ToggleRecord")
+
+        BUS.register_ro("obs", obs_handler)
 
         return True
 

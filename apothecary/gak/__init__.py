@@ -8,7 +8,7 @@ from argparse import Namespace
 import asyncio
 from pathlib import Path
 from queue import Queue
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 # third-party
 from gnomish_army_knife.database.event import CombatLogEvent
@@ -63,14 +63,14 @@ class UiTask(GakRuntimeTask, AsyncCommandProcessingMixin):
     """A class that manages user-interface interactions."""
 
     queues: dict[CombatLogEventConnection, tuple[Queue[CombatLogEvent], int]]
-    obs_conns: list[ObsWebsocketConnection]
+    _obs_conns: list[ObsWebsocketConnection]
 
     async def init(self, app: AppInfo) -> None:
         """Initialize this task with application information."""
 
         await super().init(app)
         self.queues = {}
-        self.obs_conns = list(app.search(kind=ObsWebsocketConnection))
+        self._obs_conns = list(app.search(kind=ObsWebsocketConnection))
 
         async def start_recording_all(
             _: Namespace, __: Optional[FieldOrChannel]
@@ -94,8 +94,9 @@ class UiTask(GakRuntimeTask, AsyncCommandProcessingMixin):
                 *(x.start_recording() for x in self.obs_conns)
             )
         ):
-            await (await play_sound_effect(self.logger, "toxic_intro"))
-            await (await play_sound_effect(self.logger, "start_recording"))
+            pass
+            # await (await play_sound_effect(self.logger, "toxic_intro"))
+            # await (await play_sound_effect(self.logger, "start_recording"))
 
     async def stop_recording(self) -> None:
         """Attempt to stop recording."""
@@ -103,8 +104,9 @@ class UiTask(GakRuntimeTask, AsyncCommandProcessingMixin):
         if any(
             await asyncio.gather(*(x.stop_recording() for x in self.obs_conns))
         ):
-            await (await play_sound_effect(self.logger, "toxic_intro"))
-            await (await play_sound_effect(self.logger, "start_recording"))
+            pass
+            # await (await play_sound_effect(self.logger, "toxic_intro"))
+            # await (await play_sound_effect(self.logger, "start_recording"))
 
     async def handle_event(
         self, event: CombatLogEvent, tasks: list[asyncio.Task[Any]]
@@ -149,6 +151,14 @@ class UiTask(GakRuntimeTask, AsyncCommandProcessingMixin):
                 to_increment = self.ignore_count
 
         to_increment.increment()
+
+    @property
+    def obs_conns(self) -> Iterator[ObsWebsocketConnection]:
+        """Get active OBS connections."""
+
+        for x in self._obs_conns:
+            if not x.disabled and x.identified.is_set():
+                yield x
 
     async def dispatch(self) -> bool:
         """Dispatch an iteration of this task."""
