@@ -36,3 +36,32 @@ def inner_polygon(
     builder.close()
 
     return builder.path(**kwargs)
+
+
+def symmetrical_polar(
+    builder: PathBuilder,
+    circle: Circle,
+    *angles: tuple[float, float],
+    offset: float = -90,
+    scale: float = 1.0,
+) -> None:
+    """Create symmetrical points using polar information."""
+
+    for idx, point in enumerate(
+        [
+            circle.raw.center.polar(
+                offset + angle,
+                circle.raw.radius * radius * scale,
+            )
+            for angle, radius in angles
+        ]
+        + [
+            circle.raw.center.polar(
+                offset - angle,
+                circle.raw.radius * radius * scale,
+            )
+            for angle, radius in reversed(angles)
+        ]
+    ):
+        builder.point(point, PathCmd.MOVE if idx == 0 else PathCmd.LINE)
+    builder.close()
