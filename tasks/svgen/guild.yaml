@@ -8,13 +8,36 @@ variants:
     data:
       color: &yellow logo.yellow
 
+  - name: bg
+    data:
+      background:
+        color: *yellow
+
   - name: circle
     data:
-      circle:
+      circle: &yellow-circle
         color: *yellow
+  - name: circle-90
+    data:
+      offset: 90
+      circle: *yellow-circle
+  - name: circle-180
+    data:
+      offset: 180
+      circle: *yellow-circle
+  - name: circle-270
+    data:
+      offset: 270
+      circle: *yellow-circle
+
+  - name: bg-yellow
+    data:
+      color: *yellow
+      background:
+        color: *purple
 
   - name: circle-yellow
     data:
       color: *yellow
-      circle:
+      circle: &purple-circle
         color: *purple

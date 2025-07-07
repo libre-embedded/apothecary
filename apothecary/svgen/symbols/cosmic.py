@@ -2,7 +2,13 @@
 A module implementing an interface for drawing the cosmic insurgency logo.
 """
 
+# built-in
+from typing import Any, Iterator
+
 # third-party
+from svgen.cartesian.rectangle import Rectangle
+from svgen.color.resolve import get_color
+from svgen.element import Element
 from svgen.element.circle import Circle
 from svgen.element.path import Path, PathBuilder
 
@@ -10,7 +16,9 @@ from svgen.element.path import Path, PathBuilder
 from apothecary.svgen import symmetrical_polar
 
 
-def cosmic_logo(circle: Circle, scale: float = 1.0, **kwargs) -> Path:
+def cosmic_logo(
+    circle: Circle, scale: float = 1.0, offset: float = 0, **kwargs
+) -> Path:
     """Create the cosmic insurgency logo."""
 
     builder = PathBuilder()
@@ -28,6 +36,7 @@ def cosmic_logo(circle: Circle, scale: float = 1.0, **kwargs) -> Path:
         (base + (2 * angle), 5 / 12),
         (180, 1),
         scale=scale,
+        offset=offset,
     )
 
     # Eyes.
@@ -41,6 +50,34 @@ def cosmic_logo(circle: Circle, scale: float = 1.0, **kwargs) -> Path:
         (-45, 0.25),
         start,
         scale=scale,
+        offset=offset,
     )
 
     return builder.path(**kwargs)
+
+
+def cosmic_logo_config(
+    box: Rectangle, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create logo elements."""
+
+    # background color / rect config
+
+    assert box.square
+    circle = Circle.centered(box)
+
+    scale = config.get("scale", 1.0)
+
+    if "circle" in config:
+        circle.style.add_color(
+            config["circle"].get("color", "logo.yellow"), "fill"
+        )
+        yield circle
+        scale *= 0.8
+
+    yield cosmic_logo(
+        circle,
+        scale=scale,
+        attrib={"fill": get_color(config.get("color", "logo.purple"))},
+        offset=config.get("offset", 0),
+    )

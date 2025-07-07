@@ -42,7 +42,8 @@ def symmetrical_polar(
     builder: PathBuilder,
     circle: Circle,
     *angles: tuple[float, float],
-    offset: float = -90,
+    offset: float = 0,
+    base_offset: float = -90,
     scale: float = 1.0,
 ) -> None:
     """Create symmetrical points using polar information."""
@@ -50,14 +51,14 @@ def symmetrical_polar(
     for idx, point in enumerate(
         [
             circle.raw.center.polar(
-                offset + angle,
+                base_offset + offset + angle,
                 circle.raw.radius * radius * scale,
             )
             for angle, radius in angles
         ]
         + [
             circle.raw.center.polar(
-                offset - angle,
+                base_offset + offset - angle,
                 circle.raw.radius * radius * scale,
             )
             for angle, radius in reversed(angles)
