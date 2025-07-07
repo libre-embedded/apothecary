@@ -63,7 +63,6 @@ def cosmic_logo_config(
 
     # background color / rect config
 
-    assert box.square
     circle = Circle.centered(box, radius_scale=config.get("scale", 1.0))
 
     scale = 1.0

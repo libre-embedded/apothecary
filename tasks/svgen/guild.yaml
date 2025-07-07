@@ -1,25 +1,3 @@
 ---
 includes:
-  - guild/circle.yaml
-  - guild/bg.yaml
-
-theme: guild
-
-color: &purple logo.purple
-
-variants:
-  - name: yellow
-    data:
-      color: &yellow logo.yellow
-
-  - name: bg
-    data:
-      scale: &scale 0.9
-      background:
-        color: *yellow
-  - name: bg-yellow
-    data:
-      scale: *scale
-      color: *yellow
-      background:
-        color: *purple
+  - package://apothecary/svgen/guild.yaml
