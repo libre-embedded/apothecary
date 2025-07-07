@@ -4,6 +4,7 @@ version: "{{major}}.{{minor}}.{{patch}}"
 description: Top shelf.
 
 requirements:
+  - opencv-python
   - runtimepy
   - svgen>=0.8.1
 dev_requirements:

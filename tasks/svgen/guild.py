@@ -22,15 +22,23 @@ def compose(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
 
     circle = Circle.centered(viewbox.box)
 
-    # config driven
+    scale = 1.0
+
     print(config)
-    circle.style.add_color("logo.yellow", "fill")
-    result.append(circle)
+
+    if "circle" in config:
+        circle.style.add_color(
+            config["circle"].get("color", "logo.yellow"), "fill"
+        )
+        result.append(circle)
+        scale = 0.8
 
     # config driven
     result.append(
         cosmic_logo(
-            circle, scale=0.8, attrib={"fill": get_color("logo.purple")}
+            circle,
+            scale=scale,
+            attrib={"fill": get_color(config.get("color", "logo.purple"))},
         )
     )
 

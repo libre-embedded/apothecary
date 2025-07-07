@@ -1,4 +1,20 @@
 ---
 theme: guild
 
-variants: []
+color: &purple logo.purple
+
+variants:
+  - name: yellow
+    data:
+      color: &yellow logo.yellow
+
+  - name: circle
+    data:
+      circle:
+        color: *yellow
+
+  - name: circle-yellow
+    data:
+      color: *yellow
+      circle:
+        color: *purple
