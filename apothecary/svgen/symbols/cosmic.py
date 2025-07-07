@@ -64,16 +64,15 @@ def cosmic_logo_config(
     # background color / rect config
 
     assert box.square
-    circle = Circle.centered(box)
+    circle = Circle.centered(box, radius_scale=config.get("scale", 1.0))
 
-    scale = config.get("scale", 1.0)
+    scale = 1.0
 
-    if "circle" in config:
-        circle.style.add_color(
-            config["circle"].get("color", "logo.yellow"), "fill"
-        )
+    circle_cfg = config.get("circle", {})
+    if circle_cfg.get("color"):
+        circle.style.add_color(circle_cfg["color"], "fill")
         yield circle
-        scale *= 0.8
+        scale *= circle_cfg.get("scale", 0.8)
 
     yield cosmic_logo(
         circle,

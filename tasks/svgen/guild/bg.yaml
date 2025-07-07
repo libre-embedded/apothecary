@@ -1,0 +1,14 @@
+---
+variants:
+  - name: bg
+    data:
+      scale: &scale 0.9
+      background:
+        color: logo.yellow
+
+  - name: bg-yellow
+    data:
+      scale: *scale
+      color: logo.yellow
+      background:
+        color: logo.purple
