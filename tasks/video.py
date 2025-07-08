@@ -10,7 +10,7 @@ import cv2
 from runtimepy.net.arbiter.info import AppInfo
 
 # internal
-from apothecary.config import svgen_confg
+from apothecary.svgen.config import SvgenConfig
 from apothecary.video import video_writer
 
 
@@ -19,10 +19,9 @@ async def graphics(app: AppInfo) -> int:
 
     del app
 
-    print(svgen_confg())
-
-    # need to be able to pluck a specific variant's config data from this
-    # (add this interface upgrade to svgen)
+    with SvgenConfig().ephemeral_cosmic_logo("16x9") as path:
+        print(path)
+        # invoke inkscape CLI to get png (ephemeral path)
 
     return 0
 
