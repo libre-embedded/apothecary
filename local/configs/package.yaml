@@ -11,3 +11,7 @@ dev_requirements:
   - ifgen
   - types-markdown
   - setuptools-wrapper
+
+mypy_local: |
+  [mypy-cv2.*]
+  ignore_missing_imports = True
