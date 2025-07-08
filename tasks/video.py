@@ -8,20 +8,57 @@ from pathlib import Path
 # third-party
 import cv2
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.math.constants import from_nanos
+from vcorelib.math.time import TIMER
 
 # internal
 from apothecary.svgen.config import SvgenConfig
 from apothecary.video import video_writer
 
+# pylint: disable=no-member
+
+
+async def streaming(app: AppInfo) -> int:
+    """A network application that doesn't do anything."""
+
+    with video_writer(Path("streaming"), app.logger) as writer:
+        print(writer)
+
+    return 0
+
 
 async def graphics(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
-    del app
+    cfg = SvgenConfig()
+    variant = app.config_param("variant", "__root__")
 
-    with SvgenConfig().ephemeral_cosmic_logo("16x9") as path:
-        print(path)
-        # invoke inkscape CLI to get png (ephemeral path)
+    frame_count = 0
+
+    with TIMER.measure_ns() as token:
+        with video_writer(Path("rotate"), app.logger) as writer:
+            scalar = 4
+            count = 360 // scalar
+
+            images = {}
+
+            for angle in range(count):
+                with cfg.ephemeral_cosmic_png(
+                    variant=variant, data={"offset": angle * scalar}
+                ) as path:
+                    images[angle] = cv2.imread(str(path))
+                    writer.write(images[angle])  # type: ignore
+                    app.logger.info("frame %d", frame_count)
+                    frame_count += 1
+            for angle in reversed(range(count)):
+                writer.write(images[angle])  # type: ignore
+                app.logger.info("frame %d", frame_count)
+                frame_count += 1
+
+    app.logger.info(
+        "%f frames encoded per second.",
+        frame_count / from_nanos(TIMER.result(token)),
+    )
 
     return 0
 
@@ -29,14 +66,12 @@ async def graphics(app: AppInfo) -> int:
 async def dev(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
-    del app
-
     base = Path("build", "svgen", "guild")
 
-    frame1 = cv2.imread(  # pylint: disable=no-member
+    frame1 = cv2.imread(
         str(base.joinpath("guild-16x9", "guild-16x9-1920x1080.png"))
     )
-    frame2 = cv2.imread(  # pylint: disable=no-member
+    frame2 = cv2.imread(
         str(
             base.joinpath(
                 "guild-16x9-yellow", "guild-16x9-yellow-1920x1080.png"
@@ -44,7 +79,7 @@ async def dev(app: AppInfo) -> int:
         )
     )
 
-    with video_writer(Path("test")) as writer:
+    with video_writer(Path("test"), app.logger) as writer:
         for _ in range(5):
             for _ in range(60):
                 writer.write(frame1)  # type: ignore

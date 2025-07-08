@@ -6,6 +6,7 @@ A module implementing an svgen configuration interface.
 from collections import UserDict
 from contextlib import contextmanager
 from pathlib import Path
+import subprocess
 from typing import Any, Iterator
 
 # third-party
@@ -49,27 +50,66 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
 
         super().__init__(variants)
 
-    def svg(self, variant: str) -> Svg:
+    def svg(
+        self, variant: str, data: dict[str, Any] = None
+    ) -> tuple[Svg, dict[str, Any]]:
         """Create an SVG document from a variant's data."""
 
-        cfg = self[variant]
+        cfg = self[variant].copy()
+        if data:
+            cfg.update(data)
+
         THEMES.theme = cfg["theme"]
         doc = Svg(ViewBox.from_dict(cfg))
         add_background_grid(
             doc, cfg.get("background", {}), cfg.get("grid", {})
         )
-        return doc
+        return doc, cfg
 
-    def cosmic_logo(self, variant: str) -> Svg:
+    def cosmic_logo(self, variant: str, data: dict[str, Any] = None) -> Svg:
         """Create SVG for the cosmic logo."""
-        doc = self.svg(variant)
-        doc.children.extend(cosmic_logo_config(doc.viewbox.box, self[variant]))
+
+        doc, cfg = self.svg(variant, data=data)
+
+        doc.children.extend(cosmic_logo_config(doc.viewbox.box, cfg))
+
         return doc
 
     @contextmanager
-    def ephemeral_cosmic_logo(self, variant: str) -> Iterator[Path]:
+    def ephemeral_cosmic_logo(
+        self, variant: str, data: dict[str, Any] = None
+    ) -> Iterator[Path]:
         """Get a path to an ephermal cosmic logo."""
+
         with tempfile(suffix=".svg") as path:
             with path.open("w", encoding=DEFAULT_ENCODING) as output_fd:
-                self.cosmic_logo(variant).encode(output_fd)
+                self.cosmic_logo(variant, data=data).encode(output_fd)
             yield path
+
+    @contextmanager
+    def ephemeral_cosmic_png(
+        self,
+        variant: str = "16x9",
+        width: int = 1920,
+        height: int = 1080,
+        entry: str = "inkscape",
+        data: dict[str, Any] = None,
+    ) -> Iterator[Path]:
+        """Get a path to an ephemeral PNG."""
+
+        with self.ephemeral_cosmic_logo(variant, data=data) as path:
+            with tempfile(suffix=".png") as output:
+                subprocess.run(
+                    [
+                        entry,
+                        "-o",
+                        str(output),
+                        "-w",
+                        str(width),
+                        "-h",
+                        str(height),
+                        str(path),
+                    ],
+                    check=True,
+                )
+                yield output
