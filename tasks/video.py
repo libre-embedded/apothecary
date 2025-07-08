@@ -3,32 +3,28 @@ A module implementing developmental video-creation interfaces.
 """
 
 # built-in
-from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
 
 # third-party
 import cv2
 from runtimepy.net.arbiter.info import AppInfo
 
-# pylint: disable=no-member
+# internal
+from apothecary.config import svgen_confg
+from apothecary.video import video_writer
 
 
-@contextmanager
-def video_writer(path: Path) -> Iterator[cv2.VideoWriter]:
-    """Create a video writing interface as a managed context."""
+async def graphics(app: AppInfo) -> int:
+    """A network application that doesn't do anything."""
 
-    out = cv2.VideoWriter(
-        str(path.with_suffix(".avi")),
-        cv2.VideoWriter_fourcc(*"MJPG"),  # type: ignore
-        60.0,
-        (1920, 1080),
-    )
-    assert out.isOpened()
-    try:
-        yield out
-    finally:
-        out.release()
+    del app
+
+    print(svgen_confg())
+
+    # need to be able to pluck a specific variant's config data from this
+    # (add this interface upgrade to svgen)
+
+    return 0
 
 
 async def dev(app: AppInfo) -> int:
@@ -38,10 +34,10 @@ async def dev(app: AppInfo) -> int:
 
     base = Path("build", "svgen", "guild")
 
-    frame1 = cv2.imread(
+    frame1 = cv2.imread(  # pylint: disable=no-member
         str(base.joinpath("guild-16x9", "guild-16x9-1920x1080.png"))
     )
-    frame2 = cv2.imread(
+    frame2 = cv2.imread(  # pylint: disable=no-member
         str(
             base.joinpath(
                 "guild-16x9-yellow", "guild-16x9-yellow-1920x1080.png"
