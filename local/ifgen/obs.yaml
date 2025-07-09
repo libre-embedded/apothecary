@@ -1,0 +1,353 @@
+---
+enums:
+  EventSubscription:
+    enum:
+      None:
+        value: 0
+        description: Subcription value used to disable all events. (0)
+      General:
+        value: 1
+        description: Subscription value to receive events in the `General` category.
+          ((1 << 0))
+      Config:
+        value: 2
+        description: Subscription value to receive events in the `Config` category.
+          ((1 << 1))
+      Scenes:
+        value: 4
+        description: Subscription value to receive events in the `Scenes` category.
+          ((1 << 2))
+      Inputs:
+        value: 8
+        description: Subscription value to receive events in the `Inputs` category.
+          ((1 << 3))
+      Transitions:
+        value: 16
+        description: Subscription value to receive events in the `Transitions` category.
+          ((1 << 4))
+      Filters:
+        value: 32
+        description: Subscription value to receive events in the `Filters` category.
+          ((1 << 5))
+      Outputs:
+        value: 64
+        description: Subscription value to receive events in the `Outputs` category.
+          ((1 << 6))
+      SceneItems:
+        value: 128
+        description: Subscription value to receive events in the `SceneItems` category.
+          ((1 << 7))
+      MediaInputs:
+        value: 256
+        description: Subscription value to receive events in the `MediaInputs` category.
+          ((1 << 8))
+      Vendors:
+        value: 512
+        description: Subscription value to receive the `VendorEvent` event. ((1 <<
+          9))
+      Ui:
+        value: 1024
+        description: Subscription value to receive events in the `Ui` category. ((1
+          << 10))
+      All:
+        value: 2047
+        description: Helper to receive all non-high-volume events. ((General | Config
+          | Scenes | Inputs | Transitions | Filters | Outputs | SceneItems | MediaInputs
+          | Vendors | Ui))
+      InputVolumeMeters:
+        value: 65536
+        description: Subscription value to receive the `InputVolumeMeters` high-volume
+          event. ((1 << 16))
+      InputActiveStateChanged:
+        value: 131072
+        description: Subscription value to receive the `InputActiveStateChanged` high-volume
+          event. ((1 << 17))
+      InputShowStateChanged:
+        value: 262144
+        description: Subscription value to receive the `InputShowStateChanged` high-volume
+          event. ((1 << 18))
+      SceneItemTransformChanged:
+        value: 524288
+        description: Subscription value to receive the `SceneItemTransformChanged`
+          high-volume event. ((1 << 19))
+  RequestBatchExecutionType:
+    enum:
+      None:
+        value: -1
+        description: Not a request batch. (-1)
+      SerialRealtime:
+        value: 0
+        description: "A request batch which processes all requests serially, as fast
+          as possible.\n\nNote: To introduce artificial delay, use the `Sleep` request
+          and the `sleepMillis` request field. (0)"
+      SerialFrame:
+        value: 1
+        description: "A request batch type which processes all requests serially,
+          in sync with the graphics thread. Designed to provide high accuracy for
+          animations.\n\nNote: To introduce artificial delay, use the `Sleep` request
+          and the `sleepFrames` request field. (1)"
+      Parallel:
+        value: 2
+        description: "A request batch type which processes all requests using all
+          available threads in the thread pool.\n\nNote: This is mainly experimental,
+          and only really shows its colors during requests which require lots of\n
+          active processing, like `GetSourceScreenshot`. (2)"
+  RequestStatus:
+    enum:
+      Unknown:
+        value: 0
+        description: Unknown status, should never be used. (0)
+      NoError:
+        value: 10
+        description: For internal use to signify a successful field check. (10)
+      Success:
+        value: 100
+        description: The request has succeeded. (100)
+      MissingRequestType:
+        value: 203
+        description: The `requestType` field is missing from the request data. (203)
+      UnknownRequestType:
+        value: 204
+        description: The request type is invalid or does not exist. (204)
+      GenericError:
+        value: 205
+        description: "Generic error code.\n\nNote: A comment is required to be provided
+          by obs-websocket. (205)"
+      UnsupportedRequestBatchExecutionType:
+        value: 206
+        description: The request batch execution type is not supported. (206)
+      NotReady:
+        value: 207
+        description: "The server is not ready to handle the request.\n\nNote: This
+          usually occurs during OBS scene collection change or exit. Requests may
+          be tried again after a delay if this code is given. (207)"
+      MissingRequestField:
+        value: 300
+        description: A required request field is missing. (300)
+      MissingRequestData:
+        value: 301
+        description: The request does not have a valid requestData object. (301)
+      InvalidRequestField:
+        value: 400
+        description: "Generic invalid request field message.\n\nNote: A comment is
+          required to be provided by obs-websocket. (400)"
+      InvalidRequestFieldType:
+        value: 401
+        description: A request field has the wrong data type. (401)
+      RequestFieldOutOfRange:
+        value: 402
+        description: A request field (number) is outside of the allowed range. (402)
+      RequestFieldEmpty:
+        value: 403
+        description: A request field (string or array) is empty and cannot be. (403)
+      TooManyRequestFields:
+        value: 404
+        description: There are too many request fields (eg. a request takes two optionals,
+          where only one is allowed at a time). (404)
+      OutputRunning:
+        value: 500
+        description: An output is running and cannot be in order to perform the request.
+          (500)
+      OutputNotRunning:
+        value: 501
+        description: An output is not running and should be. (501)
+      OutputPaused:
+        value: 502
+        description: An output is paused and should not be. (502)
+      OutputNotPaused:
+        value: 503
+        description: An output is not paused and should be. (503)
+      OutputDisabled:
+        value: 504
+        description: An output is disabled and should not be. (504)
+      StudioModeActive:
+        value: 505
+        description: Studio mode is active and cannot be. (505)
+      StudioModeNotActive:
+        value: 506
+        description: Studio mode is not active and should be. (506)
+      ResourceNotFound:
+        value: 600
+        description: "The resource was not found.\n\nNote: Resources are any kind
+          of object in obs-websocket, like inputs, profiles, outputs, etc. (600)"
+      ResourceAlreadyExists:
+        value: 601
+        description: The resource already exists. (601)
+      InvalidResourceType:
+        value: 602
+        description: The type of resource found is invalid. (602)
+      NotEnoughResources:
+        value: 603
+        description: There are not enough instances of the resource in order to perform
+          the request. (603)
+      InvalidResourceState:
+        value: 604
+        description: The state of the resource is invalid. For example, if the resource
+          is blocked from being accessed. (604)
+      InvalidInputKind:
+        value: 605
+        description: The specified input (obs_source_t-OBS_SOURCE_TYPE_INPUT) had
+          the wrong kind. (605)
+      ResourceNotConfigurable:
+        value: 606
+        description: "The resource does not support being configured.\n\nThis is particularly
+          relevant to transitions, where they do not always have changeable settings.
+          (606)"
+      InvalidFilterKind:
+        value: 607
+        description: The specified filter (obs_source_t-OBS_SOURCE_TYPE_FILTER) had
+          the wrong kind. (607)
+      ResourceCreationFailed:
+        value: 700
+        description: Creating the resource failed. (700)
+      ResourceActionFailed:
+        value: 701
+        description: Performing an action on the resource failed. (701)
+      RequestProcessingFailed:
+        value: 702
+        description: "Processing the request failed unexpectedly.\n\nNote: A comment
+          is required to be provided by obs-websocket. (702)"
+      CannotAct:
+        value: 703
+        description: The combination of request fields cannot be used to perform an
+          action. (703)
+  ObsOutputState:
+    enum:
+      OBS_WEBSOCKET_OUTPUT_UNKNOWN:
+        value: 1
+        description: Unknown state.
+      OBS_WEBSOCKET_OUTPUT_STARTING:
+        value: 2
+        description: The output is starting.
+      OBS_WEBSOCKET_OUTPUT_STARTED:
+        value: 3
+        description: The input has started.
+      OBS_WEBSOCKET_OUTPUT_STOPPING:
+        value: 4
+        description: The output is stopping.
+      OBS_WEBSOCKET_OUTPUT_STOPPED:
+        value: 5
+        description: The output has stopped.
+      OBS_WEBSOCKET_OUTPUT_RECONNECTING:
+        value: 6
+        description: The output has disconnected and is reconnecting.
+      OBS_WEBSOCKET_OUTPUT_RECONNECTED:
+        value: 7
+        description: The output has reconnected successfully.
+      OBS_WEBSOCKET_OUTPUT_PAUSED:
+        value: 8
+        description: The output is now paused.
+      OBS_WEBSOCKET_OUTPUT_RESUMED:
+        value: 9
+        description: The output has been resumed (unpaused).
+  ObsMediaInputAction:
+    enum:
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NONE:
+        value: 1
+        description: No action.
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY:
+        value: 2
+        description: Play the media input.
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE:
+        value: 3
+        description: Pause the media input.
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP:
+        value: 4
+        description: Stop the media input.
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART:
+        value: 5
+        description: Restart the media input.
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NEXT:
+        value: 6
+        description: Go to the next playlist item.
+      OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PREVIOUS:
+        value: 7
+        description: Go to the previous playlist item.
+  WebSocketCloseCode:
+    enum:
+      DontClose:
+        value: 0
+        description: For internal use only to tell the request handler not to perform
+          any close action. (0)
+      UnknownReason:
+        value: 4000
+        description: Unknown reason, should never be used. (4000)
+      MessageDecodeError:
+        value: 4002
+        description: The server was unable to decode the incoming websocket message.
+          (4002)
+      MissingDataField:
+        value: 4003
+        description: A data field is required but missing from the payload. (4003)
+      InvalidDataFieldType:
+        value: 4004
+        description: A data field's value type is invalid. (4004)
+      InvalidDataFieldValue:
+        value: 4005
+        description: A data field's value is invalid. (4005)
+      UnknownOpCode:
+        value: 4006
+        description: The specified `op` was invalid or missing. (4006)
+      NotIdentified:
+        value: 4007
+        description: The client sent a websocket message without first sending `Identify`
+          message. (4007)
+      AlreadyIdentified:
+        value: 4008
+        description: "The client sent an `Identify` message while already identified.\n
+          \nNote: Once a client has identified, only `Reidentify` may be used to change
+          session parameters. (4008)"
+      AuthenticationFailed:
+        value: 4009
+        description: The authentication attempt (via `Identify`) failed. (4009)
+      UnsupportedRpcVersion:
+        value: 4010
+        description: The server detected the usage of an old version of the obs-websocket
+          RPC protocol. (4010)
+      SessionInvalidated:
+        value: 4011
+        description: "The websocket session has been invalidated by the obs-websocket
+          server.\n\nNote: This is the code used by the `Kick` button in the UI Session
+          List. If you receive this code, you must not automatically reconnect. (4011)"
+      UnsupportedFeature:
+        value: 4012
+        description: A requested feature is not supported due to hardware/software
+          limitations. (4012)
+  WebSocketOpCode:
+    enum:
+      Hello:
+        value: 0
+        description: The initial message sent by obs-websocket to newly connected
+          clients. (0)
+      Identify:
+        value: 1
+        description: The message sent by a newly connected client to obs-websocket
+          in response to a `Hello`. (1)
+      Identified:
+        value: 2
+        description: The response sent by obs-websocket to a client after it has successfully
+          identified with obs-websocket. (2)
+      Reidentify:
+        value: 3
+        description: The message sent by an already-identified client to update identification
+          parameters. (3)
+      Event:
+        value: 5
+        description: The message sent by obs-websocket containing an event payload.
+          (5)
+      Request:
+        value: 6
+        description: The message sent by a client to obs-websocket to perform a request.
+          (6)
+      RequestResponse:
+        value: 7
+        description: The message sent by obs-websocket in response to a particular
+          request from a client. (7)
+      RequestBatch:
+        value: 8
+        description: The message sent by a client to obs-websocket to perform a batch
+          of requests. (8)
+      RequestBatchResponse:
+        value: 9
+        description: The message sent by obs-websocket in response to a particular
+          batch of requests from a client. (9)

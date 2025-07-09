@@ -1,0 +1,26 @@
+---
+includes:
+  - guild/circle.yaml
+  - guild/bg.yaml
+  - guild/16x9.yaml
+
+theme: guild
+
+color: &purple logo.purple
+
+variants:
+  - name: yellow
+    data:
+      color: &yellow logo.yellow
+
+  - name: bg
+    data:
+      scale: &scale 0.9
+      background:
+        color: *yellow
+  - name: bg-yellow
+    data:
+      scale: *scale
+      color: *yellow
+      background:
+        color: *purple

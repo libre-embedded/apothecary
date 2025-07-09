@@ -1,0 +1,7 @@
+---
+app:
+  # dev, streaming
+  - tasks.video.graphics
+
+config:
+  variant: 16x9-circle

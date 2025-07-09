@@ -1,0 +1,257 @@
+"""
+A module implementing a WebSocket interface to OBS.
+
+https://github.com/obsproject/obs-websocket (see docs/generated/protocol.md)
+"""
+
+# built-in
+from argparse import Namespace
+import asyncio
+from json import dumps, loads
+import logging
+from typing import Any, Optional
+from uuid import uuid4
+
+# third-party
+from runtimepy.channel import AnyChannel
+from runtimepy.channel.environment.command import FieldOrChannel
+from runtimepy.mixins.async_command import AsyncCommandProcessingMixin
+from runtimepy.net.arbiter.websocket import WebsocketConnectionFactory
+from runtimepy.net.websocket import WebsocketConnection
+from vcorelib.dict import GenericStrDict
+from vcorelib.io.bus import BUS
+from vcorelib.names import to_snake
+
+# internal
+from apothecary.generated.enums.request_status import RequestStatus
+from apothecary.generated.enums.web_socket_op_code import WebSocketOpCode
+
+
+class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
+    """A WebSocket interface for OBS."""
+
+    default_auto_restart = True
+    identified: asyncio.Event
+    request_events: dict[str, asyncio.Event]
+    request_data: dict[str, tuple[dict[str, Any], dict[str, Any]]]
+
+    obs_data: dict[str, Any]
+
+    def init(self) -> None:
+        """Initialize this instance."""
+
+        super().init()
+
+        self.identified = asyncio.Event()
+        self.request_events = {}
+        self.request_data = {}
+        self.obs_data = {}
+        self.channels: dict[str, AnyChannel] = {}
+
+        # From GetStats message.
+        with self.env.names_pushed("stats"):
+            for name, kind in [
+                ("cpu_usage", "double"),
+                ("memory_usage", "double"),
+                ("available_disk_space", "double"),
+                ("active_fps", "double"),
+                ("average_frame_render_time", "double"),
+                ("render_skipped_frames", "uint32"),
+                ("render_total_frames", "uint32"),
+                ("output_skipped_frames", "uint32"),
+                ("output_total_frames", "uint32"),
+                ("web_socket_session_incoming_messages", "uint32"),
+                ("web_socket_session_outgoing_messages", "uint32"),
+            ]:
+                self.channels[name] = self.env.channel(name, kind)[0]
+
+        # From GetRecordStatus message.
+        for name in ["output_active", "output_paused"]:
+            self.channels[name] = self.env.channel(name, "bool")[0]
+        for name in ["output_duration", "output_bytes"]:
+            self.channels[name] = self.env.channel(name, "double")[0]
+
+    async def async_init(self) -> bool:
+        """A runtime initialization routine."""
+
+        await self.identified.wait()
+
+        self.obs_data.update(await self.obs_request("GetVersion"))
+
+        async def dump_info(
+            _: Namespace, __: Optional[FieldOrChannel]
+        ) -> None:
+            """Dump information."""
+
+            self.logger.info(
+                "GetVersion: obsVersion=%s, obsWebSocketVersion=%s, "
+                "rpcVersion=%d, platform=%s, platformDescription='%s'",
+                self.obs_data["obsVersion"],
+                self.obs_data["obsWebSocketVersion"],
+                self.obs_data["rpcVersion"],
+                self.obs_data["platform"],
+                self.obs_data["platformDescription"],
+            )
+            self.logger.info(
+                "OBS requests: %s.",
+                ", ".join(self.obs_data["availableRequests"]),
+            )
+            self.logger.info(
+                "OBS image formats: %s.",
+                ", ".join(self.obs_data["supportedImageFormats"]),
+            )
+
+        await dump_info(Namespace(), None)
+
+        async def start_recording(
+            _: Namespace, __: Optional[FieldOrChannel]
+        ) -> None:
+            """Start recording."""
+            await self.start_recording()
+
+        async def stop_recording(
+            _: Namespace, __: Optional[FieldOrChannel]
+        ) -> None:
+            """Stop recording."""
+            await self.stop_recording()
+
+        async def poll(_: Namespace, __: Optional[FieldOrChannel]) -> None:
+            """Poll stats."""
+            await self.poll()
+
+        self._setup_async_commands(
+            dump_info, start_recording, stop_recording, poll
+        )
+
+        async def obs_handler(payload: GenericStrDict) -> None:
+            """Handle a bus message."""
+
+            if payload.get("toggle_record"):
+                await self.obs_request("ToggleRecord")
+
+        BUS.register_ro("obs", obs_handler)
+
+        return True
+
+    async def poll(self) -> None:
+        """Poll statistics for this connection."""
+
+        for data in (
+            await self.obs_request("GetStats"),
+            await self.obs_request("GetRecordStatus"),
+        ):
+            for key, val in data.items():
+                snake = to_snake(key)
+                if snake in self.channels:
+                    self.channels[snake].raw.value = val
+
+        # seems EVENT message might be better for this
+
+    async def start_recording(self) -> bool:
+        """Attempt to start recording."""
+
+        await self.obs_request("StartRecord")
+
+        # return true if recording gets started
+        return False
+
+    async def stop_recording(self) -> bool:
+        """Attempt to stop recording."""
+
+        await self.obs_request("StopRecord")
+
+        # return true if recording gets stopped
+        return False
+
+    def disable_extra(self) -> None:
+        """Additional tasks to perform when disabling."""
+
+    def obs_send(self, op: WebSocketOpCode, data: dict[str, Any]) -> None:
+        """Send a message to OBS."""
+        self.send_text(dumps({"op": op, "d": data}))
+
+    async def obs_request(
+        self, kind: str, data: dict[str, Any] = None
+    ) -> dict[str, Any]:
+        """Send a request to OBS."""
+
+        msg: dict[str, Any] = {"requestType": kind}
+
+        ident = str(uuid4())
+        msg["requestId"] = ident
+
+        event = asyncio.Event()
+        self.request_events[ident] = event
+
+        if data:
+            msg["requestData"] = data
+        self.obs_send(WebSocketOpCode.REQUEST, msg)
+
+        await self.request_events[ident].wait()
+        result = self.request_data[ident]
+
+        # Log request failures.
+        if not result[0]["result"]:
+            self.logger.error(
+                "%s: %s",
+                RequestStatus(result[0]["code"]).name,
+                result[0].get("comment", "(no comment)"),
+            )
+
+        del self.request_events[ident]
+        del self.request_data[ident]
+
+        return result[1]
+
+    def handle_event(self, kind: str, data: dict[str, Any]) -> None:
+        """Handle an event from OBS."""
+
+        # update state based on some of these events at some point
+
+        self.logger.info("OBS event '%s' (%s).", kind, data)
+
+    async def process_text(self, data: str) -> bool:
+        """Process a text frame."""
+
+        msg = loads(data)
+        op = WebSocketOpCode(msg["op"])
+        msg_data = msg["d"]
+
+        level = logging.DEBUG
+
+        match op:
+            case WebSocketOpCode.HELLO:
+                self.obs_send(
+                    WebSocketOpCode.IDENTIFY,
+                    {"rpcVersion": msg_data["rpcVersion"]},
+                )
+
+            case WebSocketOpCode.IDENTIFIED:
+                self.identified.set()
+
+            case WebSocketOpCode.REQUESTRESPONSE:
+                ident = msg_data["requestId"]
+                if ident in self.request_events:
+                    self.request_data[ident] = (
+                        msg_data["requestStatus"],
+                        msg_data.get("responseData", {}),
+                    )
+                    self.request_events[ident].set()
+
+            case WebSocketOpCode.EVENT:
+                self.handle_event(
+                    msg_data["eventType"], msg_data.get("eventData", {})
+                )
+
+            case _:
+                level = logging.INFO
+
+        self.logger.log(level, "Received '%s' message: %s.", op.name, msg_data)
+
+        return True
+
+
+class ObsWebsocket(WebsocketConnectionFactory[ObsWebsocketConnection]):
+    """WebSocket null-connection factory."""
+
+    kind = ObsWebsocketConnection

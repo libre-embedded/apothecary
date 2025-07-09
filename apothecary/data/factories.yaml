@@ -1,0 +1,9 @@
+---
+factories:
+  - {name: apothecary.subprocess.task.Process}
+  - {name: apothecary.python.gc.GcStruct}
+  - {name: apothecary.python.tracemalloc.TracemallocStruct}
+  - {name: apothecary.python.http.PythonHttp}
+  - {name: apothecary.obs.ObsWebsocket}
+  - {name: apothecary.gak.GakUi}
+  - {name: apothecary.gamepad.Gamepad}

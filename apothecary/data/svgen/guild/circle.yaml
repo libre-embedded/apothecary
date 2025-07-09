@@ -1,0 +1,24 @@
+---
+variants:
+  - name: circle
+    data:
+      circle: &yellow-circle
+        color: logo.yellow
+  - name: circle-90
+    data:
+      offset: 90
+      circle: *yellow-circle
+  - name: circle-180
+    data:
+      offset: 180
+      circle: *yellow-circle
+  - name: circle-270
+    data:
+      offset: 270
+      circle: *yellow-circle
+
+  - name: circle-yellow
+    data:
+      color: logo.yellow
+      circle:
+        color: logo.purple

@@ -1,0 +1,3 @@
+---
+includes:
+  - package://apothecary/svgen/guild.yaml

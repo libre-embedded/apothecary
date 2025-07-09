@@ -54,6 +54,9 @@ def compose_index(
         + get_symbol_adder(symbol_config.get("name", DEFAULT))(
             body.rect, symbol_config
         )
+        # from svgen.element.rect import Rect
+        # from svgen.shapes.chip import handle_debug
+        # + handle_debug(Rect.centered(box), count=12)
     )
 
 

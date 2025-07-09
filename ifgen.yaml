@@ -3,6 +3,7 @@ includes:
   - config/python/ifgen/settings.yaml
   - config/python/ifgen/sample.yaml
   - package://ifgen/plugins/struct_receiver.yaml
+  - local/ifgen/obs.yaml
 
 common: false
 common_test: false

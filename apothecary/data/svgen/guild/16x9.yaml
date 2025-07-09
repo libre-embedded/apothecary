@@ -1,0 +1,39 @@
+---
+variants:
+  - name: 16x9
+    data:
+      width: &width 1920
+      height: &height 1080
+      scale: &scale 0.9
+      background:
+        color: logo.yellow
+
+  - name: 16x9-yellow
+    data:
+      width: *width
+      height: *height
+      scale: *scale
+      color: logo.yellow
+      background:
+        color: logo.purple
+
+  - name: 16x9-circle
+    data:
+      width: *width
+      height: *height
+      scale: *scale
+      circle:
+        color: logo.yellow
+      background:
+        color: logo.purple
+
+  - name: 16x9-circle-yellow
+    data:
+      width: *width
+      height: *height
+      scale: *scale
+      color: logo.yellow
+      circle:
+        color: logo.purple
+      background:
+        color: logo.yellow

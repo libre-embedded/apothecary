@@ -1,11 +1,9 @@
 ---
 includes:
-  - package://runtimepy/server.yaml
+  - common.yaml
 
 factories:
   - {name: apothecary.subprocess.wigwam.Wigwam}
-port_overrides:
-  runtimepy_http_server: 8000
 
 app: apothecary.subprocess.wigwam.unix.dev
 

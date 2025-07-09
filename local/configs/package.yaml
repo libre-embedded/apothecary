@@ -4,9 +4,14 @@ version: "{{major}}.{{minor}}.{{patch}}"
 description: Top shelf.
 
 requirements:
+  - opencv-python
   - runtimepy
-  - svgen
+  - svgen>=0.8.1
 dev_requirements:
   - ifgen
   - types-markdown
   - setuptools-wrapper
+
+mypy_local: |
+  [mypy-cv2.*]
+  ignore_missing_imports = True
