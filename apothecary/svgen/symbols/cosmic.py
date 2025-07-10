@@ -6,7 +6,7 @@ A module implementing an interface for drawing the cosmic insurgency logo.
 from typing import Any, Iterator
 
 # third-party
-from svgen.cartesian.rectangle import Rectangle
+from svgen.attribute.viewbox import ViewBox
 from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.circle import Circle
@@ -57,13 +57,15 @@ def cosmic_logo(
 
 
 def cosmic_logo_config(
-    box: Rectangle, config: dict[str, Any]
+    viewbox: ViewBox, config: dict[str, Any]
 ) -> Iterator[Element]:
     """Create logo elements."""
 
     # background color / rect config
 
-    circle = Circle.centered(box, radius_scale=config.get("scale", 1.0))
+    circle = Circle.centered(
+        viewbox.box, radius_scale=config.get("scale", 1.0)
+    )
 
     scale = 1.0
 

@@ -6,12 +6,13 @@ A module implementing an svgen configuration interface.
 from collections import UserDict
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Callable, Iterable
 
 # third-party
 import aiofiles
 from svgen.attribute.viewbox import ViewBox
 from svgen.color.theme.manager import DEFAULT_THEME, THEMES
+from svgen.element import Element
 from svgen.element.svg import Svg, add_background_grid
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
@@ -20,22 +21,30 @@ from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.config import apothecary_config
-from apothecary.svgen.symbols.cosmic import cosmic_logo_config
+
+SvgComposer = Callable[[ViewBox, dict[str, Any]], Iterable[Element]]
 
 
 class SvgenConfig(UserDict[str, dict[str, Any]]):
     """A class implementing an interface for svgen configs."""
 
-    def __init__(self, name: str = "guild", sub: str = "svgen") -> None:
+    def __init__(
+        self,
+        project: str = "guild",
+        sub: str = "svgen",
+        default_theme: str = DEFAULT_THEME,
+        default_height: int = 100,
+        default_width: int = 100,
+    ) -> None:
         """Initialize this instance."""
 
-        original = apothecary_config(name, sub)
+        original = apothecary_config(project, sub)
 
         # Set defaults.
-        original.setdefault("theme", DEFAULT_THEME)
+        original.setdefault("theme", default_theme)
         original.setdefault("variants", [])
-        original.setdefault("height", 100)
-        original.setdefault("width", 100)
+        original.setdefault("height", default_height)
+        original.setdefault("width", default_width)
 
         variants: dict[str, dict[str, Any]] = {}
 
@@ -68,37 +77,37 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         )
         return doc, cfg
 
-    def cosmic_logo(self, variant: str, data: dict[str, Any] = None) -> Svg:
+    def compose(
+        self, variant: str, composer: SvgComposer, data: dict[str, Any] = None
+    ) -> Svg:
         """Create SVG for the cosmic logo."""
 
         doc, cfg = self.svg(variant, data=data)
-
-        doc.children.extend(cosmic_logo_config(doc.viewbox.box, cfg))
-
+        doc.children.extend(composer(doc.viewbox, cfg))
         return doc
 
     @asynccontextmanager
-    async def ephemeral_cosmic_logo(
-        self, variant: str, data: dict[str, Any] = None
+    async def ephemeral_compose(
+        self, variant: str, composer: SvgComposer, data: dict[str, Any] = None
     ) -> AsyncIterator[Path]:
         """Get a path to an ephermal cosmic logo."""
 
-        # use a temp dir instead (pass path in)
         with tempfile(suffix=".svg") as path:
             async with aiofiles.open(
                 path, mode="w", encoding=DEFAULT_ENCODING
             ) as output_fd:
                 await output_fd.write(
-                    self.cosmic_logo(variant, data=data).encode_str(
+                    self.compose(variant, composer, data=data).encode_str(
                         newlines=False
                     )
                 )
             yield path
 
     @asynccontextmanager
-    async def ephemeral_cosmic_png(
+    async def ephemeral_png(
         self,
         logger: LoggerType,
+        composer: SvgComposer,
         variant: str = "16x9",
         width: int = 1920,
         height: int = 1080,
@@ -107,7 +116,9 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
     ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""
 
-        async with self.ephemeral_cosmic_logo(variant, data=data) as path:
+        async with self.ephemeral_compose(
+            variant, composer, data=data
+        ) as path:
             with tempfile(suffix=".png") as output:
                 await run_command(
                     logger,

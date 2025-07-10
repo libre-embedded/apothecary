@@ -15,6 +15,7 @@ from vcorelib.math.time import TIMER
 
 # internal
 from apothecary.svgen.config import SvgenConfig
+from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import video_writer
 
 # pylint: disable=no-member
@@ -33,7 +34,7 @@ async def graphics(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
     project = app.config_param("project", "guild")
-    cfg = SvgenConfig(name=project)
+    cfg = SvgenConfig(project=project)
     variant = app.config_param("variant", "__root__")
 
     frame_count = 0
@@ -49,8 +50,9 @@ async def graphics(app: AppInfo) -> int:
         tasks = {
             x: asyncio.create_task(
                 stack.enter_async_context(
-                    cfg.ephemeral_cosmic_png(
+                    cfg.ephemeral_png(
                         app.logger,
+                        cosmic_logo_config,
                         variant=variant,
                         data={"offset": x * scalar},
                     )
