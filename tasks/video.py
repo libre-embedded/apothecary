@@ -23,7 +23,7 @@ from apothecary.video import video_writer
 async def streaming(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
-    with video_writer(Path("streaming"), app.logger) as writer:
+    async with video_writer(Path("streaming"), app.logger) as writer:
         print(writer)
 
     return 0
@@ -32,13 +32,16 @@ async def streaming(app: AppInfo) -> int:
 async def graphics(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
-    cfg = SvgenConfig()
+    project = app.config_param("project", "guild")
+    cfg = SvgenConfig(name=project)
     variant = app.config_param("variant", "__root__")
 
     frame_count = 0
 
     async with AsyncExitStack() as stack:
-        writer = stack.enter_context(video_writer(Path("rotate"), app.logger))
+        writer = await stack.enter_async_context(
+            video_writer(Path("build", "svgen", project, "rotate"), app.logger)
+        )
         scalar = 4
         count = 360 // scalar
 
@@ -57,17 +60,13 @@ async def graphics(app: AppInfo) -> int:
         }
 
         with TIMER.measure_ns() as token:
-            images = {}
+            paths = {}
             for angle in range(count):
-                images[angle] = cv2.imread(str(await tasks[angle]))
-                # make this async
-                writer.write(images[angle])  # type: ignore
-                app.logger.info("frame %d", frame_count)
+                paths[angle] = await tasks[angle]
+                await writer.imwrite(paths[angle])
                 frame_count += 1
             for angle in reversed(range(count)):
-                # make this async
-                writer.write(images[angle])  # type: ignore
-                app.logger.info("frame %d", frame_count)
+                await writer.imwrite(paths[angle])
                 frame_count += 1
 
         app.logger.info(
@@ -94,7 +93,7 @@ async def dev(app: AppInfo) -> int:
         )
     )
 
-    with video_writer(Path("test"), app.logger) as writer:
+    async with video_writer(Path("test"), app.logger) as writer:
         for _ in range(5):
             for _ in range(60):
                 writer.write(frame1)  # type: ignore

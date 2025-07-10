@@ -3,25 +3,66 @@ A module implementing video-related interfaces.
 """
 
 # built-in
-from contextlib import contextmanager
+import asyncio
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Iterator
+from typing import Any, AsyncIterator
 
 # third-party
 import cv2
-from vcorelib.logging import LoggerType
+from vcorelib.logging import LoggerMixin, LoggerType
 
 # pylint: disable=no-member
 
 
-@contextmanager
-def video_writer(path: Path, logger: LoggerType) -> Iterator[cv2.VideoWriter]:
+class VideoWriterInterface(LoggerMixin):
+    """A class implementing async interfaces for video writing."""
+
+    def __init__(self, writer: cv2.VideoWriter, logger: LoggerType) -> None:
+        """Initialize this instance."""
+
+        self.writer = writer
+        self.images: dict[Path, Any] = {}
+        super().__init__(logger=logger)
+
+    async def imread(self, path: Path) -> Any:
+        """Read an image."""
+
+        if path not in self.images:
+            with self.log_time("imread %s", path):
+                self.images[
+                    path
+                ] = await asyncio.get_running_loop().run_in_executor(
+                    None, cv2.imread, str(path)
+                )
+
+        return self.images[path]
+
+    async def imwrite(self, path: Path) -> None:
+        """Write an image."""
+
+        with self.log_time("imwrite %s", path):
+            await asyncio.get_running_loop().run_in_executor(
+                None,
+                self.writer.write,
+                await self.imread(path),
+            )
+
+
+@asynccontextmanager
+async def video_writer(
+    path: Path, logger: LoggerType
+) -> AsyncIterator[VideoWriterInterface]:
     """Create a video writing interface as a managed context."""
+
+    loop = asyncio.get_running_loop()
 
     # str(path.with_suffix(".avi")),
     # cv2.VideoWriter_fourcc(*"MJPG"),  # type: ignore
 
-    out = cv2.VideoWriter(
+    out = await loop.run_in_executor(
+        None,
+        cv2.VideoWriter,
         str(path.with_suffix(".webm")),
         # some warning/error printed for this setting but doesn't seem to
         # matter?
@@ -29,9 +70,11 @@ def video_writer(path: Path, logger: LoggerType) -> Iterator[cv2.VideoWriter]:
         60.0,
         (1920, 1080),
     )
+
     logger.info("VideoWriter backend: %s.", out.getBackendName())
     assert out.isOpened()
+
     try:
-        yield out
+        yield VideoWriterInterface(out, logger)
     finally:
-        out.release()
+        await loop.run_in_executor(None, out.release)

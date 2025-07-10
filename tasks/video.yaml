@@ -4,4 +4,5 @@ app:
   - tasks.video.graphics
 
 config:
+  project: guild
   variant: 16x9-circle
