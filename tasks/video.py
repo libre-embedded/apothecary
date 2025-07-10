@@ -3,6 +3,8 @@ A module implementing developmental video-creation interfaces.
 """
 
 # built-in
+import asyncio
+from contextlib import AsyncExitStack
 from pathlib import Path
 
 # third-party
@@ -35,30 +37,43 @@ async def graphics(app: AppInfo) -> int:
 
     frame_count = 0
 
-    with TIMER.measure_ns() as token:
-        with video_writer(Path("rotate"), app.logger) as writer:
-            scalar = 4
-            count = 360 // scalar
+    async with AsyncExitStack() as stack:
+        writer = stack.enter_context(video_writer(Path("rotate"), app.logger))
+        scalar = 4
+        count = 360 // scalar
 
+        # Start all frame tasks.
+        tasks = {
+            x: asyncio.create_task(
+                stack.enter_async_context(
+                    cfg.ephemeral_cosmic_png(
+                        app.logger,
+                        variant=variant,
+                        data={"offset": x * scalar},
+                    )
+                )
+            )
+            for x in range(count)
+        }
+
+        with TIMER.measure_ns() as token:
             images = {}
-
             for angle in range(count):
-                with cfg.ephemeral_cosmic_png(
-                    variant=variant, data={"offset": angle * scalar}
-                ) as path:
-                    images[angle] = cv2.imread(str(path))
-                    writer.write(images[angle])  # type: ignore
-                    app.logger.info("frame %d", frame_count)
-                    frame_count += 1
+                images[angle] = cv2.imread(str(await tasks[angle]))
+                # make this async
+                writer.write(images[angle])  # type: ignore
+                app.logger.info("frame %d", frame_count)
+                frame_count += 1
             for angle in reversed(range(count)):
+                # make this async
                 writer.write(images[angle])  # type: ignore
                 app.logger.info("frame %d", frame_count)
                 frame_count += 1
 
-    app.logger.info(
-        "%f frames encoded per second.",
-        frame_count / from_nanos(TIMER.result(token)),
-    )
+        app.logger.info(
+            "%f frames encoded per second.",
+            frame_count / from_nanos(TIMER.result(token)),
+        )
 
     return 0
 

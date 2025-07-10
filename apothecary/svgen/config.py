@@ -4,16 +4,18 @@ A module implementing an svgen configuration interface.
 
 # built-in
 from collections import UserDict
-from contextlib import contextmanager
+from contextlib import asynccontextmanager
 from pathlib import Path
-import subprocess
-from typing import Any, Iterator
+from typing import Any, AsyncIterator
 
 # third-party
+import aiofiles
 from svgen.attribute.viewbox import ViewBox
 from svgen.color.theme.manager import DEFAULT_THEME, THEMES
 from svgen.element.svg import Svg, add_background_grid
 from vcorelib import DEFAULT_ENCODING
+from vcorelib.asyncio.cli import run_command
+from vcorelib.logging import LoggerType
 from vcorelib.paths.context import tempfile
 
 # internal
@@ -75,41 +77,47 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
 
         return doc
 
-    @contextmanager
-    def ephemeral_cosmic_logo(
+    @asynccontextmanager
+    async def ephemeral_cosmic_logo(
         self, variant: str, data: dict[str, Any] = None
-    ) -> Iterator[Path]:
+    ) -> AsyncIterator[Path]:
         """Get a path to an ephermal cosmic logo."""
 
+        # use a temp dir instead (pass path in)
         with tempfile(suffix=".svg") as path:
-            with path.open("w", encoding=DEFAULT_ENCODING) as output_fd:
-                self.cosmic_logo(variant, data=data).encode(output_fd)
+            async with aiofiles.open(
+                path, mode="w", encoding=DEFAULT_ENCODING
+            ) as output_fd:
+                await output_fd.write(
+                    self.cosmic_logo(variant, data=data).encode_str(
+                        newlines=False
+                    )
+                )
             yield path
 
-    @contextmanager
-    def ephemeral_cosmic_png(
+    @asynccontextmanager
+    async def ephemeral_cosmic_png(
         self,
+        logger: LoggerType,
         variant: str = "16x9",
         width: int = 1920,
         height: int = 1080,
         entry: str = "inkscape",
         data: dict[str, Any] = None,
-    ) -> Iterator[Path]:
+    ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""
 
-        with self.ephemeral_cosmic_logo(variant, data=data) as path:
+        async with self.ephemeral_cosmic_logo(variant, data=data) as path:
             with tempfile(suffix=".png") as output:
-                subprocess.run(
-                    [
-                        entry,
-                        "-o",
-                        str(output),
-                        "-w",
-                        str(width),
-                        "-h",
-                        str(height),
-                        str(path),
-                    ],
-                    check=True,
+                await run_command(
+                    logger,
+                    entry,
+                    "-o",
+                    str(output),
+                    "-w",
+                    str(width),
+                    "-h",
+                    str(height),
+                    str(path),
                 )
                 yield output
