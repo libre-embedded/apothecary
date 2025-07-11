@@ -12,6 +12,9 @@ from typing import Any, AsyncIterator
 import cv2
 from vcorelib.logging import LoggerMixin, LoggerType
 
+DEFAULT_PX_WIDTH = 1920
+DEFAULT_PX_HEIGHT = 1080
+
 # pylint: disable=no-member
 
 
@@ -68,7 +71,7 @@ async def video_writer(
         # matter?
         cv2.VideoWriter_fourcc(*"VP09"),  # type: ignore
         60.0,
-        (1920, 1080),
+        (DEFAULT_PX_WIDTH, DEFAULT_PX_HEIGHT),
     )
 
     logger.info("VideoWriter backend: %s.", out.getBackendName())

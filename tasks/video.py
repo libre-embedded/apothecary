@@ -9,9 +9,9 @@ from pathlib import Path
 import shutil
 
 # third-party
+import aiofiles
 import cv2
 from runtimepy.net.arbiter.info import AppInfo
-from vcorelib.asyncio.cli import run_command
 from vcorelib.math.constants import from_nanos
 from vcorelib.math.time import TIMER
 
@@ -37,29 +37,25 @@ async def streaming(app: AppInfo) -> int:
     shutil.rmtree(output)
     output.mkdir(parents=True, exist_ok=True)
 
-    async with AsyncExitStack() as stack:
-        scalar = 12
-        count = 360 // scalar
-        for task in [
+    scalar = 12
+    count = 360 // scalar
+    for idx, task in enumerate(
+        [
             asyncio.create_task(
-                stack.enter_async_context(
-                    cfg.ephemeral_image(
-                        app.logger,
-                        cosmic_logo_config,
-                        variant=variant,
-                        data={"offset": x * scalar},
-                    )
+                cfg.jpeg(
+                    app.logger,
+                    cosmic_logo_config,
+                    variant,
+                    data={"offset": x * scalar},
                 )
             )
             for x in range(count)
-        ]:
-            path = await task
-            await run_command(
-                app.logger,
-                "convert",
-                str(path),
-                str(output.joinpath(path.name).with_suffix(".jpg")),
-            )
+        ]
+    ):
+        async with aiofiles.open(
+            output.joinpath(f"{idx}.jpg"), mode="wb"
+        ) as output_fd:
+            await output_fd.write(await task)
 
     return 0
 
@@ -84,7 +80,7 @@ async def graphics(app: AppInfo) -> int:
         tasks = {
             x: asyncio.create_task(
                 stack.enter_async_context(
-                    cfg.ephemeral_image(
+                    cfg.ephemeral_png(
                         app.logger,
                         cosmic_logo_config,
                         variant=variant,

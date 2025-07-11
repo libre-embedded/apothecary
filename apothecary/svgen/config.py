@@ -3,12 +3,14 @@ A module implementing an svgen configuration interface.
 """
 
 # built-in
+from asyncio.subprocess import PIPE
 from collections import UserDict
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator, Callable, Iterable
 
 # third-party
+import aiofiles
 from svgen.attribute.viewbox import ViewBox
 from svgen.color.theme.manager import DEFAULT_THEME, THEMES
 from svgen.element import Element
@@ -19,6 +21,7 @@ from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.config import apothecary_config
+from apothecary.video import DEFAULT_PX_HEIGHT, DEFAULT_PX_WIDTH
 
 SvgComposer = Callable[[ViewBox, dict[str, Any]], Iterable[Element]]
 
@@ -84,32 +87,87 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         doc.children.extend(composer(doc.viewbox, cfg))
         return doc
 
-    @asynccontextmanager
-    async def ephemeral_image(
+    async def jpeg(
         self,
         logger: LoggerType,
         composer: SvgComposer,
-        variant: str = "16x9",
-        width: int = 1920,
-        height: int = 1080,
+        variant: str,
+        width: int = DEFAULT_PX_WIDTH,
+        height: int = DEFAULT_PX_HEIGHT,
+        data: dict[str, Any] = None,
+    ) -> bytes:
+        """Get JPEG data for a graphic."""
+
+        result = await run_command(
+            logger,
+            "convert",
+            "-",
+            "-",
+            stdout=PIPE,
+            stdin=(
+                await self.png(
+                    logger, composer, variant, width, height, data=data
+                )
+            ),
+        )
+        assert result.proc.returncode == 0
+        assert result.stdout
+        return result.stdout
+
+    async def png(
+        self,
+        logger: LoggerType,
+        composer: SvgComposer,
+        variant: str,
+        width: int = DEFAULT_PX_WIDTH,
+        height: int = DEFAULT_PX_HEIGHT,
         entry: str = "inkscape",
+        data: dict[str, Any] = None,
+    ) -> bytes:
+        """Get PNG data for a graphic."""
+
+        result = await run_command(
+            logger,
+            entry,
+            "-w",
+            str(width),
+            "-h",
+            str(height),
+            "--pipe",
+            "--export-type=png",
+            "-o",
+            "-",
+            stdout=PIPE,
+            stdin=self.compose(variant, composer, data=data)
+            .encode_str(newlines=False)
+            .encode(),
+        )
+        assert result.proc.returncode == 0
+        assert result.stdout
+        return result.stdout
+
+    @asynccontextmanager
+    async def ephemeral_png(
+        self,
+        logger: LoggerType,
+        composer: SvgComposer,
+        width: int = DEFAULT_PX_WIDTH,
+        height: int = DEFAULT_PX_HEIGHT,
+        variant: str = "16x9",
         data: dict[str, Any] = None,
     ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""
 
         with tempfile(suffix=".png") as output:
-            await run_command(
-                logger,
-                entry,
-                "-o",
-                str(output),
-                "-w",
-                str(width),
-                "-h",
-                str(height),
-                "--pipe",
-                stdin=self.compose(variant, composer, data=data)
-                .encode_str(newlines=False)
-                .encode(),
-            )
+            async with aiofiles.open(output, mode="wb") as output_fd:
+                await output_fd.write(
+                    await self.png(
+                        logger,
+                        composer,
+                        variant,
+                        width=width,
+                        height=height,
+                        data=data,
+                    )
+                )
             yield output
