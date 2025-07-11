@@ -1,7 +1,7 @@
 ---
 app:
-  # dev, graphics
-  - tasks.video.streaming
+  # dev, streaming
+  - tasks.video.graphics2
 
 config:
   project: guild

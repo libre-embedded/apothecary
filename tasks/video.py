@@ -12,6 +12,7 @@ import shutil
 import aiofiles
 import cv2
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.logging import log_time
 from vcorelib.math.constants import from_nanos
 from vcorelib.math.time import TIMER
 
@@ -95,10 +96,64 @@ async def graphics(app: AppInfo) -> int:
             paths = {}
             for angle in range(count):
                 paths[angle] = await tasks[angle]
-                await writer.imwrite(paths[angle])
+                with log_time(app.logger, "imwrite %s", paths[angle]):
+                    await writer.imwrite(paths[angle])
                 frame_count += 1
             for angle in reversed(range(count)):
-                await writer.imwrite(paths[angle])
+                with log_time(app.logger, "imwrite %s", paths[angle]):
+                    await writer.imwrite(paths[angle])
+                frame_count += 1
+
+        app.logger.info(
+            "%f frames encoded per second.",
+            frame_count / from_nanos(TIMER.result(token)),
+        )
+
+    return 0
+
+
+async def graphics2(app: AppInfo) -> int:
+    """A network application that doesn't do anything."""
+
+    project = app.config_param("project", "guild")
+    cfg = SvgenConfig(project=project)
+    variant = app.config_param("variant", "__root__")
+
+    frame_count = 0
+
+    async with AsyncExitStack() as stack:
+        writer = await stack.enter_async_context(
+            video_writer(
+                Path("build", "svgen", project, "rotate2"), app.logger
+            )
+        )
+        scalar = 4
+        count = 360 // scalar
+
+        # Start all frame tasks.
+        tasks = {
+            x: asyncio.create_task(
+                cfg.png(
+                    app.logger,
+                    cosmic_logo_config,
+                    variant=variant,
+                    data={"offset": x * scalar},
+                )
+            )
+            for x in range(count)
+        }
+
+        with TIMER.measure_ns() as token:
+            paths = {}
+            for angle in range(count):
+                paths[angle] = await tasks[angle]
+
+                with log_time(app.logger, "frame"):
+                    await writer.write(paths[angle])
+                frame_count += 1
+            for angle in reversed(range(count)):
+                with log_time(app.logger, "frame"):
+                    await writer.write(paths[angle])
                 frame_count += 1
 
         app.logger.info(

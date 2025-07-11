@@ -10,6 +10,7 @@ from typing import Any, AsyncIterator
 
 # third-party
 import cv2
+import numpy as np
 from vcorelib.logging import LoggerMixin, LoggerType
 
 DEFAULT_PX_WIDTH = 1920
@@ -41,15 +42,27 @@ class VideoWriterInterface(LoggerMixin):
 
         return self.images[path]
 
-    async def imwrite(self, path: Path) -> None:
-        """Write an image."""
+    async def write(self, data: bytes, flags: int = cv2.IMREAD_COLOR) -> None:
+        """Write a image data."""
 
-        with self.log_time("imwrite %s", path):
-            await asyncio.get_running_loop().run_in_executor(
-                None,
-                self.writer.write,
-                await self.imread(path),
-            )
+        loop = asyncio.get_running_loop()
+
+        await loop.run_in_executor(
+            None,
+            self.writer.write,  # type: ignore
+            await loop.run_in_executor(
+                None, cv2.imdecode, np.frombuffer(data, dtype=np.uint8), flags
+            ),
+        )
+
+    async def imwrite(self, path: Path) -> None:
+        """Write an image (via path)."""
+
+        await asyncio.get_running_loop().run_in_executor(
+            None,
+            self.writer.write,
+            await self.imread(path),
+        )
 
 
 @asynccontextmanager
