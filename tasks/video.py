@@ -6,6 +6,7 @@ A module implementing developmental video-creation interfaces.
 import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
+import shutil
 
 # third-party
 import cv2
@@ -33,6 +34,7 @@ async def streaming(app: AppInfo) -> int:
     variant = app.config_param("variant", "__root__")
 
     output = Path("build", "svgen", project, "tmp")
+    shutil.rmtree(output)
     output.mkdir(parents=True, exist_ok=True)
 
     async with AsyncExitStack() as stack:

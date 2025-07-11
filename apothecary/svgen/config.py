@@ -9,12 +9,10 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Callable, Iterable
 
 # third-party
-import aiofiles
 from svgen.attribute.viewbox import ViewBox
 from svgen.color.theme.manager import DEFAULT_THEME, THEMES
 from svgen.element import Element
 from svgen.element.svg import Svg, add_background_grid
-from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
 from vcorelib.logging import LoggerType
 from vcorelib.paths.context import tempfile
@@ -87,23 +85,6 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         return doc
 
     @asynccontextmanager
-    async def ephemeral_compose(
-        self, variant: str, composer: SvgComposer, data: dict[str, Any] = None
-    ) -> AsyncIterator[Path]:
-        """Get a path to an ephermal cosmic logo."""
-
-        with tempfile(suffix=".svg") as path:
-            async with aiofiles.open(
-                path, mode="w", encoding=DEFAULT_ENCODING
-            ) as output_fd:
-                await output_fd.write(
-                    self.compose(variant, composer, data=data).encode_str(
-                        newlines=False
-                    )
-                )
-            yield path
-
-    @asynccontextmanager
     async def ephemeral_image(
         self,
         logger: LoggerType,
@@ -116,19 +97,19 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
     ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""
 
-        async with self.ephemeral_compose(
-            variant, composer, data=data
-        ) as path:
-            with tempfile(suffix=".png") as output:
-                await run_command(
-                    logger,
-                    entry,
-                    "-o",
-                    str(output),
-                    "-w",
-                    str(width),
-                    "-h",
-                    str(height),
-                    str(path),
-                )
-                yield output
+        with tempfile(suffix=".png") as output:
+            await run_command(
+                logger,
+                entry,
+                "-o",
+                str(output),
+                "-w",
+                str(width),
+                "-h",
+                str(height),
+                "--pipe",
+                stdin=self.compose(variant, composer, data=data)
+                .encode_str(newlines=False)
+                .encode(),
+            )
+            yield output
