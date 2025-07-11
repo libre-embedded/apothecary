@@ -10,6 +10,7 @@ from pathlib import Path
 # third-party
 import cv2
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.asyncio.cli import run_command
 from vcorelib.math.constants import from_nanos
 from vcorelib.math.time import TIMER
 
@@ -24,8 +25,39 @@ from apothecary.video import video_writer
 async def streaming(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
-    async with video_writer(Path("streaming"), app.logger) as writer:
-        print(writer)
+    # async with video_writer(Path("streaming"), app.logger) as writer:
+    #     print(writer)
+
+    project = app.config_param("project", "guild")
+    cfg = SvgenConfig(project=project)
+    variant = app.config_param("variant", "__root__")
+
+    output = Path("build", "svgen", project, "tmp")
+    output.mkdir(parents=True, exist_ok=True)
+
+    async with AsyncExitStack() as stack:
+        scalar = 12
+        count = 360 // scalar
+        for task in [
+            asyncio.create_task(
+                stack.enter_async_context(
+                    cfg.ephemeral_image(
+                        app.logger,
+                        cosmic_logo_config,
+                        variant=variant,
+                        data={"offset": x * scalar},
+                    )
+                )
+            )
+            for x in range(count)
+        ]:
+            path = await task
+            await run_command(
+                app.logger,
+                "convert",
+                str(path),
+                str(output.joinpath(path.name).with_suffix(".jpg")),
+            )
 
     return 0
 
@@ -50,7 +82,7 @@ async def graphics(app: AppInfo) -> int:
         tasks = {
             x: asyncio.create_task(
                 stack.enter_async_context(
-                    cfg.ephemeral_png(
+                    cfg.ephemeral_image(
                         app.logger,
                         cosmic_logo_config,
                         variant=variant,

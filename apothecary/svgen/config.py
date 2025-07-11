@@ -104,7 +104,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
             yield path
 
     @asynccontextmanager
-    async def ephemeral_png(
+    async def ephemeral_image(
         self,
         logger: LoggerType,
         composer: SvgComposer,
