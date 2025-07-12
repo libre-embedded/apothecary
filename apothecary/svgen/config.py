@@ -3,11 +3,13 @@ A module implementing an svgen configuration interface.
 """
 
 # built-in
+import asyncio
 from asyncio.subprocess import PIPE
 from collections import UserDict
 from contextlib import asynccontextmanager
+from logging import DEBUG, getLogger
 from pathlib import Path
-from typing import Any, AsyncIterator, Callable, Iterable
+from typing import Any, AsyncIterator, Callable, Iterable, Optional
 
 # third-party
 import aiofiles
@@ -16,7 +18,6 @@ from svgen.color.theme.manager import DEFAULT_THEME, THEMES
 from svgen.element import Element
 from svgen.element.svg import Svg, add_background_grid
 from vcorelib.asyncio.cli import run_command
-from vcorelib.logging import LoggerType
 from vcorelib.paths.context import tempfile
 
 # internal
@@ -24,6 +25,7 @@ from apothecary.config import apothecary_config
 from apothecary.video import DEFAULT_PX_HEIGHT, DEFAULT_PX_WIDTH
 
 SvgComposer = Callable[[ViewBox, dict[str, Any]], Iterable[Element]]
+LOG = getLogger(__name__)
 
 
 class SvgenConfig(UserDict[str, dict[str, Any]]):
@@ -89,67 +91,74 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
 
     async def jpeg(
         self,
-        logger: LoggerType,
         composer: SvgComposer,
         variant: str,
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
         data: dict[str, Any] = None,
-    ) -> bytes:
+    ) -> Optional[bytes]:
         """Get JPEG data for a graphic."""
 
-        result = await run_command(
-            logger,
-            "convert",
-            "-",
-            "-",
-            stdout=PIPE,
-            stdin=(
-                await self.png(
-                    logger, composer, variant, width, height, data=data
+        result = None
+
+        png_data = await self.png(composer, variant, width, height, data=data)
+        if png_data:
+            proc = await asyncio.shield(
+                run_command(
+                    LOG,
+                    "convert",
+                    "-",
+                    "-",
+                    stdout=PIPE,
+                    stdin=png_data,
+                    level=DEBUG,
                 )
-            ),
-        )
-        assert result.proc.returncode == 0
-        assert result.stdout
-        return result.stdout
+            )
+            if proc.proc.returncode == 0 and proc.stdout:
+                result = proc.stdout
+
+        return result
 
     async def png(
         self,
-        logger: LoggerType,
         composer: SvgComposer,
         variant: str,
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
         entry: str = "inkscape",
         data: dict[str, Any] = None,
-    ) -> bytes:
+    ) -> Optional[bytes]:
         """Get PNG data for a graphic."""
 
-        result = await run_command(
-            logger,
-            entry,
-            "-w",
-            str(width),
-            "-h",
-            str(height),
-            "--pipe",
-            "--export-type=png",
-            "-o",
-            "-",
-            stdout=PIPE,
-            stdin=self.compose(variant, composer, data=data)
-            .encode_str(newlines=False)
-            .encode(),
+        result = None
+
+        proc = await asyncio.shield(
+            run_command(
+                LOG,
+                entry,
+                "-w",
+                str(width),
+                "-h",
+                str(height),
+                "--pipe",
+                "--export-type=png",
+                "-o",
+                "-",
+                stdout=PIPE,
+                stdin=self.compose(variant, composer, data=data)
+                .encode_str(newlines=False)
+                .encode(),
+                level=DEBUG,
+            )
         )
-        assert result.proc.returncode == 0
-        assert result.stdout
-        return result.stdout
+        if proc.proc.returncode == 0 and proc.stdout:
+            result = proc.stdout
+
+        return result
 
     @asynccontextmanager
     async def ephemeral_png(
         self,
-        logger: LoggerType,
         composer: SvgComposer,
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
@@ -160,14 +169,14 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
 
         with tempfile(suffix=".png") as output:
             async with aiofiles.open(output, mode="wb") as output_fd:
-                await output_fd.write(
-                    await self.png(
-                        logger,
-                        composer,
-                        variant,
-                        width=width,
-                        height=height,
-                        data=data,
-                    )
+                png_data = await self.png(
+                    composer,
+                    variant,
+                    width=width,
+                    height=height,
+                    data=data,
                 )
+                if png_data:
+                    await output_fd.write(png_data)
+
             yield output

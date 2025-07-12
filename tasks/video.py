@@ -5,17 +5,15 @@ A module implementing developmental video-creation interfaces.
 # built-in
 import asyncio
 from contextlib import AsyncExitStack
-from io import BytesIO
 from pathlib import Path
 import shutil
-from typing import Any, AsyncIterator, Optional
+from typing import Any, Optional
 
 # third-party
 import aiofiles
 from runtimepy.net.arbiter.info import AppInfo
-from runtimepy.net.http.common import HEADER_LINESEP
 from runtimepy.net.http.header import RequestHeader
-from runtimepy.net.http.response import AsyncResponse, ResponseHeader
+from runtimepy.net.http.response import ResponseHeader
 from runtimepy.net.server import RuntimepyServerConnection
 from runtimepy.net.tcp.http import HttpResult
 from vcorelib.logging import log_time
@@ -26,70 +24,14 @@ from vcorelib.math.time import TIMER
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import video_writer
-
-
-class StreamResponse(AsyncResponse):
-    """Interface for asynchronous responses."""
-
-    def __init__(
-        self,
-        queue: asyncio.Queue[dict[str, Any]],
-        boundary: str,
-        config: SvgenConfig,
-        app: AppInfo,
-    ) -> None:
-        """Initialize this instance."""
-
-        self.queue = queue
-        self.sep = HEADER_LINESEP.encode()
-        self.prefix = f"--{boundary}".encode() + self.sep
-        self.config = config
-        self.variant = app.config_param("variant", "__root__")
-        self.app = app
-
-    async def size(self) -> Optional[int]:
-        """Get this response's size."""
-        return None
-
-    async def process(self) -> AsyncIterator[bytes]:
-        """Yield chunks to write asynchronously."""
-
-        # register thing ('data' dicts)
-
-        while not self.app.stop.is_set():
-            cfg = await self.queue.get()
-            if not cfg:
-                self.queue.task_done()
-                break
-
-            with BytesIO() as stream:
-                stream.write(self.prefix)
-
-                stream.write("Content-Type: image/jpeg".encode())
-                stream.write(self.sep)
-
-                data = await self.config.jpeg(
-                    self.app.logger, cosmic_logo_config, self.variant, data=cfg
-                )
-
-                stream.write(f"Content-Length: {len(data)}".encode())
-                stream.write(self.sep)
-
-                stream.write(self.sep)
-
-                stream.write(data)
-                stream.write(self.sep)
-
-                yield stream.getvalue()
-
-            self.queue.task_done()
-
-        # de-register thing
+from apothecary.video.jpeg import StreamResponse
 
 
 async def streaming(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
+    # replace this with something that can handle multiple clients + individual
+    # client lifecycle
     queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=1)
 
     async def stream_handler(
@@ -114,7 +56,9 @@ async def streaming(app: AppInfo) -> int:
             queue,
             boundary,
             SvgenConfig(project=app.config_param("project", "guild")),
-            app,
+            app.config_param("variant", "__root__"),
+            app.stop,
+            cosmic_logo_config,
         )
 
     RuntimepyServerConnection.custom["/stream.mjpg"] = stream_handler
@@ -123,8 +67,6 @@ async def streaming(app: AppInfo) -> int:
     while not app.stop.is_set():
         await queue.put({"offset": iteration * 15})
         iteration += 1
-
-    queue.put_nowait({})
 
     return 0
 
@@ -146,10 +88,7 @@ async def jpeg(app: AppInfo) -> int:
         [
             asyncio.create_task(
                 cfg.jpeg(
-                    app.logger,
-                    cosmic_logo_config,
-                    variant,
-                    data={"offset": x * scalar},
+                    cosmic_logo_config, variant, data={"offset": x * scalar}
                 )
             )
             for x in range(count)
@@ -158,7 +97,9 @@ async def jpeg(app: AppInfo) -> int:
         async with aiofiles.open(
             output.joinpath(f"{idx}.jpg"), mode="wb"
         ) as output_fd:
-            await output_fd.write(await task)
+            result = await task
+            if result is not None:
+                await output_fd.write()
 
     return 0
 
@@ -184,7 +125,6 @@ async def ephemeral_png_video(app: AppInfo) -> int:
             x: asyncio.create_task(
                 stack.enter_async_context(
                     cfg.ephemeral_png(
-                        app.logger,
                         cosmic_logo_config,
                         variant=variant,
                         data={"offset": x * scalar},
@@ -236,7 +176,6 @@ async def png_video(app: AppInfo) -> int:
         tasks = {
             x: asyncio.create_task(
                 cfg.png(
-                    app.logger,
                     cosmic_logo_config,
                     variant=variant,
                     data={"offset": x * scalar},
@@ -248,7 +187,9 @@ async def png_video(app: AppInfo) -> int:
         with TIMER.measure_ns() as token:
             paths = {}
             for angle in range(count):
-                paths[angle] = await tasks[angle]
+                result = await tasks[angle]
+                assert result
+                paths[angle] = result
 
                 with log_time(app.logger, "frame"):
                     await writer.write(paths[angle])
