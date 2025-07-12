@@ -7,7 +7,7 @@ import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 import shutil
-from typing import Any, Optional
+from typing import Optional
 
 # third-party
 import aiofiles
@@ -32,7 +32,7 @@ async def streaming(app: AppInfo) -> int:
 
     # replace this with something that can handle multiple clients + individual
     # client lifecycle
-    queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=1)
+    queue: asyncio.Queue[bytes] = asyncio.Queue(maxsize=1)
 
     async def stream_handler(
         response: ResponseHeader,
@@ -52,21 +52,33 @@ async def streaming(app: AppInfo) -> int:
         response["Content-Type"] = (
             f"multipart/x-mixed-replace; boundary={boundary}"
         )
-        return StreamResponse(
-            queue,
-            boundary,
-            SvgenConfig(project=app.config_param("project", "guild")),
-            app.config_param("variant", "__root__"),
-            app.stop,
-            cosmic_logo_config,
-        )
+        return StreamResponse(queue, boundary, app.stop)
 
     RuntimepyServerConnection.custom["/stream.mjpg"] = stream_handler
 
     iteration = 0
+    variant = app.config_param("variant", "__root__")
+    config = SvgenConfig(project=app.config_param("project", "guild"))
+
+    with log_time(app.logger, "Creating frames", reminder=True):
+        frames = await asyncio.gather(
+            *(
+                asyncio.create_task(
+                    config.jpeg(
+                        cosmic_logo_config, variant, data={"offset": x}
+                    )
+                )
+                for x in range(360)
+            )
+        )
+        num_frames = len(frames)
+
     while not app.stop.is_set():
-        await queue.put({"offset": iteration * 15})
+        data = frames[iteration % num_frames]
+        if data:
+            await queue.put(data)
         iteration += 1
+        await asyncio.sleep(1 / 240)
 
     return 0
 
