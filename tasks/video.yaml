@@ -1,7 +1,21 @@
 ---
+includes:
+  - common.yaml
+
 app:
-  # dev, streaming
-  - tasks.video.graphics2
+  # jpeg, ephemeral_png_video, png_video, video_writer_sample
+  - tasks.video.streaming
+
+structs:
+  - name: dev
+    factory: RuntimeStruct
+    config:
+      markdown: |
+        # test
+
+        this is a test
+
+        <img src="stream.mjpg" width="640" />
 
 config:
   project: guild
