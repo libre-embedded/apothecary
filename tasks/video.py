@@ -73,12 +73,18 @@ async def streaming(app: AppInfo) -> int:
         )
         num_frames = len(frames)
 
+    direction = True
     while not app.stop.is_set():
-        data = frames[iteration % num_frames]
+        data = frames[
+            iteration % num_frames if direction else -(iteration % num_frames)
+        ]
         if data:
             await queue.put(data)
         iteration += 1
         await asyncio.sleep(1 / 240)
+
+        if iteration % 360 == 0:
+            direction = not direction
 
     return 0
 

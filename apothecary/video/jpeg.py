@@ -17,14 +17,23 @@ class StreamResponse(AsyncResponse):
     """Interface for asynchronous responses."""
 
     def __init__(
-        self, queue: asyncio.Queue[bytes], boundary: str, stop: asyncio.Event
+        self,
+        queue: asyncio.Queue[bytes],
+        boundary: str,
+        stop: asyncio.Event,
+        content: str = "image/jpeg",
     ) -> None:
         """Initialize this instance."""
 
         self.queue = queue
-        self.sep = HEADER_LINESEP.encode()
-        self.prefix = f"--{boundary}".encode() + self.sep
         self.stop = stop
+        self.sep = HEADER_LINESEP.encode()
+        self.header = (
+            f"--{boundary}".encode()
+            + self.sep
+            + f"Content-Type: {content}".encode()
+            + self.sep
+        )
 
     async def size(self) -> Optional[int]:
         """Get this response's size."""
@@ -34,19 +43,15 @@ class StreamResponse(AsyncResponse):
         """Create the message payload for an image."""
 
         with BytesIO() as stream:
-            stream.write(self.prefix)
-
-            stream.write("Content-Type: image/jpeg".encode())
-            stream.write(self.sep)
-
+            # Header.
+            stream.write(self.header)
             stream.write(f"Content-Length: {len(data)}".encode())
             stream.write(self.sep)
-
             stream.write(self.sep)
 
+            # Payload.
             stream.write(data)
             stream.write(self.sep)
-
             return stream.getvalue()
 
     async def process(self) -> AsyncIterator[bytes]:
