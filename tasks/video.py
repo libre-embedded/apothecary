@@ -7,15 +7,10 @@ import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 import shutil
-from typing import Optional
 
 # third-party
 import aiofiles
 from runtimepy.net.arbiter.info import AppInfo
-from runtimepy.net.http.header import RequestHeader
-from runtimepy.net.http.response import ResponseHeader
-from runtimepy.net.server import RuntimepyServerConnection
-from runtimepy.net.tcp.http import HttpResult
 from vcorelib.logging import log_time
 from vcorelib.math.constants import from_nanos
 from vcorelib.math.time import TIMER
@@ -24,39 +19,12 @@ from vcorelib.math.time import TIMER
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import video_writer
-from apothecary.video.jpeg import StreamResponse
+from apothecary.video.jpeg import stream_handler
 
 
 async def streaming(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 
-    # replace this with something that can handle multiple clients + individual
-    # client lifecycle
-    queue: asyncio.Queue[bytes] = asyncio.Queue(maxsize=1)
-
-    async def stream_handler(
-        response: ResponseHeader,
-        request: RequestHeader,
-        data: Optional[bytearray],
-    ) -> HttpResult:
-        """Sample response."""
-
-        del request
-        del data
-
-        # Initial headers.
-        response["Age"] = "0"
-        response["Cache-Control"] = "no-cache, private"
-        response["Pragma"] = "no-cache"
-        boundary = "FRAME"  # copied from mjpeg_server_2.py
-        response["Content-Type"] = (
-            f"multipart/x-mixed-replace; boundary={boundary}"
-        )
-        return StreamResponse(queue, boundary, app.stop)
-
-    RuntimepyServerConnection.custom["/stream.mjpg"] = stream_handler
-
-    iteration = 0
     variant = app.config_param("variant", "__root__")
     config = SvgenConfig(project=app.config_param("project", "guild"))
 
@@ -74,17 +42,25 @@ async def streaming(app: AppInfo) -> int:
         num_frames = len(frames)
 
     direction = True
-    while not app.stop.is_set():
-        data = frames[
-            iteration % num_frames if direction else -(iteration % num_frames)
-        ]
-        if data:
-            await queue.put(data)
-        iteration += 1
-        await asyncio.sleep(1 / 240)
+    iteration = 0
+    with stream_handler("stream").context() as buffer:
+        while not app.stop.is_set():
+            data = frames[
+                (
+                    iteration % num_frames
+                    if direction
+                    else -(iteration % num_frames)
+                )
+            ]
+            if not data:
+                break
 
-        if iteration % 360 == 0:
-            direction = not direction
+            buffer.update(data)
+            await asyncio.shield(asyncio.sleep(1 / 240))
+
+            iteration += 1
+            if iteration % 720 == 0:
+                direction = not direction
 
     return 0
 
