@@ -124,3 +124,32 @@ variants:
           "2": *light
         "4":
           "1": *light
+
+  - name: 32x9
+    data:
+      width: 5120
+      height: 1440
+      columns: 7
+      rows: 3
+      scale: *scale
+      symbol: *dark_symbol
+      circle: *dark_circle
+      background: *dark_background
+      at_coordinate:
+        "0":
+          "1": *light
+        "1":
+          "0": *light
+          "2": *light
+        "2":
+          "1": *light
+        "3":
+          "0": *light
+          "2": *light
+        "4":
+          "1": *light
+        "5":
+          "0": *light
+          "2": *light
+        "6":
+          "1": *light
