@@ -37,6 +37,20 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
 
     obs_data: dict[str, Any]
 
+    @staticmethod
+    def register_handler(
+        conn: "ObsWebsocketConnection", key: str = "obs"
+    ) -> None:
+        """Register the OBS command handler for this connection."""
+
+        async def obs_handler(payload: GenericStrDict) -> None:
+            """Handle a bus message."""
+
+            if payload.get("toggle_record"):
+                await conn.obs_request("ToggleRecord")
+
+        BUS.register_ro(key, obs_handler)
+
     def init(self) -> None:
         """Initialize this instance."""
 
@@ -123,13 +137,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
             dump_info, start_recording, stop_recording, poll
         )
 
-        async def obs_handler(payload: GenericStrDict) -> None:
-            """Handle a bus message."""
-
-            if payload.get("toggle_record"):
-                await self.obs_request("ToggleRecord")
-
-        BUS.register_ro("obs", obs_handler)
+        ObsWebsocketConnection.register_handler(self)
 
         return True
 
