@@ -22,6 +22,20 @@ from apothecary.video import video_writer
 from apothecary.video.jpeg import stream_handler
 
 
+async def bmp(app: AppInfo) -> int:
+    """A network application that doesn't do anything."""
+
+    variant = app.config_param("variant", "__root__")
+    config = SvgenConfig(project=app.config_param("project", "guild"))
+
+    data = await config.bmp(cosmic_logo_config, variant)
+    assert data is not None
+    with Path("test.bmp").open("wb") as path_fd:
+        path_fd.write(data)
+
+    return 0
+
+
 async def streaming(app: AppInfo) -> int:
     """A network application that doesn't do anything."""
 

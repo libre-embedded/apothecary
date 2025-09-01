@@ -89,6 +89,40 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         doc.children.extend(composer(doc.viewbox, cfg))
         return doc
 
+    async def bmp(
+        self,
+        composer: SvgComposer,
+        variant: str,
+        width: int = DEFAULT_PX_WIDTH,
+        height: int = DEFAULT_PX_HEIGHT,
+        data: dict[str, Any] = None,
+    ) -> Optional[bytes]:
+        """Get JPEG data for a graphic."""
+
+        result = None
+
+        png_data = await self.png(composer, variant, width, height, data=data)
+        if png_data:
+            proc = await asyncio.shield(
+                run_command(
+                    LOG,
+                    "convert",
+                    "-",
+                    "-colorspace",
+                    "Gray",
+                    "-format",
+                    "BMP",
+                    "-",
+                    stdout=PIPE,
+                    stdin=png_data,
+                    level=DEBUG,
+                )
+            )
+            if proc.proc.returncode == 0 and proc.stdout:
+                result = proc.stdout
+
+        return result
+
     async def jpeg(
         self,
         composer: SvgComposer,
@@ -127,6 +161,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         height: int = DEFAULT_PX_HEIGHT,
         entry: str = "inkscape",
         data: dict[str, Any] = None,
+        suffix: str = "png",
     ) -> Optional[bytes]:
         """Get PNG data for a graphic."""
 
@@ -141,7 +176,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
                 "-h",
                 str(height),
                 "--pipe",
-                "--export-type=png",
+                f"--export-type={suffix}",
                 "-o",
                 "-",
                 stdout=PIPE,
@@ -164,10 +199,11 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         height: int = DEFAULT_PX_HEIGHT,
         variant: str = "16x9",
         data: dict[str, Any] = None,
+        suffix: str = "png",
     ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""
 
-        with tempfile(suffix=".png") as output:
+        with tempfile(suffix=f".{suffix}") as output:
             async with aiofiles.open(output, mode="wb") as output_fd:
                 png_data = await self.png(
                     composer,
@@ -175,6 +211,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
                     width=width,
                     height=height,
                     data=data,
+                    suffix=suffix,
                 )
                 if png_data:
                     await output_fd.write(png_data)
