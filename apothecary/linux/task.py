@@ -72,8 +72,10 @@ class LinuxTask(ArbiterTask, LogCaptureMixin, AsyncCommandProcessingMixin):
                 env={"XDG_RUNTIME_DIR": "/run/user/1000"},
             )
 
+        cmds = []
         if is_rpi():
-            self._setup_async_commands(hide_mouse)
+            cmds.append(hide_mouse)
+        self._setup_async_commands(*cmds)
 
         # Register Linux integrations.
         await setup_keyboard_toggle(self.logger, self.env)
