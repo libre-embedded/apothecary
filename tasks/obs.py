@@ -14,7 +14,34 @@ from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.io import ARBITER
 
 # internal
-from apothecary.obs import ObsWebsocketConnection
+from apothecary.generated.enums.obs_media_input_action import (
+    ObsMediaInputAction,
+)
+from apothecary.obs import ObsWebsocketConnection, build_media_input_action
+
+
+async def dev(app: AppInfo) -> int:
+    """A developmental application."""
+
+    conn = app.single(kind=ObsWebsocketConnection)
+
+    # await conn.trigger_media_input_action(
+    #     ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE,
+    #     name="mw demo footage",
+    # )
+
+    # OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
+    action = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
+
+    result = await conn.batch(
+        [
+            build_media_input_action(action, name="mw demo footage")[1],
+            build_media_input_action(action, name="aff demo footage")[1],
+        ]
+    )
+    print(result)
+
+    return 0
 
 
 async def obs_requests(app: AppInfo) -> int:

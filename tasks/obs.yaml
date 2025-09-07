@@ -3,8 +3,8 @@ includes:
   - common.yaml
 
 app:
-  # - tasks.obs.update_protocol
-  - tasks.obs.obs_requests
+  # - update_protocol, obs_requests
+  - tasks.obs.dev
 
 clients:
   - factory: obs_websocket
@@ -13,7 +13,9 @@ clients:
     # https://learn.microsoft.com/en-us/windows/wsl/networking
     # ip route show | grep -i default | awk '{ print $3}'
     # args: ["ws://172.21.128.1:4455"]
-    args: ["ws://vkottler-win-desktop:4455"]
+    # args: ["ws://vkottler-win-desktop:4455"]
+    # args: ["ws://localhost:4455"]
+    args: ["ws://192.168.1.245:4455"]
 
     kwargs:
       subprotocols: [obswebsocket.json]

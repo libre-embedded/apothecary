@@ -23,8 +23,43 @@ from vcorelib.io.bus import BUS
 from vcorelib.names import to_snake
 
 # internal
+from apothecary.generated.enums.obs_media_input_action import (
+    ObsMediaInputAction,
+)
+from apothecary.generated.enums.request_batch_execution_type import (
+    RequestBatchExecutionType,
+)
 from apothecary.generated.enums.request_status import RequestStatus
 from apothecary.generated.enums.web_socket_op_code import WebSocketOpCode
+
+DEFAULT_EXC = RequestBatchExecutionType.SERIALREALTIME
+
+
+def build_request(
+    kind: str, data: dict[str, Any] = None
+) -> tuple[str, dict[str, Any]]:
+    """Build a request message payload."""
+
+    msg: dict[str, Any] = {"requestType": kind}
+    ident = str(uuid4())
+    msg["requestId"] = ident
+    if data:
+        msg["requestData"] = data
+
+    return ident, msg
+
+
+def build_media_input_action(
+    action: ObsMediaInputAction, name: str = None, uuid: str = None
+) -> tuple[str, dict[str, Any]]:
+    """Build a media input-action request."""
+
+    data = {"mediaAction": action.name}
+    if name:
+        data["inputName"] = name
+    if uuid:
+        data["inputUuid"] = uuid
+    return build_request("TriggerMediaInputAction", data=data)
 
 
 class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
@@ -34,6 +69,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
     identified: asyncio.Event
     request_events: dict[str, asyncio.Event]
     request_data: dict[str, tuple[dict[str, Any], dict[str, Any]]]
+    batch_data: dict[str, list[dict[str, Any]]]
 
     obs_data: dict[str, Any]
 
@@ -59,6 +95,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         self.identified = asyncio.Event()
         self.request_events = {}
         self.request_data = {}
+        self.batch_data = {}
         self.obs_data = {}
         self.channels: dict[str, AnyChannel] = {}
 
@@ -178,12 +215,19 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         """Send a message to OBS."""
         self.send_text(dumps({"op": op, "d": data}))
 
-    async def obs_request(
-        self, kind: str, data: dict[str, Any] = None
-    ) -> dict[str, Any]:
+    async def batch(
+        self,
+        requests: list[dict[str, Any]],
+        halt_on_failure: bool = False,
+        execution_type: RequestBatchExecutionType = DEFAULT_EXC,
+    ) -> list[dict[str, Any]]:
         """Send a request to OBS."""
 
-        msg: dict[str, Any] = {"requestType": kind}
+        msg: dict[str, Any] = {
+            "haltOnFailure": halt_on_failure,
+            "executionType": execution_type,
+            "requests": requests,
+        }
 
         ident = str(uuid4())
         msg["requestId"] = ident
@@ -191,8 +235,24 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         event = asyncio.Event()
         self.request_events[ident] = event
 
-        if data:
-            msg["requestData"] = data
+        self.obs_send(WebSocketOpCode.REQUESTBATCH, msg)
+
+        await self.request_events[ident].wait()
+        result = self.batch_data[ident]
+        del self.request_events[ident]
+        del self.batch_data[ident]
+        return result
+
+    async def obs_request(
+        self, kind: str, data: dict[str, Any] = None
+    ) -> dict[str, Any]:
+        """Send a request to OBS."""
+
+        ident, msg = build_request(kind, data=data)
+
+        event = asyncio.Event()
+        self.request_events[ident] = event
+
         self.obs_send(WebSocketOpCode.REQUEST, msg)
 
         await self.request_events[ident].wait()
@@ -210,6 +270,18 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         del self.request_data[ident]
 
         return result[1]
+
+    async def trigger_media_input_action(
+        self, action: ObsMediaInputAction, name: str = None, uuid: str = None
+    ) -> dict[str, Any]:
+        """Trigger a media input action."""
+
+        data = {"mediaAction": action.name}
+        if name:
+            data["inputName"] = name
+        if uuid:
+            data["inputUuid"] = uuid
+        return await self.obs_request("TriggerMediaInputAction", data=data)
 
     def handle_event(self, kind: str, data: dict[str, Any]) -> None:
         """Handle an event from OBS."""
@@ -244,6 +316,12 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
                         msg_data["requestStatus"],
                         msg_data.get("responseData", {}),
                     )
+                    self.request_events[ident].set()
+
+            case WebSocketOpCode.REQUESTBATCHRESPONSE:
+                ident = msg_data["requestId"]
+                if ident in self.request_events:
+                    self.batch_data[ident] = msg_data["results"]
                     self.request_events[ident].set()
 
             case WebSocketOpCode.EVENT:
