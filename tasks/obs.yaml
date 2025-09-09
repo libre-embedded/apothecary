@@ -14,8 +14,8 @@ clients:
     # ip route show | grep -i default | awk '{ print $3}'
     # args: ["ws://172.21.128.1:4455"]
     # args: ["ws://vkottler-win-desktop:4455"]
-    # args: ["ws://localhost:4455"]
-    args: ["ws://192.168.1.245:4455"]
+    args: ["ws://localhost:4455"]
+    # args: ["ws://adder-ws-windows:4455"]
 
     kwargs:
       subprotocols: [obswebsocket.json]

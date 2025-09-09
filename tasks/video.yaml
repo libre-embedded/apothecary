@@ -3,8 +3,8 @@ includes:
   - common.yaml
 
 app:
-  # bmp, jpeg, ephemeral_png_video, png_video, video_writer_sample, streaming
-  - tasks.video.bmp
+  # bmp, jpeg, ephemeral_png_video, png_video, bmp, streaming
+  - tasks.video.video_writer_sample
 
 structs:
   - name: dev

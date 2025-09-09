@@ -17,7 +17,15 @@ from vcorelib.io import ARBITER
 from apothecary.generated.enums.obs_media_input_action import (
     ObsMediaInputAction,
 )
-from apothecary.obs import ObsWebsocketConnection, build_media_input_action
+from apothecary.obs import (
+    ObsWebsocketConnection,
+    build_media_input_action,
+    build_request,
+    sleep_frames,
+)
+
+PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
+PAUSE = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
 
 
 async def dev(app: AppInfo) -> int:
@@ -31,15 +39,49 @@ async def dev(app: AppInfo) -> int:
     # )
 
     # OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
-    action = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
+    # action = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
 
-    result = await conn.batch(
-        [
-            build_media_input_action(action, name="mw demo footage")[1],
-            build_media_input_action(action, name="aff demo footage")[1],
-        ]
+    await conn.batch(
+        build_request(
+            "SetMediaInputCursor",
+            {"inputName": "Left Source", "mediaCursor": 16000},
+        )[1],
+        build_request(
+            "SetMediaInputCursor",
+            {"inputName": "Right Source", "mediaCursor": 16000},
+        )[1],
     )
-    print(result)
+    # await conn.batch(
+    #     build_media_input_action(PLAY, name="Left Source")[1],
+    #     # build_media_input_action(PLAY, name="Right Source")[1],
+    #     # sleep one frame
+    #     build_request("Sleep", {"sleepFrames": 0})[1],
+    #     build_media_input_action(PAUSE, name="Left Source")[1],
+    #     # build_media_input_action(PAUSE, name="Right Source")[1],
+    # )
+
+    # abstract to a request builder interface
+    await conn.batch(
+        build_media_input_action(PLAY, name="Left Source")[1],
+        build_media_input_action(PLAY, name="Right Source")[1],
+        sleep_frames(41)[1],
+        build_media_input_action(PAUSE, name="Left Source")[1],
+        build_media_input_action(PAUSE, name="Right Source")[1],
+    )
+    # print where it thinks the cursor is, check if its landing on different
+    # times / frames (seems to be)
+
+    while not app.stop.is_set() and not conn.disabled:
+        await asyncio.sleep(0.1)
+
+    # result = await conn.batch(
+    #     build_media_input_action(action, name="Left Source")[1],
+    #     build_media_input_action(action, name="Right Source")[1],
+    # )
+    # print(result)
+
+    # while not app.stop.is_set() and not conn.disabled:
+    #     await asyncio.sleep(0.1)
 
     return 0
 

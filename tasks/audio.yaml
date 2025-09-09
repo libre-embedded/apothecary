@@ -1,0 +1,11 @@
+---
+includes:
+  - common.yaml
+
+app:
+  - tasks.audio.dev
+
+config:
+  project: guild
+  variant: 16x9-circle
+  wav: /mnt/c/Users/vaugh/Videos/mw.wav

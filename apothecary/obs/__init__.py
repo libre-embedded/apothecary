@@ -32,7 +32,7 @@ from apothecary.generated.enums.request_batch_execution_type import (
 from apothecary.generated.enums.request_status import RequestStatus
 from apothecary.generated.enums.web_socket_op_code import WebSocketOpCode
 
-DEFAULT_EXC = RequestBatchExecutionType.SERIALREALTIME
+DEFAULT_EXC = RequestBatchExecutionType.SERIALFRAME
 
 
 def build_request(
@@ -47,6 +47,11 @@ def build_request(
         msg["requestData"] = data
 
     return ident, msg
+
+
+def sleep_frames(count: int = 1) -> tuple[str, dict[str, Any]]:
+    """Build a request to sleep for some number of frames."""
+    return build_request("Sleep", {"sleepFrames": count})
 
 
 def build_media_input_action(
@@ -217,7 +222,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
 
     async def batch(
         self,
-        requests: list[dict[str, Any]],
+        *requests: dict[str, Any],
         halt_on_failure: bool = False,
         execution_type: RequestBatchExecutionType = DEFAULT_EXC,
     ) -> list[dict[str, Any]]:

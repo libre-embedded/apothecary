@@ -73,16 +73,21 @@ async def video_writer(
 
     loop = asyncio.get_running_loop()
 
+    # worked at one point, needs extra depencencies
+    # str(path.with_suffix(".webm")),
+    # some warning/error printed for this setting but doesn't seem to
+    # matter?
+    # cv2.VideoWriter_fourcc(*"VP09"),  # type: ignore
+
+    # works out of the box
     # str(path.with_suffix(".avi")),
     # cv2.VideoWriter_fourcc(*"MJPG"),  # type: ignore
 
     out = await loop.run_in_executor(
         None,
         cv2.VideoWriter,
-        str(path.with_suffix(".webm")),
-        # some warning/error printed for this setting but doesn't seem to
-        # matter?
-        cv2.VideoWriter_fourcc(*"VP09"),  # type: ignore
+        str(path.with_suffix(".avi")),
+        cv2.VideoWriter_fourcc(*"ULH0"),  # type: ignore
         60.0,
         (DEFAULT_PX_WIDTH, DEFAULT_PX_HEIGHT),
     )
