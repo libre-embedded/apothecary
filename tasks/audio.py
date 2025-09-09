@@ -9,11 +9,16 @@ from pathlib import Path
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.math import MovingAverage
 
 # internal
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import video_writer
+
+# new method to generate audio, stereo pan etc stuff, then generate animated
+# video from it + use ffmpeg to combine audio and video to one ==
+# full pipeline to source creation for final OBS product
 
 
 # pylint: disable=too-many-locals
@@ -58,11 +63,15 @@ async def dev(app: AppInfo) -> int:
         offset = -((min_val + max_val) / 2)
         scalar = 1.0 / (max_val - min_val)
         print(f"offset: {offset}, scalar: {scalar}")
-        normalized = [scalar * (x + offset) for x in animation_param]
 
+        # run through a quarter second rolling average
+        avg = MovingAverage(depth=15)
+        normalized = [
+            avg(x) for x in [scalar * (x + offset) for x in animation_param]
+        ]
         frame_offset = len(normalized) // 2
 
-        for x in range(20 * fps):
+        for x in range(10 * fps):
             await writer.write(
                 await config.png(  # type: ignore
                     cosmic_logo_config,
