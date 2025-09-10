@@ -158,6 +158,60 @@ async def synth(app: AppInfo) -> int:
     return 0
 
 
+def stereo_chunks(
+    reader: WaveReader, fps: int
+) -> Iterator[tuple[list[int], list[int]]]:
+    """Iterate over stereo chunks."""
+
+    # assume stereo
+    assert reader.channels == 2, reader.channels
+
+    for chunk in reader.chunked_samples(reader.sample_rate // fps):
+        left = []
+        right = []
+        for left_s, right_s in chunk:
+            left.append(left_s)
+            right.append(right_s)
+        yield left, right
+
+
+def normalized_volume(
+    reader: WaveReader, fps: int, filter_depth: int = 0
+) -> list[float]:
+    """Get normalized overall-volume values per frame."""
+
+    values = []
+    min_val = None
+    max_val = None
+
+    for left, right in stereo_chunks(reader, fps):
+        val = (sum(abs(x) for x in left) + sum(abs(x) for x in right)) / 2.0
+
+        if min_val is None:
+            min_val = val
+        else:
+            min_val = min(min_val, val)
+
+        if max_val is None:
+            max_val = val
+        else:
+            max_val = max(max_val, val)
+
+        values.append(val)
+
+    assert min_val is not None
+    assert max_val is not None
+    val_range = max_val - min_val
+
+    normalized = [(x - min_val) / val_range for x in values]
+
+    if filter_depth > 1:
+        avg = MovingAverage(depth=filter_depth)
+        normalized = [avg(x) for x in normalized]
+
+    return normalized
+
+
 def normalized_left_right_balance(  # pylint: disable=too-many-locals
     reader: WaveReader, fps: int, filter_depth: int = 0
 ) -> list[float]:
@@ -171,24 +225,14 @@ def normalized_left_right_balance(  # pylint: disable=too-many-locals
     min_val = 0.0
     max_val = 0.0
 
-    # assume stereo
-    assert reader.channels == 2, reader.channels
-
-    for chunk in reader.chunked_samples(reader.sample_rate // fps):
-        left = []
-        right = []
-        # not sure why this is backwards?
-        for right_s, left_s in chunk:
-            left.append(left_s)
-            right.append(right_s)
-
+    for left, right in stereo_chunks(reader, fps):
         left_sum = sum(abs(x) for x in left)
         right_sum = sum(abs(x) for x in right)
 
         if left_sum == 0 and right_sum == 0:
             result = 0.0
         else:
-            result = (left_sum / (left_sum + right_sum)) - 0.5
+            result = (right_sum / (left_sum + right_sum)) - 0.5
             min_val = min(min_val, result)
             max_val = max(max_val, result)
 
@@ -213,22 +257,35 @@ async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     variant = app.config_param("variant", "__root__")
     fps = app.config_param("fps", 60)
     suffix = app.config_param("video_suffix", "webm")
-    width = 512
-    height = 512
+    width = 256
+    height = width
+    filter_depth = fps // 12
 
     async with AsyncExitStack() as stack:
         audio_path = stack.enter_context(tempfile(suffix=".wav"))
         write_sample_wav(audio_path, fps)
 
         with WaveReader.from_path(audio_path) as reader:
-            normalized = normalized_left_right_balance(reader, fps)
+            normalized_bal = normalized_left_right_balance(
+                reader, fps, filter_depth=filter_depth
+            )
+
+        with WaveReader.from_path(audio_path) as reader:
+            normalized_vol = normalized_volume(
+                reader, fps, filter_depth=filter_depth
+            )
+
+        assert len(normalized_bal) == len(normalized_vol)
 
         with TemporaryDirectory() as png_dir:
-            for idx, item in enumerate(normalized):
+            for idx, item in enumerate(normalized_bal):
                 raw = await config.png(
                     cosmic_logo_config,
                     variant,
-                    data={"offset": 180 * item},
+                    data={
+                        "offset": 180 * item,
+                        "scale": ((normalized_vol[idx] - 0.5) / 2) + 0.5,
+                    },
                     width=width,
                     height=height,
                 )
@@ -238,7 +295,7 @@ async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 ) as output_fd:
                     await output_fd.write(raw)
 
-                print(f"{idx}/{len(normalized)}")
+                print(f"{idx}/{len(normalized_bal)}")
 
             video_path = stack.enter_context(tempfile(suffix=f".{suffix}"))
             await run_command(
