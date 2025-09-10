@@ -17,17 +17,13 @@ from quasimoto.wave.writer import WaveWriter
 from runtimepy.net.arbiter.info import AppInfo
 from runtimepy.primitives.types.int import Int16
 from vcorelib.asyncio.cli import run_command
-from vcorelib.math import MovingAverage
 from vcorelib.paths.context import tempfile
 
 # internal
+from apothecary.audio import normalized_left_right_balance, normalized_volume
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import video_writer
-
-# new method to generate audio, stereo pan etc stuff, then generate animated
-# video from it + use ffmpeg to combine audio and video to one ==
-# full pipeline to source creation for final OBS product
 
 
 class StereoSynth:
@@ -158,96 +154,83 @@ async def synth(app: AppInfo) -> int:
     return 0
 
 
-def stereo_chunks(
-    reader: WaveReader, fps: int
-) -> Iterator[tuple[list[int], list[int]]]:
-    """Iterate over stereo chunks."""
+# pylint: disable=too-many-locals
+async def prod(app: AppInfo) -> int:
+    """A developmental application."""
 
-    # assume stereo
-    assert reader.channels == 2, reader.channels
+    videos_dir = Path(
+        app.config_param("videos_dir", "/mnt/c/Users/vaugh/Videos")
+    )
+    assert videos_dir.is_dir(), videos_dir
 
-    for chunk in reader.chunked_samples(reader.sample_rate // fps):
-        left = []
-        right = []
-        for left_s, right_s in chunk:
-            left.append(left_s)
-            right.append(right_s)
-        yield left, right
+    source_suffix = app.config_param("source_suffix", "avi")
+    suffix = app.config_param("video_suffix", "webm")
+    assert suffix != source_suffix
+    width = app.config_param("width", 256)
+    height = width
 
+    config = SvgenConfig(project=app.config_param("project", "guild"))
+    source = app.config_param("slug", "", strict=True)
+    variant = app.config_param("variant", "", strict=True)
 
-def normalized_volume(
-    reader: WaveReader, fps: int, filter_depth: int = 0
-) -> list[float]:
-    """Get normalized overall-volume values per frame."""
+    video = videos_dir.joinpath(f"{source}.{source_suffix}")
+    assert video.is_file(), video
 
-    values = []
-    min_val = None
-    max_val = None
+    audio = video.with_suffix(".wav")
+    audio.unlink(missing_ok=True)
 
-    for left, right in stereo_chunks(reader, fps):
-        val = (sum(abs(x) for x in left) + sum(abs(x) for x in right)) / 2.0
+    assert (
+        await run_command(
+            app.logger, "ffmpeg", "-i", str(video), "-vn", str(audio)
+        )
+    ).proc.returncode == 0
 
-        if min_val is None:
-            min_val = val
-        else:
-            min_val = min(min_val, val)
+    fps = app.config_param("fps", 60)
+    filter_depth = fps // 12
 
-        if max_val is None:
-            max_val = val
-        else:
-            max_val = max(max_val, val)
+    # Extract audio-based animation parameters.
+    with WaveReader.from_path(audio) as reader:
+        normalized_bal = normalized_left_right_balance(
+            reader, fps, filter_depth=filter_depth
+        )
+    with WaveReader.from_path(audio) as reader:
+        normalized_vol = normalized_volume(
+            reader, fps, filter_depth=filter_depth
+        )
 
-        values.append(val)
+    with TemporaryDirectory() as png_dir:
+        for idx, item in enumerate(normalized_bal):
+            raw = await config.png(
+                cosmic_logo_config,
+                variant,
+                data={
+                    "offset": 180 * item,
+                    "scale": ((normalized_vol[idx] - 0.5) / 2) + 0.5,
+                },
+                width=width,
+                height=height,
+            )
+            assert raw
+            async with aiofiles.open(
+                f"{png_dir}/{idx}.png", mode="wb"
+            ) as output_fd:
+                await output_fd.write(raw)
 
-    assert min_val is not None
-    assert max_val is not None
-    val_range = max_val - min_val
+            print(f"{idx}/{len(normalized_bal)}")
 
-    normalized = [(x - min_val) / val_range for x in values]
+        assert (
+            await run_command(
+                app.logger,
+                "ffmpeg",
+                "-framerate",
+                str(fps),
+                "-i",
+                f"{png_dir}/%d.png",
+                str(video.with_suffix(f".{suffix}")),
+            )
+        ).proc.returncode == 0
 
-    if filter_depth > 1:
-        avg = MovingAverage(depth=filter_depth)
-        normalized = [avg(x) for x in normalized]
-
-    return normalized
-
-
-def normalized_left_right_balance(  # pylint: disable=too-many-locals
-    reader: WaveReader, fps: int, filter_depth: int = 0
-) -> list[float]:
-    """
-    Get an animation parameter (domain -0.5 to 0.5) based on L/R balance of
-    audio. Creates one parameter per video frame. Can also apply an averaging
-    filter.
-    """
-
-    animation_param = []
-    min_val = 0.0
-    max_val = 0.0
-
-    for left, right in stereo_chunks(reader, fps):
-        left_sum = sum(abs(x) for x in left)
-        right_sum = sum(abs(x) for x in right)
-
-        if left_sum == 0 and right_sum == 0:
-            result = 0.0
-        else:
-            result = (right_sum / (left_sum + right_sum)) - 0.5
-            min_val = min(min_val, result)
-            max_val = max(max_val, result)
-
-        animation_param.append(result)
-
-    offset = -((min_val + max_val) / 2)
-    scalar = 1.0 / (max_val - min_val)
-
-    normalized = [scalar * (x + offset) for x in animation_param]
-
-    if filter_depth > 1:
-        avg = MovingAverage(depth=filter_depth)
-        normalized = [avg(x) for x in normalized]
-
-    return normalized
+    return 0
 
 
 async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
@@ -334,8 +317,10 @@ async def dev(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     fourcc = app.config_param("fourcc", "VP90")
 
     async with AsyncExitStack() as stack:
-        audio_path = stack.enter_context(tempfile(suffix=".wav"))
-        write_sample_wav(audio_path, fps)
+        audio_path = Path(app.config_param("wav", ""))
+        if not audio_path.is_file():
+            audio_path = stack.enter_context(tempfile(suffix=".wav"))
+            write_sample_wav(audio_path, fps)
 
         v_path = stack.enter_context(tempfile(suffix=f".{suffix}"))
         async with video_writer(
@@ -345,8 +330,6 @@ async def dev(app: AppInfo) -> int:  # pylint: disable=too-many-locals
 
             with WaveReader.from_path(audio_path) as reader:
                 normalized = normalized_left_right_balance(reader, fps)
-
-            # now animate scale based on overall volume
 
             # iterate in nprocs chunks, schedule all then wait for them all
             for idx, item in enumerate(normalized):

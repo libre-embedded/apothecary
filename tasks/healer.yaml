@@ -1,0 +1,11 @@
+---
+includes:
+  - factories.yaml
+
+app:
+  - tasks.audio.prod
+
+config:
+  project: guild
+  slug: healer1
+  variant: circle

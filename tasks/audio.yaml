@@ -10,5 +10,3 @@ config:
   project: guild
   # 16x9-circle
   variant: circle
-
-  # wav: /mnt/c/Users/vaugh/Videos/mw.wav
