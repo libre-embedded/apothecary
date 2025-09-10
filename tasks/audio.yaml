@@ -3,9 +3,12 @@ includes:
   - common.yaml
 
 app:
-  - tasks.audio.dev
+  # synth, dev
+  - tasks.audio.png_wav_webm
 
 config:
   project: guild
-  variant: 16x9-circle
-  wav: /mnt/c/Users/vaugh/Videos/mw.wav
+  # 16x9-circle
+  variant: circle
+
+  # wav: /mnt/c/Users/vaugh/Videos/mw.wav

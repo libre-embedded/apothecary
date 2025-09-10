@@ -5,6 +5,7 @@ description: Top shelf.
 
 requirements:
   - opencv-python
+  - opencv-contrib-python
   - runtimepy
   - svgen>=0.8.1
 dev_requirements:

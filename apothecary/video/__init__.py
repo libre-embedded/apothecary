@@ -22,11 +22,14 @@ DEFAULT_PX_HEIGHT = 1080
 class VideoWriterInterface(LoggerMixin):
     """A class implementing async interfaces for video writing."""
 
-    def __init__(self, writer: cv2.VideoWriter, logger: LoggerType) -> None:
+    def __init__(
+        self, writer: cv2.VideoWriter, logger: LoggerType, path_str: str
+    ) -> None:
         """Initialize this instance."""
 
         self.writer = writer
         self.images: dict[Path, Any] = {}
+        self.path_str = path_str
         super().__init__(logger=logger)
 
     async def imread(self, path: Path) -> Any:
@@ -67,7 +70,13 @@ class VideoWriterInterface(LoggerMixin):
 
 @asynccontextmanager
 async def video_writer(
-    path: Path, logger: LoggerType
+    path: Path,
+    logger: LoggerType,
+    width: int = DEFAULT_PX_WIDTH,
+    height: int = DEFAULT_PX_HEIGHT,
+    fps: int = 60,
+    suffix: str = "avi",
+    fourcc: str = "ULH0",
 ) -> AsyncIterator[VideoWriterInterface]:
     """Create a video writing interface as a managed context."""
 
@@ -83,19 +92,28 @@ async def video_writer(
     # str(path.with_suffix(".avi")),
     # cv2.VideoWriter_fourcc(*"MJPG"),  # type: ignore
 
+    path_str = str(path.with_suffix(f".{suffix}"))
+    logger.info(
+        "Attempting to open: %s width=%d height=%d codec=%s.",
+        path_str,
+        width,
+        height,
+        fourcc,
+    )
+
     out = await loop.run_in_executor(
         None,
         cv2.VideoWriter,
-        str(path.with_suffix(".avi")),
-        cv2.VideoWriter_fourcc(*"ULH0"),  # type: ignore
-        60.0,
-        (DEFAULT_PX_WIDTH, DEFAULT_PX_HEIGHT),
+        path_str,
+        cv2.VideoWriter_fourcc(*fourcc),  # type: ignore
+        fps,
+        (width, height),
     )
 
     logger.info("VideoWriter backend: %s.", out.getBackendName())
     assert out.isOpened()
 
     try:
-        yield VideoWriterInterface(out, logger)
+        yield VideoWriterInterface(out, logger, path_str)
     finally:
         await loop.run_in_executor(None, out.release)

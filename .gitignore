@@ -15,5 +15,8 @@ workspace
 out.txt
 *.FCBak
 *.bkp
-/test.bmp
-*.avi
+/*.bmp
+/*.avi
+/*.webm
+/*.wav
+/*.png
