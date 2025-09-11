@@ -54,6 +54,11 @@ def sleep_frames(count: int = 1) -> tuple[str, dict[str, Any]]:
     return build_request("Sleep", {"sleepFrames": count})
 
 
+def set_scene(name: str) -> tuple[str, dict[str, Any]]:
+    """Set the current scene."""
+    return build_request("SetCurrentProgramScene", data={"sceneName": name})
+
+
 def build_media_input_action(
     action: ObsMediaInputAction, name: str = None, uuid: str = None
 ) -> tuple[str, dict[str, Any]]:

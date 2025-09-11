@@ -1,7 +1,7 @@
 [DESIGN]
 max-parents=14
 max-args=11
-max-attributes=11
+max-attributes=12
 max-locals=16
 max-positional-arguments=11
 

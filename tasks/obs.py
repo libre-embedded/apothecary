@@ -30,6 +30,7 @@ from apothecary.obs import (
     ObsWebsocketConnection,
     build_media_input_action,
     build_request,
+    set_scene,
     sleep_frames,
 )
 from apothecary.obs.film import PAUSE, ObsFilm
@@ -39,7 +40,7 @@ PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
 RESTART = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART
 
 
-async def setup_scenes(app: AppInfo) -> int:
+async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     """A developmental application."""
 
     conn = app.single(kind=ObsWebsocketConnection)
@@ -52,42 +53,18 @@ async def setup_scenes(app: AppInfo) -> int:
         asset_prefix += f"{subdir}\\"
 
     fps = app.config_param("fps", DEFAULT_FPS)
-    transition_duration = app.config_param("transition_duration", 333)
 
     async with AsyncExitStack() as stack:
         film = ObsFilm(stack, conn)
         await film.init()
 
-        sources = await setup_healer_scene(
-            film,
-            "Healer Full",
-            asset_prefix,
-            transition_duration=transition_duration,
-        )
+        sources = []
         sources.extend(
-            await setup_dps_scene(
-                film,
-                "DPS Full",
-                asset_prefix,
-                transition_duration=transition_duration,
-            )
+            await setup_healer_scene(film, "Healer Full", asset_prefix)
         )
-        sources.extend(
-            await setup_healer_dps(
-                film,
-                "H/D",
-                asset_prefix,
-                transition_duration=transition_duration,
-            )
-        )
-        sources.extend(
-            await setup_dps_healer(
-                film,
-                "D/H",
-                asset_prefix,
-                transition_duration=transition_duration,
-            )
-        )
+        sources.extend(await setup_dps_scene(film, "DPS Full", asset_prefix))
+        sources.extend(await setup_healer_dps(film, "H/D", asset_prefix))
+        sources.extend(await setup_dps_healer(film, "D/H", asset_prefix))
 
         # build_request(
         #     "OpenSourceProjector", {"sourceName": "Healer Full"}
@@ -115,29 +92,25 @@ async def setup_scenes(app: AppInfo) -> int:
 
         conn.event_handler("RecordStateChanged", recording_state)
 
-        transitions = [
-            sleep_frames(9 * fps)[1],
-            build_request(
-                "SetCurrentProgramScene", data={"sceneName": "DPS Full"}
-            )[1],
-            sleep_frames(9 * fps)[1],
-            build_request("SetCurrentProgramScene", data={"sceneName": "H/D"})[
-                1
-            ],
-            sleep_frames(9 * fps)[1],
-            build_request(
-                "SetCurrentProgramScene", data={"sceneName": "Healer Full"}
-            )[1],
-            sleep_frames(9 * fps)[1],
-            build_request("SetCurrentProgramScene", data={"sceneName": "D/H"})[
-                1
-            ],
-        ]
+        transition_interval = 12 * fps
+        startup_delay = 16 * fps
+        scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
+
+        # need to calculate this from source time
+        rounds = 4
+
+        transitions = []
+        for _ in range(rounds):
+            for scene in scenes:
+                transitions.append(sleep_frames(transition_interval)[1])
+                transitions.append(set_scene(scene)[1])
 
         with log_time(film.logger, "Issuing commands", reminder=True):
             await conn.batch(
+                # Ensure everything is paused.
                 sleep_frames(fps)[1],
                 *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
+                # Set cursors to zero.
                 sleep_frames(fps)[1],
                 *(
                     build_request(
@@ -146,14 +119,15 @@ async def setup_scenes(app: AppInfo) -> int:
                     )[1]
                     for x in sources
                 ),
+                # Set starting scene.
+                sleep_frames(fps)[1],
+                set_scene(scenes[-1])[1],
+                # Play sources.
                 sleep_frames(fps)[1],
                 *(build_media_input_action(PLAY, name=x)[1] for x in sources),
-                sleep_frames(16 * fps)[1],
+                # Startup delay then record, transitions and stop record.
+                sleep_frames(startup_delay)[1],
                 build_request("StartRecord")[1],
-                *transitions,
-                *transitions,
-                *transitions,
-                *transitions,
                 *transitions,
                 build_request("StopRecord")[1],
             )
@@ -162,15 +136,6 @@ async def setup_scenes(app: AppInfo) -> int:
             await output_started.wait()
         with log_time(film.logger, "Recording end", reminder=True):
             await output_stopped.wait()
-
-        # events = {x: asyncio.Event() for x in sources}
-
-        # def playback_ended(_: str, data: dict[str, Any]) -> None:
-        #     """Track playback ending."""
-        #     events[data["inputName"]].set()
-        #     film.logger.info("Input '%s' ended.", data["inputName"])
-
-        # conn.event_handler("MediaInputPlaybackEnded", playback_ended)
 
     return 0
 
@@ -264,9 +229,13 @@ async def obs_requests(app: AppInfo) -> int:
 
     conn = app.single(kind=ObsWebsocketConnection)
 
-    while not app.stop.is_set() and not conn.disabled:
-        await conn.poll()
-        await asyncio.sleep(0.1)
+    async with AsyncExitStack() as stack:
+        film = ObsFilm(stack, conn)
+        await film.init()
+
+        while not app.stop.is_set() and not conn.disabled:
+            await conn.poll()
+            await asyncio.sleep(0.1)
 
     return 0
 

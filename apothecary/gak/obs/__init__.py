@@ -23,6 +23,7 @@ async def setup_healer_scene(
     await film.add_scene(
         scene, switch=True, transition_duration=transition_duration
     )
+    await film.set_current_transition()
 
     await film.create_input(
         f"{scene} Background",
@@ -91,6 +92,7 @@ async def setup_dps_scene(
     await film.add_scene(
         scene, switch=True, transition_duration=transition_duration
     )
+    await film.set_current_transition()
 
     await film.create_input(
         f"{scene} Background",
@@ -160,6 +162,7 @@ async def setup_healer_dps(
     await film.add_scene(
         scene, switch=True, transition_duration=transition_duration
     )
+    await film.set_current_transition()
 
     await film.create_input(
         f"{scene} Background Left",
@@ -290,6 +293,7 @@ async def setup_dps_healer(
     await film.add_scene(
         scene, switch=True, transition_duration=transition_duration
     )
+    await film.set_current_transition()
 
     await film.create_input(
         f"{scene} Background Left",

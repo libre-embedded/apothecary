@@ -41,6 +41,7 @@ class ObsFilm(LoggerMixin):
         self.source_filter_kinds: list[str] = []
         self.source_filter_settings: dict[str, dict[str, Any]] = {}
         self.video_settings: dict[str, Any] = {}
+        self.transition_kinds: list[str] = []
 
     async def init(self) -> None:
         """Async initialization."""
@@ -50,6 +51,10 @@ class ObsFilm(LoggerMixin):
         self.video_settings.update(
             await self.conn.obs_request("GetVideoSettings")
         )
+
+        self.transition_kinds = (
+            await self.conn.obs_request("GetTransitionKindList")
+        )["transitionKinds"]
 
         self.input_kinds = (await self.conn.obs_request("GetInputKindList"))[
             "inputKinds"
@@ -288,6 +293,13 @@ class ObsFilm(LoggerMixin):
             await self.lock_input(item_id, scene=scene)
 
         return uuid, item_id
+
+    async def set_current_transition(self, name: str = "Cut") -> None:
+        """Set the current scene's transition."""
+
+        await self.conn.obs_request(
+            "SetCurrentSceneTransition", data={"transitionName": name}
+        )
 
     async def add_scene(
         self, name: str, transition_duration: int = None, switch: bool = False
