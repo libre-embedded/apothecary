@@ -25,6 +25,9 @@ from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import video_writer
 
+DEFAULT_LOGO_WIDTH = 256
+DEFAULT_FPS = 60
+
 
 class StereoSynth:
     """A class for synthesizing signed 16-bit stereo data."""
@@ -149,7 +152,7 @@ def write_sample_wav(  # pylint: disable=too-many-branches
 async def synth(app: AppInfo) -> int:
     """A developmental application."""
 
-    write_sample_wav(Path("test.wav"), app.config_param("fps", 60))
+    write_sample_wav(Path("test.wav"), app.config_param("fps", DEFAULT_FPS))
 
     return 0
 
@@ -166,7 +169,7 @@ async def prod(app: AppInfo) -> int:
     source_suffix = app.config_param("source_suffix", "avi")
     suffix = app.config_param("video_suffix", "webm")
     assert suffix != source_suffix
-    width = app.config_param("width", 256)
+    width = app.config_param("width", DEFAULT_LOGO_WIDTH)
     height = width
 
     config = SvgenConfig(project=app.config_param("project", "guild"))
@@ -176,27 +179,25 @@ async def prod(app: AppInfo) -> int:
     video = videos_dir.joinpath(f"{source}.{source_suffix}")
     assert video.is_file(), video
 
-    audio = video.with_suffix(".wav")
-    audio.unlink(missing_ok=True)
-
-    assert (
-        await run_command(
-            app.logger, "ffmpeg", "-i", str(video), "-vn", str(audio)
-        )
-    ).proc.returncode == 0
-
-    fps = app.config_param("fps", 60)
-    filter_depth = fps // 12
-
     # Extract audio-based animation parameters.
-    with WaveReader.from_path(audio) as reader:
-        normalized_bal = normalized_left_right_balance(
-            reader, fps, filter_depth=filter_depth
-        )
-    with WaveReader.from_path(audio) as reader:
-        normalized_vol = normalized_volume(
-            reader, fps, filter_depth=filter_depth
-        )
+    with tempfile(suffix=".wav") as audio:
+        assert (
+            await run_command(
+                app.logger, "ffmpeg", "-i", str(video), "-vn", str(audio)
+            )
+        ).proc.returncode == 0
+
+        fps = app.config_param("fps", DEFAULT_FPS)
+        filter_depth = fps // 20
+
+        with WaveReader.from_path(audio) as reader:
+            normalized_bal = normalized_left_right_balance(
+                reader, fps, filter_depth=filter_depth
+            )
+        with WaveReader.from_path(audio) as reader:
+            normalized_vol = normalized_volume(
+                reader, fps, filter_depth=filter_depth
+            )
 
     with TemporaryDirectory() as png_dir:
         for idx, item in enumerate(normalized_bal):
@@ -238,9 +239,9 @@ async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
 
     config = SvgenConfig(project=app.config_param("project", "guild"))
     variant = app.config_param("variant", "__root__")
-    fps = app.config_param("fps", 60)
+    fps = app.config_param("fps", DEFAULT_FPS)
     suffix = app.config_param("video_suffix", "webm")
-    width = 256
+    width = DEFAULT_LOGO_WIDTH
     height = width
     filter_depth = fps // 12
 
@@ -312,7 +313,7 @@ async def dev(app: AppInfo) -> int:  # pylint: disable=too-many-locals
 
     config = SvgenConfig(project=app.config_param("project", "guild"))
     variant = app.config_param("variant", "__root__")
-    fps = app.config_param("fps", 60)
+    fps = app.config_param("fps", DEFAULT_FPS)
     suffix = app.config_param("video_suffix", "webm")
     fourcc = app.config_param("fourcc", "VP90")
 

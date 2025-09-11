@@ -7,6 +7,7 @@ blob/master/docs/generated/protocol.md#enums
 
 # built-in
 import asyncio
+from contextlib import AsyncExitStack
 from typing import Any
 
 # third-party
@@ -14,6 +15,12 @@ from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.io import ARBITER
 
 # internal
+from apothecary.gak.obs import (
+    setup_dps_healer,
+    setup_dps_scene,
+    setup_healer_dps,
+    setup_healer_scene,
+)
 from apothecary.generated.enums.obs_media_input_action import (
     ObsMediaInputAction,
 )
@@ -23,10 +30,9 @@ from apothecary.obs import (
     build_request,
     sleep_frames,
 )
+from apothecary.obs.film import PAUSE, ObsFilm
 
 PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
-PAUSE = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
-STOP = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP
 RESTART = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART
 
 
@@ -34,7 +40,47 @@ async def setup_scenes(app: AppInfo) -> int:
     """A developmental application."""
 
     conn = app.single(kind=ObsWebsocketConnection)
-    print(conn)
+
+    asset_prefix = app.config_param(
+        "asset_prefix", "C:\\Users\\vaugh\\Videos\\"
+    )
+    subdir = app.config_param("asset_subdir", "")
+    if subdir:
+        asset_prefix += f"{subdir}\\"
+
+    async with AsyncExitStack() as stack:
+        film = ObsFilm(stack, conn)
+        await film.init()
+
+        sources = await setup_healer_scene(film, "Healer Full", asset_prefix)
+        sources.extend(await setup_dps_scene(film, "DPS Full", asset_prefix))
+        sources.extend(
+            await setup_healer_dps(film, "Healer DPS", asset_prefix)
+        )
+        sources.extend(
+            await setup_dps_healer(film, "DPS Healer", asset_prefix)
+        )
+
+        cursor = 16000
+
+        await conn.batch(
+            *(
+                build_request(
+                    "SetMediaInputCursor",
+                    {"inputName": x, "mediaCursor": cursor},
+                )[1]
+                for x in sources
+            ),
+            *(build_media_input_action(PLAY, name=x)[1] for x in sources),
+            # build_request(
+            #     "OpenSourceProjector", {"sourceName": "Healer Full"}
+            # )[1],
+        )
+
+        # wait for all sources to end with MediaInputPlaybackEnded
+
+        while not app.stop.is_set() and not conn.disabled:
+            await asyncio.sleep(0.1)
 
     return 0
 

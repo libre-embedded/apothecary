@@ -9,7 +9,7 @@ from argparse import Namespace
 import asyncio
 from json import dumps, loads
 import logging
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 from uuid import uuid4
 
 # third-party
@@ -67,6 +67,9 @@ def build_media_input_action(
     return build_request("TriggerMediaInputAction", data=data)
 
 
+EventHandler = Callable[[str, dict[str, Any]], None]
+
+
 class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
     """A WebSocket interface for OBS."""
 
@@ -103,6 +106,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         self.batch_data = {}
         self.obs_data = {}
         self.channels: dict[str, AnyChannel] = {}
+        self.event_handlers: dict[str, EventHandler] = {}
 
         # From GetStats message.
         with self.env.names_pushed("stats"):
@@ -288,12 +292,25 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
             data["inputUuid"] = uuid
         return await self.obs_request("TriggerMediaInputAction", data=data)
 
+    def event_handler(
+        self, kind: str, handler: Callable[[str, dict[str, Any]], None]
+    ) -> None:
+        """Register an event handler."""
+        assert kind not in self.event_handlers, kind
+        self.event_handlers[kind] = handler
+
     def handle_event(self, kind: str, data: dict[str, Any]) -> None:
         """Handle an event from OBS."""
 
+        level = logging.INFO
+
+        if kind in self.event_handlers:
+            self.event_handlers[kind](kind, data)
+            level = logging.DEBUG
+
         # update state based on some of these events at some point
 
-        self.logger.info("OBS event '%s' (%s).", kind, data)
+        self.logger.log(level, "OBS event '%s' (%s).", kind, data)
 
     async def process_text(self, data: str) -> bool:
         """Process a text frame."""
