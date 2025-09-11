@@ -15,6 +15,7 @@ from vcorelib.logging import LoggerMixin, LoggerType
 
 DEFAULT_PX_WIDTH = 1920
 DEFAULT_PX_HEIGHT = 1080
+DEFAULT_FPS = 60
 
 # pylint: disable=no-member
 

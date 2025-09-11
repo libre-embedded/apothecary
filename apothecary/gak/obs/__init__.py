@@ -10,13 +10,19 @@ DEFAULT_DPS = "dps1"
 
 
 async def setup_healer_scene(
-    film: ObsFilm, scene: str, asset_prefix: str, asset: str = DEFAULT_HEALER
+    film: ObsFilm,
+    scene: str,
+    asset_prefix: str,
+    asset: str = DEFAULT_HEALER,
+    transition_duration: int = None,
 ) -> list[str]:
     """Set up the fullscreen healer scene."""
 
     video_sources = []
 
-    await film.add_scene(scene, switch=True)
+    await film.add_scene(
+        scene, switch=True, transition_duration=transition_duration
+    )
 
     await film.create_input(
         f"{scene} Background",
@@ -72,13 +78,19 @@ async def setup_healer_scene(
 
 
 async def setup_dps_scene(
-    film: ObsFilm, scene: str, asset_prefix: str, asset: str = DEFAULT_DPS
+    film: ObsFilm,
+    scene: str,
+    asset_prefix: str,
+    asset: str = DEFAULT_DPS,
+    transition_duration: int = None,
 ) -> list[str]:
     """Set up the fullscreen healer scene."""
 
     video_sources = []
 
-    await film.add_scene(scene, switch=True)
+    await film.add_scene(
+        scene, switch=True, transition_duration=transition_duration
+    )
 
     await film.create_input(
         f"{scene} Background",
@@ -139,12 +151,15 @@ async def setup_healer_dps(
     asset_prefix: str,
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
+    transition_duration: int = None,
 ) -> list[str]:
     """Set up healer/dps scene."""
 
     video_sources: list[str] = []
 
-    await film.add_scene(scene, switch=True)
+    await film.add_scene(
+        scene, switch=True, transition_duration=transition_duration
+    )
 
     await film.create_input(
         f"{scene} Background Left",
@@ -178,7 +193,7 @@ async def setup_healer_dps(
         item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
     )
 
-    source = f"{scene} Audio Logo (Left)"
+    source = f"{scene} Healer Audio Logo (Left)"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
@@ -216,7 +231,7 @@ async def setup_healer_dps(
         positionX=960,
     )
 
-    source = f"{scene} Audio Logo (Right)"
+    source = f"{scene} DPS Audio Logo (Right)"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
@@ -266,12 +281,15 @@ async def setup_dps_healer(
     asset_prefix: str,
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
+    transition_duration: int = None,
 ) -> list[str]:
     """Create dps/healer scene."""
 
     video_sources: list[str] = []
 
-    await film.add_scene(scene, switch=True)
+    await film.add_scene(
+        scene, switch=True, transition_duration=transition_duration
+    )
 
     await film.create_input(
         f"{scene} Background Left",
@@ -305,7 +323,7 @@ async def setup_dps_healer(
         item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
     )
 
-    source = f"{scene} Audio Logo (Left)"
+    source = f"{scene} DPS Audio Logo (Left)"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
@@ -343,7 +361,7 @@ async def setup_dps_healer(
         positionX=960,
     )
 
-    source = f"{scene} Audio Logo (Right)"
+    source = f"{scene} Healer Audio Logo (Right)"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",

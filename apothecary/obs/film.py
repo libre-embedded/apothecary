@@ -289,9 +289,18 @@ class ObsFilm(LoggerMixin):
 
         return uuid, item_id
 
-    async def add_scene(self, name: str, switch: bool = False) -> None:
+    async def add_scene(
+        self, name: str, transition_duration: int = None, switch: bool = False
+    ) -> None:
         """Add a scene for this film."""
 
         await self.stack.enter_async_context(self.scene_added(name))
+
+        if transition_duration:
+            await self.conn.obs_request(
+                "SetCurrentSceneTransitionDuration",
+                data={"transitionDuration": transition_duration},
+            )
+
         if switch:
             await self.switch_to_scene(name)

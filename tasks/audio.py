@@ -23,10 +23,9 @@ from vcorelib.paths.context import tempfile
 from apothecary.audio import normalized_left_right_balance, normalized_volume
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
-from apothecary.video import video_writer
+from apothecary.video import DEFAULT_FPS, video_writer
 
 DEFAULT_LOGO_WIDTH = 256
-DEFAULT_FPS = 60
 
 
 class StereoSynth:
@@ -199,15 +198,20 @@ async def prod(app: AppInfo) -> int:
                 reader, fps, filter_depth=filter_depth
             )
 
+    variant_datas = [
+        {
+            "offset": 180 * item,
+            "scale": ((normalized_vol[idx] - 0.5) / 2) + 0.5,
+        }
+        for idx, item in enumerate(normalized_bal)
+    ]
+
     with TemporaryDirectory() as png_dir:
-        for idx, item in enumerate(normalized_bal):
+        for idx, data in enumerate(variant_datas):
             raw = await config.png(
                 cosmic_logo_config,
                 variant,
-                data={
-                    "offset": 180 * item,
-                    "scale": ((normalized_vol[idx] - 0.5) / 2) + 0.5,
-                },
+                data=data,
                 width=width,
                 height=height,
             )
