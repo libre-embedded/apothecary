@@ -26,6 +26,43 @@ from apothecary.obs import (
 
 PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
 PAUSE = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
+STOP = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP
+RESTART = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART
+
+
+async def setup_scenes(app: AppInfo) -> int:
+    """A developmental application."""
+
+    conn = app.single(kind=ObsWebsocketConnection)
+    print(conn)
+
+    return 0
+
+
+async def play_demo(app: AppInfo) -> int:
+    """A developmental application."""
+
+    conn = app.single(kind=ObsWebsocketConnection)
+
+    sources = [
+        # "mw demo footage",
+        # "healer logo vid",
+        # "aff demo footage",
+        # "dps logo vid",
+        "DPS Logo Audio",
+        "Healer Logo Audio",
+        "DPS Video",
+        "Healer Video",
+    ]
+
+    await conn.batch(
+        # *(build_media_input_action(PLAY, name=x)[1] for x in sources),
+        # *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
+        # *(build_media_input_action(STOP, name=x)[1] for x in sources),
+        *(build_media_input_action(RESTART, name=x)[1] for x in sources),
+    )
+
+    return 0
 
 
 async def dev(app: AppInfo) -> int:

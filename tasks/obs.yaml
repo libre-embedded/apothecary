@@ -3,8 +3,8 @@ includes:
   - common.yaml
 
 app:
-  # - update_protocol, obs_requests
-  - tasks.obs.dev
+  # - update_protocol, obs_requests, dev, play_demo
+  - tasks.obs.setup_scenes
 
 clients:
   - factory: obs_websocket

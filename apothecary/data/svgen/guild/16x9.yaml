@@ -17,6 +17,23 @@ variants:
       background:
         color: logo.purple
 
+  - name: 8x9
+    data:
+      width: &half 960
+      height: *height
+      scale: *scale
+      background:
+        color: logo.yellow
+
+  - name: 8x9-yellow
+    data:
+      width: *half
+      height: *height
+      scale: *scale
+      color: logo.yellow
+      background:
+        color: logo.purple
+
   - name: 16x9-circle
     data:
       width: *width

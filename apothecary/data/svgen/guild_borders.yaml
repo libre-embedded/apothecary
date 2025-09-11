@@ -1,0 +1,23 @@
+---
+theme: guild
+
+width: 1920
+height: 1080
+
+stroke_width: 2
+
+color: logo.purple
+
+variants:
+  - name: yellow
+    data:
+      color: logo.yellow
+
+  - name: half
+    data:
+      width: &half 960
+
+  - name: yellow-half
+    data:
+      width: *half
+      color: logo.yellow
