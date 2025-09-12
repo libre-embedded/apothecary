@@ -34,8 +34,11 @@ async def synth(app: AppInfo) -> int:
 async def prod(app: AppInfo) -> int:
     """A developmental application."""
 
+    # "/mnt/c/Users/vaugh/Videos"
     videos_dir = Path(
-        app.config_param("videos_dir", "/mnt/c/Users/vaugh/Videos")
+        app.config_param(
+            "videos_dir", Path.home().joinpath("mnt", "cosmic_pi", "wow")
+        )
     )
     assert videos_dir.is_dir(), videos_dir
 
