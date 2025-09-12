@@ -14,6 +14,7 @@ from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.audio import normalized_left_right_balance
+from apothecary.audio.path import audio_extracted
 from apothecary.audio.sample import logo_graphic, write_sample_wav
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
@@ -48,16 +49,9 @@ async def prod(app: AppInfo) -> int:
     assert video.is_file(), video
 
     # Extract audio-based animation parameters.
-    with tempfile(suffix=".wav") as audio:
-        assert (
-            await run_command(
-                app.logger, "ffmpeg", "-i", str(video), "-vn", str(audio)
-            )
-        ).proc.returncode == 0
-
+    async with audio_extracted(app.logger, video) as audio:
         fps = app.config_param("fps", DEFAULT_FPS)
         width = app.config_param("width", DEFAULT_LOGO_WIDTH)
-
         await logo_graphic(
             video.with_suffix(f".{suffix}"),
             SvgenConfig(project=app.config_param("project", "guild")),

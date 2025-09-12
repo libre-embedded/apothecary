@@ -158,9 +158,12 @@ def write_sample_wav(  # pylint: disable=too-many-branches
 def default_frame_data(balance: float, volume: float) -> dict[str, Any]:
     """Balance and volume in 0.0-1.0 domain."""
 
+    volume_scalar = ((volume - 0.5) / 2) + 0.5
+
     return {
         "offset": 180 * balance,
-        "scale": ((volume - 0.5) / 2) + 0.5,
+        "scale": volume_scalar,
+        "opacity": volume_scalar,
     }
 
 

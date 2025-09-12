@@ -4,14 +4,14 @@ theme: guild
 width: 1920
 height: 1080
 
-stroke_width: 2
-
-color: logo.purple
+border:
+  color: logo.purple
 
 variants:
   - name: yellow
     data:
-      color: logo.yellow
+      border:
+        color: logo.yellow
 
   - name: half
     data:
@@ -20,4 +20,5 @@ variants:
   - name: yellow-half
     data:
       width: *half
-      color: logo.yellow
+      border:
+        color: logo.yellow

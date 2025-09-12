@@ -70,14 +70,18 @@ def cosmic_logo_config(
     scale = 1.0
 
     circle_cfg = config.get("circle", {})
+    opacity = config.get("opacity", None)
     if circle_cfg.get("color"):
         circle.style.add_color(circle_cfg["color"], "fill")
+        if opacity is not None:
+            circle["fill-opacity"] = opacity
         yield circle
         scale *= circle_cfg.get("scale", 0.8)
 
+    data = {"fill": get_color(config.get("color", "logo.purple"))}
+    if opacity is not None:
+        data["fill-opacity"] = opacity
+
     yield cosmic_logo(
-        circle,
-        scale=scale,
-        attrib={"fill": get_color(config.get("color", "logo.purple"))},
-        offset=config.get("offset", 0),
+        circle, scale=scale, attrib=data, offset=config.get("offset", 0)
     )
