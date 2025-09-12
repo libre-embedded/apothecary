@@ -7,6 +7,7 @@ import asyncio
 from asyncio.subprocess import PIPE
 from collections import UserDict
 from contextlib import asynccontextmanager
+from copy import deepcopy
 from logging import DEBUG, getLogger
 from pathlib import Path
 from typing import Any, AsyncIterator, Callable, Iterable, Optional
@@ -18,6 +19,7 @@ from svgen.color.theme.manager import DEFAULT_THEME, THEMES
 from svgen.element import Element
 from svgen.element.svg import Svg
 from vcorelib.asyncio.cli import run_command
+from vcorelib.dict import merge_dicts
 from vcorelib.paths.context import tempfile
 
 # internal
@@ -69,9 +71,11 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
     ) -> tuple[Svg, dict[str, Any]]:
         """Create an SVG document from a variant's data."""
 
-        cfg = self[variant].copy()
-        if data:
-            cfg.update(data)
+        if data is None:
+            data = {}
+        cfg = merge_dicts(
+            [deepcopy(self[variant]), data], expect_overwrite=True
+        )
         cfg.setdefault("background", {})
         cfg.setdefault("grid", {})
         THEMES.theme = cfg["theme"]

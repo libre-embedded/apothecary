@@ -74,6 +74,8 @@ def cosmic_logo_config(
         circle.style.add_color(circle_cfg["color"], "fill")
         yield circle
         scale *= circle_cfg.get("scale", 0.8)
+        if "style" in circle_cfg:
+            circle.style.add(circle_cfg["style"])
 
     data = {"fill": get_color(config.get("color", "logo.purple"))}
 

@@ -15,10 +15,5 @@ def compose(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
 
     # borders handled by svgen
     del config
-
-    from svgen.element.circle import Circle
-
-    circle = Circle.centered(viewbox.box, radius_scale=0.5, color="blue")
-    circle.style.add({"filter": "drop-shadow(0px 10px 20px);"})
-
-    return [circle]
+    del viewbox
+    return []
