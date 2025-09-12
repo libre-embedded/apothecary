@@ -16,7 +16,7 @@ import aiofiles
 from svgen.attribute.viewbox import ViewBox
 from svgen.color.theme.manager import DEFAULT_THEME, THEMES
 from svgen.element import Element
-from svgen.element.svg import Svg, add_background_grid
+from svgen.element.svg import Svg
 from vcorelib.asyncio.cli import run_command
 from vcorelib.paths.context import tempfile
 
@@ -72,13 +72,10 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         cfg = self[variant].copy()
         if data:
             cfg.update(data)
-
+        cfg.setdefault("background", {})
+        cfg.setdefault("grid", {})
         THEMES.theme = cfg["theme"]
-        doc = Svg(ViewBox.from_dict(cfg))
-        add_background_grid(
-            doc, cfg.get("background", {}), cfg.get("grid", {})
-        )
-        return doc, cfg
+        return Svg.app(cfg), cfg
 
     def compose(
         self, variant: str, composer: SvgComposer, data: dict[str, Any] = None

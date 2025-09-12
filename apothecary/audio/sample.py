@@ -159,7 +159,6 @@ def default_frame_data(balance: float, volume: float) -> dict[str, Any]:
     """Balance and volume in 0.0-1.0 domain."""
 
     volume_scalar = ((volume - 0.5) / 2) + 0.5
-
     return {
         "offset": 180 * balance,
         "scale": volume_scalar,
@@ -212,6 +211,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     audio: Path = None,
     logger: LoggerType = LOG,
     add_audio: bool = False,
+    img_dir: Path = None,
 ) -> None:
     """Generate a logo graphic animation."""
 
@@ -240,87 +240,83 @@ async def logo_graphic(  # pylint: disable=too-many-locals
         nproc: int = cpu_count() or 1
         rate = RateTracker(depth=nproc)
 
-        with TemporaryDirectory() as img_dir:
-            while write_idx < num_frames:
-                while len(tasks) < nproc and gen_idx < num_frames:
-                    tasks.append(
-                        asyncio.create_task(
-                            config.png(
-                                compose,
-                                variant,
-                                data=frames[gen_idx],
-                                width=width,
-                                height=height,
-                            )
+        if img_dir is None:
+            img_dir = Path(stack.enter_context(TemporaryDirectory()))
+
+        while write_idx < num_frames:
+            while len(tasks) < nproc and gen_idx < num_frames:
+                tasks.append(
+                    asyncio.create_task(
+                        config.png(
+                            compose,
+                            variant,
+                            data=frames[gen_idx],
+                            width=width,
+                            height=height,
                         )
                     )
-                    gen_idx += 1
+                )
+                gen_idx += 1
 
-                assert tasks
+            assert tasks
 
-                async with AsyncExitStack() as astack:
-                    write_tasks = []
+            async with AsyncExitStack() as astack:
+                write_tasks = []
 
-                    for result in await asyncio.gather(*tasks):
-                        assert result
-                        output_fd = await astack.enter_async_context(
-                            aiofiles.open(
-                                f"{img_dir}/{write_idx}.png", mode="wb"
-                            )
-                        )
-                        write_idx += 1
-                        write_tasks.append(
-                            asyncio.create_task(output_fd.write(result))
-                        )
+                for result in await asyncio.gather(*tasks):
+                    assert result
+                    output_fd = await astack.enter_async_context(
+                        aiofiles.open(f"{img_dir}/{write_idx}.png", mode="wb")
+                    )
+                    write_idx += 1
+                    write_tasks.append(
+                        asyncio.create_task(output_fd.write(result))
+                    )
 
-                    await asyncio.gather(*write_tasks)
-                    count = rate(value=len(write_tasks))
-                    logger.info(
-                        "%d/%d %.2f/s - %ss (%.2f%%)",
-                        write_idx,
-                        num_frames,
-                        count,
-                        nano_str(
-                            to_nanos(
-                                (num_frames - write_idx) / count
-                                if count
-                                else 60.0
-                            ),
-                            is_time=True,
+                await asyncio.gather(*write_tasks)
+                count = rate(value=len(write_tasks))
+                logger.info(
+                    "%d/%d %.2f/s - %ss (%.2f%%)",
+                    write_idx,
+                    num_frames,
+                    count,
+                    nano_str(
+                        to_nanos(
+                            (num_frames - write_idx) / count if count else 60.0
                         ),
-                        100.0 * (write_idx / num_frames),
-                    )
-
-                tasks = []
-
-            first_pass = output
-            if add_audio:
-                first_pass = stack.enter_context(
-                    tempfile(suffix=output.suffix)
+                        is_time=True,
+                    ),
+                    100.0 * (write_idx / num_frames),
                 )
 
-            assert (
-                await run_command(
-                    logger,
-                    "ffmpeg",
-                    "-framerate",
-                    str(fps),
-                    "-i",
-                    f"{img_dir}/%d.png",
-                    str(first_pass),
-                )
-            ).proc.returncode == 0
+            tasks = []
 
-            if add_audio:
-                await run_command(
-                    logger,
-                    "ffmpeg",
-                    "-y",
-                    "-i",
-                    str(audio),
-                    "-i",
-                    str(first_pass),
-                    "-c:v",
-                    "copy",
-                    str(output),
-                )
+        first_pass = output
+        if add_audio:
+            first_pass = stack.enter_context(tempfile(suffix=output.suffix))
+
+        assert (
+            await run_command(
+                logger,
+                "ffmpeg",
+                "-framerate",
+                str(fps),
+                "-i",
+                f"{img_dir}/%d.png",
+                str(first_pass),
+            )
+        ).proc.returncode == 0
+
+        if add_audio:
+            await run_command(
+                logger,
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(audio),
+                "-i",
+                str(first_pass),
+                "-c:v",
+                "copy",
+                str(output),
+            )

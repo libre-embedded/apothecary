@@ -97,7 +97,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
 
         # need to calculate this from source time
-        rounds = 4
+        rounds = 1
 
         transitions = []
         for _ in range(rounds):

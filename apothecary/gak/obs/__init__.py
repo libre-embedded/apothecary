@@ -58,6 +58,9 @@ async def setup_healer_scene(
         mute=True,
     )
     video_sources.append(source)
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
     await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
 
     source = f"{scene} Border"
@@ -124,6 +127,9 @@ async def setup_dps_scene(
         mute=True,
     )
     video_sources.append(source)
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
     await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
 
     source = f"{scene} Border"
@@ -203,6 +209,9 @@ async def setup_healer_dps(
         mute=True,
     )
     video_sources.append(source)
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source, lock=True
+    # )
 
     source = f"{scene} DPS (Right)"
     _, item_id = await film.create_input(
@@ -237,6 +246,9 @@ async def setup_healer_dps(
         mute=True,
     )
     video_sources.append(source)
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source, lock=True
+    # )
     await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
 
     source = f"{scene} Border Left"
@@ -328,6 +340,9 @@ async def setup_dps_healer(
         mute=True,
     )
     video_sources.append(source)
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source, lock=True
+    # )
 
     source = f"{scene} Healer (Right)"
     _, item_id = await film.create_input(
@@ -362,6 +377,9 @@ async def setup_dps_healer(
         mute=True,
     )
     video_sources.append(source)
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source, lock=True
+    # )
     await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
 
     source = f"{scene} Border Left"
