@@ -51,6 +51,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         film = ObsFilm(stack, conn)
         await film.init()
 
+        # Set up scenes and sources.
         sources = []
         sources.extend(
             await setup_healer_scene(film, "Healer Full", asset_prefix)
@@ -63,20 +64,15 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         #     "OpenSourceProjector", {"sourceName": "Healer Full"}
         # )[1],
 
-        transition_interval = 12 * fps
-        startup_delay = 16 * fps
+        # Set scene order and create transitions.
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
-
-        # need to calculate this from source time
-        rounds = 1
-
         transitions = []
-        for _ in range(rounds):
+        for _ in range(1):
             for scene in scenes:
-                transitions.append(sleep_frames(transition_interval)[1])
+                transitions.append(sleep_frames(12 * fps)[1])
                 transitions.append(set_scene(scene)[1])
 
-        await film.record(sources, scenes, transitions, startup_delay, fps)
+        await film.record(sources, scenes[-1], transitions, 16 * fps, fps)
 
     return 0
 

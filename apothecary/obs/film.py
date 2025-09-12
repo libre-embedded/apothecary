@@ -328,7 +328,7 @@ class ObsFilm(LoggerMixin):
     async def record(
         self,
         sources: list[str],
-        scenes: list[str],
+        initial_scene: str,
         transitions: list[dict[str, Any]],
         startup_delay: int,
         inter_phase_delay: int,
@@ -363,7 +363,7 @@ class ObsFilm(LoggerMixin):
                 ),
                 # Set starting scene.
                 sleep_frames(inter_phase_delay)[1],
-                set_scene(scenes[-1])[1],
+                set_scene(initial_scene)[1],
                 # Play sources.
                 sleep_frames(inter_phase_delay)[1],
                 *(build_media_input_action(PLAY, name=x)[1] for x in sources),
