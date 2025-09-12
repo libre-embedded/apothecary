@@ -378,7 +378,9 @@ class ObsFilm(LoggerMixin):
 
             for key, value in stats.items():
                 self.logger.info(
-                    "%s=%s",
+                    "%s=%s (initial=%s, %s)",
                     key,
+                    self.conn.env.value(key),
+                    value,
                     self.conn.env.value(key) - value,  # type: ignore
                 )
