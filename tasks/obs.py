@@ -13,7 +13,6 @@ from typing import Any
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.io import ARBITER
-from vcorelib.logging import log_time
 
 # internal
 from apothecary.gak.obs import (
@@ -22,10 +21,6 @@ from apothecary.gak.obs import (
     setup_healer_dps,
     setup_healer_scene,
 )
-from apothecary.generated.enums.obs_media_input_action import (
-    ObsMediaInputAction,
-)
-from apothecary.generated.enums.obs_output_state import ObsOutputState
 from apothecary.obs import (
     ObsWebsocketConnection,
     build_media_input_action,
@@ -33,11 +28,8 @@ from apothecary.obs import (
     set_scene,
     sleep_frames,
 )
-from apothecary.obs.film import PAUSE, ObsFilm
+from apothecary.obs.film import PAUSE, PLAY, RESTART, ObsFilm
 from apothecary.video import DEFAULT_FPS
-
-PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
-RESTART = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART
 
 
 async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
@@ -45,6 +37,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
 
     conn = app.single(kind=ObsWebsocketConnection)
 
+    # "Z:\\wow\\" perf garbage
     asset_prefix = app.config_param(
         "asset_prefix", "C:\\Users\\vaugh\\Videos\\"
     )
@@ -70,28 +63,6 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         #     "OpenSourceProjector", {"sourceName": "Healer Full"}
         # )[1],
 
-        output_started = asyncio.Event()
-        output_stopped = asyncio.Event()
-
-        def recording_state(_: str, data: dict[str, Any]) -> None:
-            """Track recording state."""
-
-            if (
-                data["outputState"]
-                == ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTED.name
-            ):
-                output_started.set()
-                film.logger.info("Recording start detected.")
-
-            elif (
-                data["outputState"]
-                == ObsOutputState.OBS_WEBSOCKET_OUTPUT_STOPPED.name
-            ):
-                output_stopped.set()
-                film.logger.info("Recording stop detected.")
-
-        conn.event_handler("RecordStateChanged", recording_state)
-
         transition_interval = 12 * fps
         startup_delay = 16 * fps
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
@@ -105,37 +76,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 transitions.append(sleep_frames(transition_interval)[1])
                 transitions.append(set_scene(scene)[1])
 
-        with log_time(film.logger, "Issuing commands", reminder=True):
-            await conn.batch(
-                # Ensure everything is paused.
-                sleep_frames(fps)[1],
-                *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
-                # Set cursors to zero.
-                sleep_frames(fps)[1],
-                *(
-                    build_request(
-                        "SetMediaInputCursor",
-                        {"inputName": x, "mediaCursor": 0},
-                    )[1]
-                    for x in sources
-                ),
-                # Set starting scene.
-                sleep_frames(fps)[1],
-                set_scene(scenes[-1])[1],
-                # Play sources.
-                sleep_frames(fps)[1],
-                *(build_media_input_action(PLAY, name=x)[1] for x in sources),
-                # Startup delay then record, transitions and stop record.
-                sleep_frames(startup_delay)[1],
-                build_request("StartRecord")[1],
-                *transitions,
-                build_request("StopRecord")[1],
-            )
-
-        with log_time(film.logger, "Recording start", reminder=True):
-            await output_started.wait()
-        with log_time(film.logger, "Recording end", reminder=True):
-            await output_stopped.wait()
+        await film.record(sources, scenes, transitions, startup_delay, fps)
 
     return 0
 

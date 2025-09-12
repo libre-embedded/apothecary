@@ -13,10 +13,18 @@ from vcorelib.logging import LoggerMixin
 from apothecary.generated.enums.obs_media_input_action import (
     ObsMediaInputAction,
 )
-from apothecary.obs import ObsWebsocketConnection
+from apothecary.obs import (
+    ObsWebsocketConnection,
+    build_media_input_action,
+    build_request,
+    set_scene,
+    sleep_frames,
+)
 
+PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
 STOP = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP
 PAUSE = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
+RESTART = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART
 
 
 class ObsFilm(LoggerMixin):
@@ -316,3 +324,61 @@ class ObsFilm(LoggerMixin):
 
         if switch:
             await self.switch_to_scene(name)
+
+    async def record(
+        self,
+        sources: list[str],
+        scenes: list[str],
+        transitions: list[dict[str, Any]],
+        startup_delay: int,
+        inter_phase_delay: int,
+    ) -> None:
+        """Record a film."""
+
+        # Get initial stats.
+        stats = {
+            "stats.average_frame_render_time": 0.0,
+            "stats.render_skipped_frames": 0,
+            "stats.render_total_frames": 0,
+            "stats.output_skipped_frames": 0,
+            "stats.output_total_frames": 0,
+        }
+        await self.conn.poll()
+        for key in stats:
+            stats[key] = self.conn.env.value(key)  # type: ignore
+
+        with self.log_time("Issuing commands", reminder=True):
+            await self.conn.batch(
+                # Ensure everything is paused.
+                sleep_frames(inter_phase_delay)[1],
+                *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
+                # Set cursors to zero.
+                sleep_frames(inter_phase_delay)[1],
+                *(
+                    build_request(
+                        "SetMediaInputCursor",
+                        {"inputName": x, "mediaCursor": 0},
+                    )[1]
+                    for x in sources
+                ),
+                # Set starting scene.
+                sleep_frames(inter_phase_delay)[1],
+                set_scene(scenes[-1])[1],
+                # Play sources.
+                sleep_frames(inter_phase_delay)[1],
+                *(build_media_input_action(PLAY, name=x)[1] for x in sources),
+                # Startup delay then record, transitions and stop record.
+                sleep_frames(startup_delay)[1],
+                build_request("StartRecord")[1],
+                *transitions,
+                build_request("GetStats")[1],
+                build_request("GetRecordStatus")[1],
+                build_request("StopRecord")[1],
+            )
+
+            for key, value in stats.items():
+                self.logger.info(
+                    "%s=%s",
+                    key,
+                    self.conn.env.value(key) - value,  # type: ignore
+                )

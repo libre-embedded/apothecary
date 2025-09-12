@@ -195,16 +195,9 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
     async def poll(self) -> None:
         """Poll statistics for this connection."""
 
-        for data in (
-            await self.obs_request("GetStats"),
-            await self.obs_request("GetRecordStatus"),
-        ):
-            for key, val in data.items():
-                snake = to_snake(key)
-                if snake in self.channels:
-                    self.channels[snake].raw.value = val
-
-        # seems EVENT message might be better for this
+        await self.batch(
+            build_request("GetStats")[1], build_request("GetRecordStatus")[1]
+        )
 
     async def start_recording(self) -> bool:
         """Attempt to start recording."""
@@ -255,6 +248,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         result = self.batch_data[ident]
         del self.request_events[ident]
         del self.batch_data[ident]
+
         return result
 
     async def obs_request(
@@ -317,6 +311,18 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
 
         self.logger.log(level, "OBS event '%s' (%s).", kind, data)
 
+    def _process_result(self, msg_data: dict[str, Any]) -> None:
+        """jank way of updating telemetry"""
+
+        if (
+            msg_data["requestType"] in ("GetStats", "GetRecordStatus")
+            and msg_data["requestStatus"]["result"]
+        ):
+            for key, val in msg_data.get("responseData", {}).items():
+                snake = to_snake(key)
+                if snake in self.channels:
+                    self.channels[snake].raw.value = val
+
     async def process_text(self, data: str) -> bool:
         """Process a text frame."""
 
@@ -343,12 +349,15 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
                         msg_data["requestStatus"],
                         msg_data.get("responseData", {}),
                     )
+                    self._process_result(msg_data)
                     self.request_events[ident].set()
 
             case WebSocketOpCode.REQUESTBATCHRESPONSE:
                 ident = msg_data["requestId"]
                 if ident in self.request_events:
                     self.batch_data[ident] = msg_data["results"]
+                    for result in self.batch_data[ident]:
+                        self._process_result(result)
                     self.request_events[ident].set()
 
             case WebSocketOpCode.EVENT:
