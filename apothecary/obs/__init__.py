@@ -73,6 +73,19 @@ def build_media_input_action(
 
 
 EventHandler = Callable[[str, dict[str, Any]], None]
+OBS_STATS = [
+    ("cpu_usage", "double"),
+    ("memory_usage", "double"),
+    ("available_disk_space", "double"),
+    ("active_fps", "double"),
+    ("average_frame_render_time", "double"),
+    ("render_skipped_frames", "uint32"),
+    ("render_total_frames", "uint32"),
+    ("output_skipped_frames", "uint32"),
+    ("output_total_frames", "uint32"),
+    ("web_socket_session_incoming_messages", "uint32"),
+    ("web_socket_session_outgoing_messages", "uint32"),
+]
 
 
 class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
@@ -115,19 +128,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
 
         # From GetStats message.
         with self.env.names_pushed("stats"):
-            for name, kind in [
-                ("cpu_usage", "double"),
-                ("memory_usage", "double"),
-                ("available_disk_space", "double"),
-                ("active_fps", "double"),
-                ("average_frame_render_time", "double"),
-                ("render_skipped_frames", "uint32"),
-                ("render_total_frames", "uint32"),
-                ("output_skipped_frames", "uint32"),
-                ("output_total_frames", "uint32"),
-                ("web_socket_session_incoming_messages", "uint32"),
-                ("web_socket_session_outgoing_messages", "uint32"),
-            ]:
+            for name, kind in OBS_STATS:
                 self.channels[name] = self.env.channel(name, kind)[0]
 
         # From GetRecordStatus message.
@@ -198,6 +199,11 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         await self.batch(
             build_request("GetStats")[1], build_request("GetRecordStatus")[1]
         )
+
+    def log_stats(self) -> None:
+        """Log statistics for this connection."""
+        for name, _ in OBS_STATS:
+            self.logger.info("%s=%s", name, self.env.value(f"stats.{name}"))
 
     async def start_recording(self) -> bool:
         """Attempt to start recording."""

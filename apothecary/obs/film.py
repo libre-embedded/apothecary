@@ -335,18 +335,6 @@ class ObsFilm(LoggerMixin):
     ) -> None:
         """Record a film."""
 
-        # Get initial stats.
-        stats = {
-            "stats.average_frame_render_time": 0.0,
-            "stats.render_skipped_frames": 0,
-            "stats.render_total_frames": 0,
-            "stats.output_skipped_frames": 0,
-            "stats.output_total_frames": 0,
-        }
-        await self.conn.poll()
-        for key in stats:
-            stats[key] = self.conn.env.value(key)  # type: ignore
-
         with self.log_time("Issuing commands", reminder=True):
             await self.conn.batch(
                 # Ensure everything is paused.
@@ -375,12 +363,4 @@ class ObsFilm(LoggerMixin):
                 build_request("GetRecordStatus")[1],
                 build_request("StopRecord")[1],
             )
-
-            for key, value in stats.items():
-                self.logger.info(
-                    "%s=%s (initial=%s, %s)",
-                    key,
-                    self.conn.env.value(key),
-                    value,
-                    self.conn.env.value(key) - value,  # type: ignore
-                )
+            self.conn.log_stats()
