@@ -190,33 +190,44 @@ def default_frame_data_meta(
     return frame_data
 
 
-def gen_frame_data(
+async def gen_frame_data(
     fps: int,
     audio: Path,
     frame_data: FrameDataGenerator,
     filter_depth: int = 0,
     logger: LoggerType = LOG,
-) -> Iterator[dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Get frame animation parameters from audio."""
+
+    loop = asyncio.get_running_loop()
+
+    # get this down to one step (no two reader thing)
 
     with log_time(
         logger,
-        "Deriving per-frame animation parameters from audio",
+        "Deriving per-frame L/R balance parameter",
         reminder=True,
     ):
         with WaveReader.from_path(audio) as reader:
-            normalized_bal = normalized_left_right_balance(
-                reader, fps, filter_depth=filter_depth
+            normalized_bal = await loop.run_in_executor(
+                None, normalized_left_right_balance, reader, fps, filter_depth
             )
 
+    with log_time(
+        logger,
+        "Deriving per-frame overall volume",
+        reminder=True,
+    ):
         with WaveReader.from_path(audio) as reader:
-            normalized_vol = normalized_volume(
-                reader, fps, filter_depth=filter_depth
+            normalized_vol = await loop.run_in_executor(
+                None, normalized_volume, reader, fps, filter_depth
             )
 
     assert len(normalized_bal) == len(normalized_vol)
-    for balance, volume in zip(normalized_bal, normalized_vol):
-        yield frame_data(balance, volume)
+    return [
+        frame_data(balance, volume)
+        for balance, volume in zip(normalized_bal, normalized_vol)
+    ]
 
 
 async def logo_graphic(  # pylint: disable=too-many-locals
@@ -238,17 +249,20 @@ async def logo_graphic(  # pylint: disable=too-many-locals
 
     with ExitStack() as stack:
         if audio is None or not audio.is_file():
-            with log_time(logger, "Generating sample audio", reminder=True):
+            with log_time(
+                logger,
+                "Generating sample audio (audio=%s)",
+                audio,
+                reminder=True,
+            ):
                 audio = stack.enter_context(tempfile(suffix=".wav"))
                 write_sample_wav(audio, fps)
         assert audio is not None
 
         # Get frame data.
         generator = frame_data(width, height, fps)
-        frames = list(
-            gen_frame_data(
-                fps, audio, generator, filter_depth=filter_depth, logger=logger
-            )
+        frames = await gen_frame_data(
+            fps, audio, generator, filter_depth=filter_depth, logger=logger
         )
         num_frames = len(frames)
 

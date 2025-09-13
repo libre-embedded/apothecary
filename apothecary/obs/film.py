@@ -337,6 +337,7 @@ class ObsFilm(LoggerMixin):
 
         with self.log_time("Issuing commands", reminder=True):
             await self.conn.batch(
+                # disable preview
                 # Ensure everything is paused.
                 sleep_frames(inter_phase_delay)[1],
                 *(build_media_input_action(PAUSE, name=x)[1] for x in sources),

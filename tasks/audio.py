@@ -3,6 +3,7 @@ A module implementing audio processing interfaces.
 """
 
 # built-in
+import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 
@@ -31,16 +32,81 @@ async def synth(app: AppInfo) -> int:
     return 0
 
 
-async def prod(app: AppInfo) -> int:
-    """A developmental application."""
+def get_videos_dir(app: AppInfo) -> Path:
+    """Get videos directory."""
 
     # "/mnt/c/Users/vaugh/Videos"
-    videos_dir = Path(
+    result = Path(
         app.config_param(
             "videos_dir", Path.home().joinpath("mnt", "cosmic_pi", "wow")
         )
     )
-    assert videos_dir.is_dir(), videos_dir
+    assert result.is_dir(), result
+    return result
+
+
+async def generate_all(app: AppInfo) -> int:
+    """Generate multiple graphical assets."""
+
+    videos_dir = get_videos_dir(app)
+
+    source_suffix = app.config_param("source_suffix", "avi")
+    suffix = app.config_param("video_suffix", "webm")
+    assert suffix != source_suffix
+
+    fps = app.config_param("fps", DEFAULT_FPS)
+    width = app.config_param("width", DEFAULT_LOGO_WIDTH)
+    config = SvgenConfig(project="guild")
+
+    sources = [("healer1", "circle"), ("dps1", "circle-yellow")]
+
+    async with AsyncExitStack() as stack:
+        tasks = []
+        audios = []
+
+        # Schedule audio extraction.
+        for slug, variant in sources:
+            video = videos_dir.joinpath(f"{slug}.{source_suffix}")
+            assert video.is_file(), video
+
+            audios.append(
+                asyncio.create_task(
+                    stack.enter_async_context(
+                        audio_extracted(app.logger, video)
+                    )
+                )
+            )
+
+        # Schedule video rendering.
+        for audio, (slug, variant) in zip(
+            await asyncio.gather(*audios), sources
+        ):
+            # can kick off more builds here
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        video.with_suffix(f".{suffix}"),
+                        config,
+                        variant,
+                        fps,
+                        width,
+                        width,
+                        filter_depth=fps // 20,
+                        audio=audio,
+                        logger=app.logger,
+                    )
+                )
+            )
+
+        await asyncio.gather(*tasks)
+
+    return 0
+
+
+async def prod(app: AppInfo) -> int:
+    """A developmental application."""
+
+    videos_dir = get_videos_dir(app)
 
     source_suffix = app.config_param("source_suffix", "avi")
     suffix = app.config_param("video_suffix", "webm")
