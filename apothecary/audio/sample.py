@@ -155,26 +155,47 @@ def write_sample_wav(  # pylint: disable=too-many-branches
         writer.write(samples)
 
 
-def default_frame_data(balance: float, volume: float) -> dict[str, Any]:
-    """Balance and volume in 0.0-1.0 domain."""
-
-    volume_scalar = ((volume - 0.5) / 2) + 0.5
-    return {
-        "offset": 180 * balance,
-        "scale": volume_scalar,
-        "opacity": volume_scalar,
-    }
-
-
 FrameDataGenerator = Callable[[float, float], dict[str, Any]]
+FrameDataGeneratorMeta = Callable[[int, int, int], FrameDataGenerator]
+
+
+def default_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    del width
+    del height
+    del fps
+
+    def frame_data(balance: float, volume: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+
+        volume_scalar = ((volume - 0.5) / 2) + 0.5
+
+        dx = ((balance - 0.5) / 4) + (1 / 8)
+        dy = -((volume - 0.5) / 4)
+
+        return {
+            "offset": 180 * balance,
+            "scale": volume_scalar,
+            "opacity": volume_scalar,
+            "translation": {
+                # this assumes canvas width and aspect ratio
+                "dx": dx * 100.0,
+                "dy": dy * 100.0,
+            },
+        }
+
+    return frame_data
 
 
 def gen_frame_data(
     fps: int,
     audio: Path,
+    frame_data: FrameDataGenerator,
     filter_depth: int = 0,
     logger: LoggerType = LOG,
-    frame_data: FrameDataGenerator = default_frame_data,
 ) -> Iterator[dict[str, Any]]:
     """Get frame animation parameters from audio."""
 
@@ -206,7 +227,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     width: int,
     height: int,
     compose: SvgComposer = cosmic_logo_config,
-    frame_data: FrameDataGenerator = default_frame_data,
+    frame_data: FrameDataGeneratorMeta = default_frame_data_meta,
     filter_depth: int = 0,
     audio: Path = None,
     logger: LoggerType = LOG,
@@ -223,13 +244,10 @@ async def logo_graphic(  # pylint: disable=too-many-locals
         assert audio is not None
 
         # Get frame data.
+        generator = frame_data(width, height, fps)
         frames = list(
             gen_frame_data(
-                fps,
-                audio,
-                filter_depth=filter_depth,
-                logger=logger,
-                frame_data=frame_data,
+                fps, audio, generator, filter_depth=filter_depth, logger=logger
             )
         )
         num_frames = len(frames)
@@ -299,10 +317,14 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             await run_command(
                 logger,
                 "ffmpeg",
+                "-y",
                 "-framerate",
                 str(fps),
                 "-i",
                 f"{img_dir}/%d.png",
+                "-lossless",
+                "1",
+                "-an",
                 str(first_pass),
             )
         ).proc.returncode == 0

@@ -68,9 +68,9 @@ async def setup_healer_scene(
         file=f"{asset_prefix}guild_borders-1920x1080.png",
         lock=True,
     )
-    await film.create_source_filter(
-        "Opacity", "color_filter_v2", opacity=0.5, source=source
-    )
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
 
     return video_sources
 
@@ -134,9 +134,9 @@ async def setup_dps_scene(
         file=f"{asset_prefix}guild_borders-yellow-1920x1080.png",
         lock=True,
     )
-    await film.create_source_filter(
-        "Opacity", "color_filter_v2", opacity=0.5, source=source
-    )
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
 
     return video_sources
 
@@ -247,9 +247,9 @@ async def setup_healer_dps(
         file=f"{asset_prefix}guild_borders-half-960x1080.png",
         lock=True,
     )
-    await film.create_source_filter(
-        "Opacity", "color_filter_v2", opacity=0.5, source=source
-    )
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
 
     source = f"{scene} Border Right"
     _, item_id = await film.create_input(
@@ -258,9 +258,9 @@ async def setup_healer_dps(
         scene=scene,
         file=f"{asset_prefix}guild_borders-yellow-half-960x1080.png",
     )
-    await film.create_source_filter(
-        "Opacity", "color_filter_v2", opacity=0.5, source=source
-    )
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
 
     return video_sources
@@ -372,9 +372,9 @@ async def setup_dps_healer(
         file=f"{asset_prefix}guild_borders-yellow-half-960x1080.png",
         lock=True,
     )
-    await film.create_source_filter(
-        "Opacity", "color_filter_v2", opacity=0.5, source=source
-    )
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
 
     source = f"{scene} Border Right"
     _, item_id = await film.create_input(
@@ -383,9 +383,9 @@ async def setup_dps_healer(
         scene=scene,
         file=f"{asset_prefix}guild_borders-half-960x1080.png",
     )
-    await film.create_source_filter(
-        "Opacity", "color_filter_v2", opacity=0.5, source=source
-    )
+    # await film.create_source_filter(
+    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
+    # )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
 
     return video_sources

@@ -5,6 +5,8 @@ width: 1920
 height: 1080
 
 border:
+  opacity: 0.5
+  stroke_width: 4
   color: logo.purple
 
 variants:

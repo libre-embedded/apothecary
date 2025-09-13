@@ -7,6 +7,7 @@ from typing import Any, Iterator
 
 # third-party
 from svgen.attribute.viewbox import ViewBox
+from svgen.cartesian.mutate import Translation
 from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.circle import Circle
@@ -61,11 +62,11 @@ def cosmic_logo_config(
 ) -> Iterator[Element]:
     """Create logo elements."""
 
-    # background color / rect config
-
     circle = Circle.centered(
         viewbox.box, radius_scale=config.get("scale", 1.0)
     )
+    if "translation" in config:
+        circle = circle.translate(Translation(**config["translation"]))
 
     scale = 1.0
 
