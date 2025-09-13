@@ -3,7 +3,6 @@ A module implementing audio processing interfaces.
 """
 
 # built-in
-import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 
@@ -16,10 +15,15 @@ from vcorelib.paths.context import tempfile
 # internal
 from apothecary.audio import normalized_left_right_balance
 from apothecary.audio.path import audio_extracted
-from apothecary.audio.sample import logo_graphic, write_sample_wav
+from apothecary.audio.sample import (
+    default_frame_data_meta,
+    logo_graphic,
+    write_sample_wav,
+)
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import DEFAULT_FPS, video_writer
+from apothecary.video.generate import generate_videos
 
 DEFAULT_LOGO_WIDTH = 256
 
@@ -45,10 +49,10 @@ def get_videos_dir(app: AppInfo) -> Path:
     return result
 
 
-async def generate_all(app: AppInfo) -> int:
+async def generate_all(
+    app: AppInfo,
+) -> int:
     """Generate multiple graphical assets."""
-
-    videos_dir = get_videos_dir(app)
 
     source_suffix = app.config_param("source_suffix", "avi")
     suffix = app.config_param("video_suffix", "webm")
@@ -56,49 +60,30 @@ async def generate_all(app: AppInfo) -> int:
 
     fps = app.config_param("fps", DEFAULT_FPS)
     width = app.config_param("width", DEFAULT_LOGO_WIDTH)
-    config = SvgenConfig(project="guild")
 
-    sources = [("healer1", "circle"), ("dps1", "circle-yellow")]
-
-    async with AsyncExitStack() as stack:
-        tasks = []
-        audios = []
-
-        # Schedule audio extraction.
-        for slug, variant in sources:
-            video = videos_dir.joinpath(f"{slug}.{source_suffix}")
-            assert video.is_file(), video
-
-            audios.append(
-                asyncio.create_task(
-                    stack.enter_async_context(
-                        audio_extracted(app.logger, video)
-                    )
-                )
-            )
-
-        # Schedule video rendering.
-        for audio, (slug, variant) in zip(
-            await asyncio.gather(*audios), sources
-        ):
-            # can kick off more builds here
-            tasks.append(
-                asyncio.create_task(
-                    logo_graphic(
-                        video.with_suffix(f".{suffix}"),
-                        config,
-                        variant,
-                        fps,
-                        width,
-                        width,
-                        filter_depth=fps // 20,
-                        audio=audio,
-                        logger=app.logger,
-                    )
-                )
-            )
-
-        await asyncio.gather(*tasks)
+    await generate_videos(
+        app.logger,
+        SvgenConfig(project="guild"),
+        {
+            "healer1": [
+                ("circle", cosmic_logo_config, default_frame_data_meta),
+                # background full
+                # background half
+            ],
+            "dps1": [
+                ("circle-yellow", cosmic_logo_config, default_frame_data_meta)
+                # background full
+                # background half
+            ],
+        },
+        get_videos_dir(app),
+        source_suffix,
+        suffix,
+        fps,
+        width,
+        width,
+        fps // 20,
+    )
 
     return 0
 

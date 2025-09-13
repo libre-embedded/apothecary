@@ -25,7 +25,11 @@ from vcorelib.math.analysis.rate import RateTracker
 from vcorelib.paths.context import tempfile
 
 # internal
-from apothecary.audio import normalized_left_right_balance, normalized_volume
+from apothecary.audio import (
+    normalized_left_right_balance_chunks,
+    normalized_volume_chunks,
+    stereo_chunks,
+)
 from apothecary.svgen.config import SvgComposer, SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 
@@ -199,28 +203,19 @@ async def gen_frame_data(
 ) -> list[dict[str, Any]]:
     """Get frame animation parameters from audio."""
 
-    loop = asyncio.get_running_loop()
-
-    # get this down to one step (no two reader thing)
-
     with log_time(
         logger,
-        "Deriving per-frame L/R balance parameter",
+        "(%s) Deriving per-frame animation parameters",
+        audio.name,
         reminder=True,
     ):
         with WaveReader.from_path(audio) as reader:
-            normalized_bal = await loop.run_in_executor(
-                None, normalized_left_right_balance, reader, fps, filter_depth
+            data = list(stereo_chunks(reader, fps))
+            normalized_bal = normalized_left_right_balance_chunks(
+                data, filter_depth=filter_depth
             )
-
-    with log_time(
-        logger,
-        "Deriving per-frame overall volume",
-        reminder=True,
-    ):
-        with WaveReader.from_path(audio) as reader:
-            normalized_vol = await loop.run_in_executor(
-                None, normalized_volume, reader, fps, filter_depth
+            normalized_vol = normalized_volume_chunks(
+                data, filter_depth=filter_depth
             )
 
     assert len(normalized_bal) == len(normalized_vol)
@@ -308,7 +303,8 @@ async def logo_graphic(  # pylint: disable=too-many-locals
                 await asyncio.gather(*write_tasks)
                 count = rate(value=len(write_tasks))
                 logger.info(
-                    "%d/%d %.2f/s - %ss (%.2f%%)",
+                    "(%s) %d/%d %.2f/s - %ss (%.2f%%)",
+                    output.name,
                     write_idx,
                     num_frames,
                     count,

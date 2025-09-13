@@ -3,16 +3,17 @@ A module implementing audio-related processing methods.
 """
 
 # built-in
-from typing import Iterator
+from typing import Iterable, Iterator
 
 # third-party
 from quasimoto.wave.reader import WaveReader
 from vcorelib.math import MovingAverage
 
+MonoChunk = list[int]
+StereoChunk = tuple[MonoChunk, MonoChunk]
 
-def stereo_chunks(
-    reader: WaveReader, fps: int
-) -> Iterator[tuple[list[int], list[int]]]:
+
+def stereo_chunks(reader: WaveReader, fps: int) -> Iterator[StereoChunk]:
     """Iterate over stereo chunks."""
 
     # assume stereo
@@ -27,8 +28,8 @@ def stereo_chunks(
         yield left, right
 
 
-def normalized_volume(
-    reader: WaveReader, fps: int, filter_depth: int = 0
+def normalized_volume_chunks(
+    data: Iterable[StereoChunk], filter_depth: int = 0
 ) -> list[float]:
     """Get normalized overall-volume values per frame."""
 
@@ -36,7 +37,7 @@ def normalized_volume(
     min_val = None
     max_val = None
 
-    for left, right in stereo_chunks(reader, fps):
+    for left, right in data:
         val = (sum(abs(x) for x in left) + sum(abs(x) for x in right)) / 2.0
 
         if min_val is None:
@@ -64,20 +65,26 @@ def normalized_volume(
     return normalized
 
 
-def normalized_left_right_balance(  # pylint: disable=too-many-locals
+def normalized_volume(
     reader: WaveReader, fps: int, filter_depth: int = 0
 ) -> list[float]:
-    """
-    Get an animation parameter (domain -0.5 to 0.5) based on L/R balance of
-    audio. Creates one parameter per video frame. Can also apply an averaging
-    filter.
-    """
+    """Get normalized overall-volume values per frame."""
+
+    return normalized_volume_chunks(
+        stereo_chunks(reader, fps), filter_depth=filter_depth
+    )
+
+
+def normalized_left_right_balance_chunks(
+    data: Iterable[StereoChunk], filter_depth: int = 0
+) -> list[float]:
+    """Get left/right balance scalar data from frame chunks."""
 
     animation_param = []
     min_val = 0.0
     max_val = 0.0
 
-    for left, right in stereo_chunks(reader, fps):
+    for left, right in data:
         left_sum = sum(abs(x) for x in left)
         right_sum = sum(abs(x) for x in right)
 
@@ -100,3 +107,17 @@ def normalized_left_right_balance(  # pylint: disable=too-many-locals
         normalized = [avg(x) for x in normalized]
 
     return normalized
+
+
+def normalized_left_right_balance(  # pylint: disable=too-many-locals
+    reader: WaveReader, fps: int, filter_depth: int = 0
+) -> list[float]:
+    """
+    Get an animation parameter (domain -0.5 to 0.5) based on L/R balance of
+    audio. Creates one parameter per video frame. Can also apply an averaging
+    filter.
+    """
+
+    return normalized_left_right_balance_chunks(
+        stereo_chunks(reader, fps), filter_depth=filter_depth
+    )
