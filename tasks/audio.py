@@ -44,7 +44,8 @@ def get_videos_dir(app: AppInfo) -> Path:
         app.config_param(
             "videos_dir", Path.home().joinpath("mnt", "cosmic_pi", "wow")
         )
-    )
+    ).joinpath(app.config_param("videos_subdir", ""))
+
     assert result.is_dir(), result
     return result
 
