@@ -3,6 +3,7 @@ A module implementing audio processing interfaces.
 """
 
 # built-in
+import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 
@@ -10,18 +11,26 @@ from pathlib import Path
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.asyncio.cli import run_command
+from vcorelib.logging import LoggerType, log_time
 from vcorelib.paths.context import tempfile
 
 # internal
-from apothecary.audio import normalized_left_right_balance
+from apothecary.audio import (
+    linear_normalize,
+    normalized_left_right_balance,
+    normalized_left_right_balance_chunks,
+    normalized_volume_chunks,
+    one_half_centered_normalize,
+    stereo_chunks,
+)
 from apothecary.audio.path import audio_extracted
 from apothecary.audio.sample import (
     default_frame_data_meta,
     logo_graphic,
     write_sample_wav,
 )
-from apothecary.svgen.config import SvgenConfig
-from apothecary.svgen.symbols.cosmic import cosmic_logo_config
+from apothecary.svgen.config import SvgenConfig, null_composer
+from apothecary.svgen.symbols.cosmic import cosmic_logo_config2
 from apothecary.video import DEFAULT_FPS, video_writer
 from apothecary.video.generate import generate_videos
 
@@ -67,12 +76,12 @@ async def generate_all(
         SvgenConfig(project="guild"),
         {
             "healer1": [
-                ("circle", cosmic_logo_config, default_frame_data_meta),
+                ("circle", cosmic_logo_config2, default_frame_data_meta),
                 # background full
                 # background half
             ],
             "dps1": [
-                ("circle-yellow", cosmic_logo_config, default_frame_data_meta)
+                ("circle-yellow", cosmic_logo_config2, default_frame_data_meta)
                 # background full
                 # background half
             ],
@@ -85,6 +94,176 @@ async def generate_all(
         width,
         fps // 20,
     )
+
+    return 0
+
+
+class AudioAnalysis:
+    """A class implementing audio-data analysis interfaces."""
+
+    def __init__(self, path: Path, fps: int, filter_depth: int) -> None:
+        """Initialize this instance."""
+
+        with WaveReader.from_path(path) as reader:
+            self.chunks = list(stereo_chunks(reader, fps))
+            self.balance = normalized_left_right_balance_chunks(
+                self.chunks, filter_depth=filter_depth
+            )
+            self.volume = normalized_volume_chunks(
+                self.chunks, filter_depth=filter_depth
+            )
+
+    @staticmethod
+    async def load(
+        logger: LoggerType, fps: int, *videos: Path, filter_depth: int = 0
+    ) -> list["AudioAnalysis"]:
+        """Load analyzed audio from video files."""
+
+        async with AsyncExitStack() as stack:
+            return [
+                AudioAnalysis(audio, fps, filter_depth)
+                for audio in await asyncio.gather(
+                    *(
+                        stack.enter_async_context(
+                            audio_extracted(logger, video)
+                        )
+                        for video in videos
+                    )
+                )
+            ]
+
+    @staticmethod
+    def two_track_balance(
+        track1: "AudioAnalysis",
+        track2: "AudioAnalysis",
+        normalize: bool = True,
+    ) -> list[float]:
+        """Get a balance parameter from two tracks."""
+
+        num_frames = min(len(track1.balance), len(track2.balance))
+
+        balance = []
+        min_val = None
+        max_val = None
+        for idx in range(num_frames):
+            bal_t1 = track1.balance[idx]
+            bal_t2 = track2.balance[idx]
+            total = bal_t1 + bal_t2
+
+            if total == 0:
+                result = 0.0
+            else:
+                result = bal_t2 / total
+                if min_val is None:
+                    min_val = result
+                else:
+                    min_val = min(min_val, result)
+                if max_val is None:
+                    max_val = result
+                else:
+                    max_val = max(max_val, result)
+
+            balance.append(result)
+
+        if normalize:
+            assert min_val is not None
+            assert max_val is not None
+            balance = one_half_centered_normalize(balance, min_val, max_val)
+
+        return balance
+
+    @staticmethod
+    def n_track_volume(
+        *tracks: "AudioAnalysis", normalize: bool = True
+    ) -> list[float]:
+        """Get normalized volume for N tracks."""
+
+        volume = []
+        min_val = None
+        max_val = None
+
+        num_tracks = len(tracks)
+        for idx in range(min(*(len(track.volume) for track in tracks))):
+            val = sum(track.volume[idx] for track in tracks) / num_tracks
+            if min_val is None:
+                min_val = val
+            else:
+                min_val = min(min_val, val)
+
+            if max_val is None:
+                max_val = val
+            else:
+                max_val = max(max_val, val)
+            volume.append(val)
+
+        if normalize:
+            assert min_val is not None
+            assert max_val is not None
+            volume = linear_normalize(volume, min_val, max_val)
+
+        return volume
+
+    @staticmethod
+    def balance_volume(
+        track1: "AudioAnalysis",
+        track2: "AudioAnalysis",
+        normalize: bool = True,
+    ) -> tuple[list[float], list[float]]:
+        """Get balance and volume from two different stereo audio tracks."""
+
+        num_frames = min(len(track1.balance), len(track2.balance))
+
+        volume = []
+        min_val = None
+        max_val = None
+        for idx in range(num_frames):
+            val = (track1.volume[idx] + track2.volume[idx]) / 2
+            if min_val is None:
+                min_val = val
+            else:
+                min_val = min(min_val, val)
+
+            if max_val is None:
+                max_val = val
+            else:
+                max_val = max(max_val, val)
+            volume.append(val)
+
+        if normalize:
+            assert min_val is not None
+            assert max_val is not None
+            volume = linear_normalize(volume, min_val, max_val)
+
+        balance = AudioAnalysis.two_track_balance(
+            track1, track2, normalize=normalize
+        )
+        volume = AudioAnalysis.n_track_volume(track1, track2, normalize=True)
+        assert len(balance) == len(volume)
+        return balance, volume
+
+
+async def transitions(app: AppInfo) -> int:
+    """Working on automating transitions."""
+
+    source_suffix = app.config_param("source_suffix", "avi")
+    video_dir = get_videos_dir(app)
+
+    with log_time(
+        app.logger, "Deriving two-track balance and volume", reminder=True
+    ):
+        tracks = await AudioAnalysis.load(
+            app.logger,
+            app.config_param("fps", DEFAULT_FPS),
+            *[
+                video_dir.joinpath(f"{slug}.{source_suffix}")
+                for slug in ["healer1", "dps1"]
+            ],
+            filter_depth=app.config_param("filter_depth", 0),
+        )
+
+        balance, volume = AudioAnalysis.balance_volume(tracks[0], tracks[1])
+        print(balance)
+        print(volume)
 
     return 0
 
@@ -169,7 +348,10 @@ async def dev(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             # iterate in nprocs chunks, schedule all then wait for them all
             for idx, item in enumerate(normalized):
                 raw = await config.png(
-                    cosmic_logo_config, variant, data={"offset": 180 * item}
+                    null_composer,
+                    variant,
+                    data={"offset": 180 * item},
+                    composer2=cosmic_logo_config2,
                 )
                 assert raw is not None
                 await writer.write(raw)

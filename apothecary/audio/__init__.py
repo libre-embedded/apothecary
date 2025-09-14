@@ -28,8 +28,18 @@ def stereo_chunks(reader: WaveReader, fps: int) -> Iterator[StereoChunk]:
         yield left, right
 
 
+def linear_normalize(
+    raw: list[float], min_val: float, max_val: float
+) -> list[float]:
+    """Normalize values over their range."""
+
+    val_range = max_val - min_val
+
+    return [(x - min_val) / val_range for x in raw]
+
+
 def normalized_volume_chunks(
-    data: Iterable[StereoChunk], filter_depth: int = 0
+    data: Iterable[StereoChunk], filter_depth: int = 0, normalize: bool = True
 ) -> list[float]:
     """Get normalized overall-volume values per frame."""
 
@@ -52,17 +62,16 @@ def normalized_volume_chunks(
 
         values.append(val)
 
-    assert min_val is not None
-    assert max_val is not None
-    val_range = max_val - min_val
-
-    normalized = [(x - min_val) / val_range for x in values]
+    if normalize:
+        assert min_val is not None
+        assert max_val is not None
+        values = linear_normalize(values, min_val, max_val)
 
     if filter_depth > 1:
         avg = MovingAverage(depth=filter_depth)
-        normalized = [avg(x) for x in normalized]
+        values = [avg(x) for x in values]
 
-    return normalized
+    return values
 
 
 def normalized_volume(
@@ -75,38 +84,61 @@ def normalized_volume(
     )
 
 
+def one_half_centered_normalize(
+    raw: list[float], min_val: float, max_val: float
+) -> list[float]:
+    """Perform a linear normalization."""
+
+    # calculate the range's offset from 1/2
+    offset = -((min_val + max_val) / 2)
+
+    # scale based on range
+    scalar = 1.0 / (max_val - min_val)
+
+    return [scalar * (x + offset) for x in raw]
+
+
 def normalized_left_right_balance_chunks(
-    data: Iterable[StereoChunk], filter_depth: int = 0
+    data: Iterable[StereoChunk], filter_depth: int = 0, normalize: bool = True
 ) -> list[float]:
     """Get left/right balance scalar data from frame chunks."""
 
     animation_param = []
-    min_val = 0.0
-    max_val = 0.0
+    min_val = None
+    max_val = None
 
     for left, right in data:
         left_sum = sum(abs(x) for x in left)
         right_sum = sum(abs(x) for x in right)
+        total = left_sum + right_sum
 
-        if left_sum == 0 and right_sum == 0:
+        if total == 0:
             result = 0.0
         else:
-            result = (right_sum / (left_sum + right_sum)) - 0.5
-            min_val = min(min_val, result)
-            max_val = max(max_val, result)
+            result = (right_sum / total) - 0.5
+            if min_val is None:
+                min_val = result
+            else:
+                min_val = min(min_val, result)
+            if max_val is None:
+                max_val = result
+            else:
+                max_val = max(max_val, result)
 
         animation_param.append(result)
 
-    offset = -((min_val + max_val) / 2)
-    scalar = 1.0 / (max_val - min_val)
-
-    normalized = [scalar * (x + offset) for x in animation_param]
+    if normalize:
+        assert min_val is not None
+        assert max_val is not None
+        animation_param = one_half_centered_normalize(
+            animation_param, min_val, max_val
+        )
 
     if filter_depth > 1:
         avg = MovingAverage(depth=filter_depth)
-        normalized = [avg(x) for x in normalized]
+        animation_param = [avg(x) for x in animation_param]
 
-    return normalized
+    return animation_param
 
 
 def normalized_left_right_balance(  # pylint: disable=too-many-locals

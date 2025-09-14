@@ -12,6 +12,7 @@ from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.circle import Circle
 from svgen.element.path import Path, PathBuilder
+from svgen.element.svg import Svg
 
 # internal
 from apothecary.svgen import symmetrical_polar
@@ -83,3 +84,9 @@ def cosmic_logo_config(
     yield cosmic_logo(
         circle, scale=scale, attrib=data, offset=config.get("offset", 0)
     )
+
+
+def cosmic_logo_config2(svg: Svg, config: dict[str, Any]) -> Iterator[Element]:
+    """Create logo elements."""
+
+    yield from cosmic_logo_config(svg.viewbox, config)

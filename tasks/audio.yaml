@@ -3,8 +3,8 @@ includes:
   - common.yaml
 
 app:
-  # synth, dev
-  - tasks.audio.png_wav_webm
+  # synth, dev, png_wav_webm
+  - tasks.audio.transitions
 
 config:
   project: guild

@@ -1,0 +1,6 @@
+---
+includes:
+  - common.yaml
+
+app:
+  - tasks.svg.dev

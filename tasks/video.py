@@ -16,8 +16,8 @@ from vcorelib.math.constants import from_nanos
 from vcorelib.math.time import TIMER
 
 # internal
-from apothecary.svgen.config import SvgenConfig
-from apothecary.svgen.symbols.cosmic import cosmic_logo_config
+from apothecary.svgen.config import SvgenConfig, null_composer
+from apothecary.svgen.symbols.cosmic import cosmic_logo_config2
 from apothecary.video import video_writer
 from apothecary.video.jpeg import stream_handler
 
@@ -28,7 +28,9 @@ async def bmp(app: AppInfo) -> int:
     variant = app.config_param("variant", "__root__")
     config = SvgenConfig(project=app.config_param("project", "guild"))
 
-    data = await config.bmp(cosmic_logo_config, variant)
+    data = await config.bmp(
+        null_composer, variant, composer2=cosmic_logo_config2
+    )
     assert data is not None
     with Path("test.bmp").open("wb") as path_fd:
         path_fd.write(data)
@@ -47,7 +49,10 @@ async def streaming(app: AppInfo) -> int:
             *(
                 asyncio.create_task(
                     config.jpeg(
-                        cosmic_logo_config, variant, data={"offset": x}
+                        null_composer,
+                        variant,
+                        data={"offset": x},
+                        composer2=cosmic_logo_config2,
                     )
                 )
                 for x in range(360)
@@ -96,7 +101,10 @@ async def jpeg(app: AppInfo) -> int:
         [
             asyncio.create_task(
                 cfg.jpeg(
-                    cosmic_logo_config, variant, data={"offset": x * scalar}
+                    null_composer,
+                    variant,
+                    data={"offset": x * scalar},
+                    composer2=cosmic_logo_config2,
                 )
             )
             for x in range(count)
@@ -133,9 +141,10 @@ async def ephemeral_png_video(app: AppInfo) -> int:
             x: asyncio.create_task(
                 stack.enter_async_context(
                     cfg.ephemeral_png(
-                        cosmic_logo_config,
+                        null_composer,
                         variant=variant,
                         data={"offset": x * scalar},
+                        composer2=cosmic_logo_config2,
                     )
                 )
             )
@@ -184,9 +193,10 @@ async def png_video(app: AppInfo) -> int:
         tasks = {
             x: asyncio.create_task(
                 cfg.png(
-                    cosmic_logo_config,
+                    null_composer,
                     variant=variant,
                     data={"offset": x * scalar},
+                    composer2=cosmic_logo_config2,
                 )
             )
             for x in range(count)

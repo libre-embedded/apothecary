@@ -30,8 +30,8 @@ from apothecary.audio import (
     normalized_volume_chunks,
     stereo_chunks,
 )
-from apothecary.svgen.config import SvgComposer, SvgenConfig
-from apothecary.svgen.symbols.cosmic import cosmic_logo_config
+from apothecary.svgen.config import SvgComposer2, SvgenConfig, null_composer
+from apothecary.svgen.symbols.cosmic import cosmic_logo_config2
 
 LOG = getLogger(__name__)
 
@@ -232,7 +232,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     fps: int,
     width: int,
     height: int,
-    compose: SvgComposer = cosmic_logo_config,
+    compose: SvgComposer2 = cosmic_logo_config2,
     frame_data: FrameDataGeneratorMeta = default_frame_data_meta,
     filter_depth: int = 0,
     audio: Path = None,
@@ -275,11 +275,12 @@ async def logo_graphic(  # pylint: disable=too-many-locals
                 tasks.append(
                     asyncio.create_task(
                         config.png(
-                            compose,
+                            null_composer,
                             variant,
                             data=frames[gen_idx],
                             width=width,
                             height=height,
+                            composer2=compose,
                         )
                     )
                 )
