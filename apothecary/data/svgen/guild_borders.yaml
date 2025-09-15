@@ -10,6 +10,8 @@ border:
   color: logo.purple
 
 variants:
+  - name: dev
+
   - name: yellow
     data:
       border:

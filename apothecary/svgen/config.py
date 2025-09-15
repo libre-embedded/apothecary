@@ -66,7 +66,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
 
         for variant in original["variants"]:
             data = copied.copy()
-            data.update(variant["data"])
+            data.update(variant.get("data", {}))
             variants[variant["name"]] = data
 
         assert "__root__" not in variants

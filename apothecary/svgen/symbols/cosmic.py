@@ -72,10 +72,12 @@ def main_circle(viewbox: ViewBox, config: dict[str, Any]) -> Circle:
     return circle
 
 
-def radial_lightness_gradient(*stops: tuple[str, str], **kwargs) -> Element:
+def lightness_gradient(
+    *stops: tuple[str, str], tag: str = "radialGradient", **kwargs
+) -> Element:
     """Create a radial gradient definition."""
 
-    gradient = Element(tag="radialGradient", **kwargs)
+    gradient = Element(tag=tag, **kwargs)
 
     for offset, color in stops:
         gradient.children.append(
@@ -95,7 +97,7 @@ def cosmic_logo_config(
     color = config.get("color", "logo.purple")
 
     defs = [
-        radial_lightness_gradient(
+        lightness_gradient(
             ("0%", str(get_color(color, lightness=magnitude, delta=True))),
             ("50%", str(get_color(color))),
             ("100%", str(get_color(color, lightness=-magnitude, delta=True))),
@@ -119,7 +121,7 @@ def cosmic_logo_config(
         color = circle_cfg["color"]
 
         defs.append(
-            radial_lightness_gradient(
+            lightness_gradient(
                 ("0%", str(get_color(color, lightness=magnitude, delta=True))),
                 ("50%", str(get_color(color))),
                 (

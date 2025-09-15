@@ -73,6 +73,7 @@ async def generate_all(
 
     await generate_videos(
         app.logger,
+        # need to handle multiple projects
         SvgenConfig(project="guild"),
         {
             "healer1": [

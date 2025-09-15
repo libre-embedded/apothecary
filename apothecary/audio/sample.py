@@ -168,8 +168,8 @@ def default_frame_data_meta(
 ) -> FrameDataGenerator:
     """Create a frame-config data generator method."""
 
-    del width
-    del height
+    # this is only implemented for square aspect ratio
+    assert width == height
     del fps
 
     def frame_data(balance: float, volume: float) -> dict[str, Any]:
