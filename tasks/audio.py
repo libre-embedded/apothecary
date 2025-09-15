@@ -29,8 +29,8 @@ from apothecary.audio.sample import (
     logo_graphic,
     write_sample_wav,
 )
-from apothecary.svgen.config import SvgenConfig, null_composer
-from apothecary.svgen.symbols.cosmic import cosmic_logo_config2
+from apothecary.svgen.config import SvgenConfig
+from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import DEFAULT_FPS, video_writer
 from apothecary.video.generate import generate_videos
 
@@ -76,12 +76,12 @@ async def generate_all(
         SvgenConfig(project="guild"),
         {
             "healer1": [
-                ("circle", cosmic_logo_config2, default_frame_data_meta),
+                ("circle", cosmic_logo_config, default_frame_data_meta),
                 # background full
                 # background half
             ],
             "dps1": [
-                ("circle-yellow", cosmic_logo_config2, default_frame_data_meta)
+                ("circle-yellow", cosmic_logo_config, default_frame_data_meta)
                 # background full
                 # background half
             ],
@@ -92,7 +92,7 @@ async def generate_all(
         fps,
         width,
         width,
-        fps // 20,
+        3,
     )
 
     return 0
@@ -146,22 +146,16 @@ class AudioAnalysis:
         min_val = None
         max_val = None
         for idx in range(num_frames):
-            bal_t1 = track1.balance[idx]
-            bal_t2 = track2.balance[idx]
-            total = bal_t1 + bal_t2
+            result = track2.balance[idx] - track1.balance[idx]
 
-            if total == 0:
-                result = 0.0
+            if min_val is None:
+                min_val = result
             else:
-                result = bal_t2 / total
-                if min_val is None:
-                    min_val = result
-                else:
-                    min_val = min(min_val, result)
-                if max_val is None:
-                    max_val = result
-                else:
-                    max_val = max(max_val, result)
+                min_val = min(min_val, result)
+            if max_val is None:
+                max_val = result
+            else:
+                max_val = max(max_val, result)
 
             balance.append(result)
 
@@ -314,7 +308,7 @@ async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         fps,
         width,
         width,
-        filter_depth=fps // 12,
+        filter_depth=3,
         add_audio=True,
     )
 
@@ -348,10 +342,7 @@ async def dev(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             # iterate in nprocs chunks, schedule all then wait for them all
             for idx, item in enumerate(normalized):
                 raw = await config.png(
-                    null_composer,
-                    variant,
-                    data={"offset": 180 * item},
-                    composer2=cosmic_logo_config2,
+                    cosmic_logo_config, variant, data={"offset": 180 * item}
                 )
                 assert raw is not None
                 await writer.write(raw)

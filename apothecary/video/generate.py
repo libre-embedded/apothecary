@@ -13,11 +13,9 @@ from vcorelib.logging import LoggerType
 # internal
 from apothecary.audio.path import audio_extracted
 from apothecary.audio.sample import FrameDataGeneratorMeta, logo_graphic
-from apothecary.svgen.config import SvgComposer2, SvgenConfig
+from apothecary.svgen.config import SvgComposer, SvgenConfig
 
-VideoSources = dict[
-    str, list[tuple[str, SvgComposer2, FrameDataGeneratorMeta]]
-]
+VideoSources = dict[str, list[tuple[str, SvgComposer, FrameDataGeneratorMeta]]]
 
 
 async def generate_videos(  # pylint: disable=too-many-locals

@@ -90,21 +90,12 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         return Svg.app(cfg), cfg
 
     def compose(
-        self,
-        variant: str,
-        composer: SvgComposer = None,
-        composer2: SvgComposer2 = None,
-        data: dict[str, Any] = None,
+        self, variant: str, composer: SvgComposer, data: dict[str, Any] = None
     ) -> Svg:
         """Create SVG for the cosmic logo."""
 
         doc, cfg = self.svg(variant, data=data)
-
-        if composer2 is not None:
-            doc.children.extend(composer2(doc, cfg))
-        elif composer is not None:
-            doc.children.extend(composer(doc.viewbox, cfg))
-
+        doc.children.extend(composer(doc.viewbox, cfg))
         return doc
 
     async def bmp(
@@ -114,15 +105,12 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
         data: dict[str, Any] = None,
-        composer2: SvgComposer2 = None,
     ) -> Optional[bytes]:
         """Get JPEG data for a graphic."""
 
         result = None
 
-        png_data = await self.png(
-            composer, variant, width, height, data=data, composer2=composer2
-        )
+        png_data = await self.png(composer, variant, width, height, data=data)
         if png_data:
             proc = await asyncio.shield(
                 run_command(
@@ -151,15 +139,12 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
         data: dict[str, Any] = None,
-        composer2: SvgComposer2 = None,
     ) -> Optional[bytes]:
         """Get JPEG data for a graphic."""
 
         result = None
 
-        png_data = await self.png(
-            composer, variant, width, height, data=data, composer2=composer2
-        )
+        png_data = await self.png(composer, variant, width, height, data=data)
         if png_data:
             proc = await asyncio.shield(
                 run_command(
@@ -186,7 +171,6 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         entry: str = "inkscape",
         data: dict[str, Any] = None,
         suffix: str = "png",
-        composer2: SvgComposer2 = None,
     ) -> Optional[bytes]:
         """Get PNG data for a graphic."""
 
@@ -205,9 +189,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
                 "-o",
                 "-",
                 stdout=PIPE,
-                stdin=self.compose(
-                    variant, composer=composer, data=data, composer2=composer2
-                )
+                stdin=self.compose(variant, composer=composer, data=data)
                 .encode_str(newlines=False)
                 .encode(),
                 level=DEBUG,
@@ -227,7 +209,6 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         variant: str = "16x9",
         data: dict[str, Any] = None,
         suffix: str = "png",
-        composer2: SvgComposer2 = None,
     ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""
 
@@ -240,7 +221,6 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
                     height=height,
                     data=data,
                     suffix=suffix,
-                    composer2=composer2,
                 )
                 if png_data:
                     await output_fd.write(png_data)

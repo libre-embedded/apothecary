@@ -12,7 +12,6 @@ from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.circle import Circle
 from svgen.element.path import Path, PathBuilder
-from svgen.element.svg import Svg
 
 # internal
 from apothecary.svgen import symmetrical_polar
@@ -58,10 +57,11 @@ def cosmic_logo(
     return builder.path(**kwargs)
 
 
-def cosmic_logo_config(
-    viewbox: ViewBox, config: dict[str, Any]
-) -> Iterator[Element]:
-    """Create logo elements."""
+def main_circle(viewbox: ViewBox, config: dict[str, Any]) -> Circle:
+    """
+    Get main circle element for logo. Even if it is not filled, it is the basis
+    for the shape.
+    """
 
     circle = Circle.centered(
         viewbox.box, radius_scale=config.get("scale", 1.0)
@@ -69,24 +69,100 @@ def cosmic_logo_config(
     if "translation" in config:
         circle = circle.translate(Translation(**config["translation"]))
 
-    scale = 1.0
+    return circle
 
+
+def cosmic_logo_config(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create logo elements."""
+
+    magnitude = config.get("gradient_magnitude", 0)
+
+    color = config.get("color", "logo.purple")
+
+    gradient = Element(tag="radialGradient", id="logo-gradient")
+    gradient.children.append(
+        Element(
+            tag="stop",
+            offset="0%",
+            attrib={
+                "stop-color": str(
+                    get_color(color, lightness=magnitude, delta=True)
+                )
+            },
+        )
+    )
+    gradient.children.append(
+        Element(
+            tag="stop",
+            offset="50%",
+            attrib={"stop-color": str(get_color(color))},
+        )
+    )
+    gradient.children.append(
+        Element(
+            tag="stop",
+            offset="100%",
+            attrib={
+                "stop-color": str(
+                    get_color(color, lightness=-magnitude, delta=True)
+                )
+            },
+        )
+    )
+    gradients = [gradient]
+
+    circle = main_circle(viewbox, config)
+
+    scale = 1.0
     circle_cfg = config.get("circle", {})
     if circle_cfg.get("color"):
-        circle.style.add_color(circle_cfg["color"], "fill")
+        circle["fill"] = "url('#circle-gradient')"
         yield circle
         scale *= circle_cfg.get("scale", 0.8)
         if "style" in circle_cfg:
             circle.style.add(circle_cfg["style"])
 
-    data = {"fill": get_color(config.get("color", "logo.purple"))}
+        gradient = Element(tag="radialGradient", id="circle-gradient")
+
+        color = circle_cfg["color"]
+        gradient.children.append(
+            Element(
+                tag="stop",
+                offset="0%",
+                attrib={
+                    "stop-color": str(
+                        get_color(color, lightness=magnitude, delta=True)
+                    )
+                },
+            )
+        )
+        gradient.children.append(
+            Element(
+                tag="stop",
+                offset="50%",
+                attrib={"stop-color": str(get_color(color))},
+            )
+        )
+        gradient.children.append(
+            Element(
+                tag="stop",
+                offset="100%",
+                attrib={
+                    "stop-color": str(
+                        get_color(color, lightness=-magnitude, delta=True)
+                    )
+                },
+            )
+        )
+        gradients.append(gradient)
+
+    yield Element(tag="defs", children=gradients)
 
     yield cosmic_logo(
-        circle, scale=scale, attrib=data, offset=config.get("offset", 0)
+        circle,
+        scale=scale,
+        offset=config.get("offset", 0),
+        fill="url('#logo-gradient')",
     )
-
-
-def cosmic_logo_config2(svg: Svg, config: dict[str, Any]) -> Iterator[Element]:
-    """Create logo elements."""
-
-    yield from cosmic_logo_config(svg.viewbox, config)

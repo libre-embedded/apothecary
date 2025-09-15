@@ -67,7 +67,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         # Set scene order and create transitions.
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
         transitions = []
-        for _ in range(1):
+        for _ in range(3):
             for scene in scenes:
                 transitions.append(sleep_frames(12 * fps)[1])
                 transitions.append(set_scene(scene)[1])

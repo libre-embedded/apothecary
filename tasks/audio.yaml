@@ -1,10 +1,11 @@
 ---
 includes:
-  - common.yaml
+  # - common.yaml
+  - factories.yaml
 
 app:
-  # synth, dev, png_wav_webm
-  - tasks.audio.transitions
+  # synth, dev, transitions, png_wav_webm
+  - tasks.audio.generate_all
 
 config:
   project: guild
