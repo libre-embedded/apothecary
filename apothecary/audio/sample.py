@@ -190,6 +190,8 @@ def default_frame_data_meta(
                 "dx": dx * 100.0,
                 "dy": dy * 100.0,
             },
+            # nothing can render these yet
+            # "circle": {"shadow": {"stdDeviation": volume * 3}},
         }
 
     return frame_data

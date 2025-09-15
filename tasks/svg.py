@@ -23,7 +23,10 @@ async def dev(app: AppInfo) -> int:
         data={
             # "background": {"color": "black"},
             "gradient_magnitude": 1 / 2,
-            "scale": 0.5,
+            "scale": 0.75,
+            "opacity": 0.5,
+            # nothing can render the shadows yet
+            # "circle": {"shadow": {"stdDeviation": 3}},
         },
         # data={"circle": {"color": "logo.purple"}, "color": "logo.yellow"},
     )
@@ -37,14 +40,13 @@ async def dev(app: AppInfo) -> int:
 
     await run_command(
         app.logger,
-        "inkscape",
-        "-w",
-        "1024",
-        "-h",
-        "1024",
-        "-o",
-        str(out_dir.joinpath("test.png")),
+        "convert",
+        "-background",
+        "none",
+        "-density",
+        "1024x1024",
         str(path),
+        str(out_dir.joinpath("test.png")),
     )
 
     return 0

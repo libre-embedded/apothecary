@@ -103,8 +103,6 @@ def cosmic_logo_config(
         )
     ]
 
-    # add shadow filter
-
     yield Element(tag="defs", children=defs)
 
     circle = main_circle(viewbox, config)
@@ -131,6 +129,19 @@ def cosmic_logo_config(
                 id="circle-gradient",
             )
         )
+
+        if "shadow" in circle_cfg:
+            assert False, "Can't render drop shadow to PNG"
+            defs.append(
+                Element(
+                    tag="filter",
+                    id="circle-shadow",
+                    children=[
+                        Element(tag="feDropShadow", **circle_cfg["shadow"])
+                    ],
+                )
+            )
+            circle["filter"] = "url('#circle-shadow')"
 
     yield cosmic_logo(
         circle,

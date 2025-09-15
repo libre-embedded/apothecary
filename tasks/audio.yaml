@@ -4,8 +4,8 @@ includes:
   - factories.yaml
 
 app:
-  # synth, dev, transitions, png_wav_webm
-  - tasks.audio.generate_all
+  # synth, dev, transitions, generate_all
+  - tasks.audio.png_wav_webm
 
 config:
   project: guild

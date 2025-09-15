@@ -176,18 +176,40 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
 
         result = None
 
+        args = [entry]
+
+        # can't render feDropShadow filter
+        if entry == "inkscape":
+            args.extend(
+                [
+                    "-w",
+                    str(width),
+                    "-h",
+                    str(height),
+                    "--pipe",
+                    f"--export-type={suffix}",
+                    "-o",
+                    "-",
+                ]
+            )
+
+        # can't render feDropShadow filter
+        elif entry == "convert":
+            args.extend(
+                [
+                    "-background",
+                    "none",
+                    "-density",
+                    f"{width}x{height}",
+                    "svg:-",
+                    f"{suffix}:-",
+                ]
+            )
+
         proc = await asyncio.shield(
             run_command(
                 LOG,
-                entry,
-                "-w",
-                str(width),
-                "-h",
-                str(height),
-                "--pipe",
-                f"--export-type={suffix}",
-                "-o",
-                "-",
+                *args,
                 stdout=PIPE,
                 stdin=self.compose(variant, composer=composer, data=data)
                 .encode_str(newlines=False)
