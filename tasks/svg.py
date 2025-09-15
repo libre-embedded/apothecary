@@ -20,7 +20,11 @@ async def dev(app: AppInfo) -> int:
 
     svg, cfg = SvgenConfig(project="guild").svg(
         "circle",
-        data={"background": {"color": "black"}, "gradient_magnitude": 1 / 2},
+        data={
+            # "background": {"color": "black"},
+            "gradient_magnitude": 1 / 2,
+            "scale": 0.5,
+        },
         # data={"circle": {"color": "logo.purple"}, "color": "logo.yellow"},
     )
     svg.children.extend(cosmic_logo_config(svg.viewbox, cfg))

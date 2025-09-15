@@ -72,6 +72,19 @@ def main_circle(viewbox: ViewBox, config: dict[str, Any]) -> Circle:
     return circle
 
 
+def radial_lightness_gradient(*stops: tuple[str, str], **kwargs) -> Element:
+    """Create a radial gradient definition."""
+
+    gradient = Element(tag="radialGradient", **kwargs)
+
+    for offset, color in stops:
+        gradient.children.append(
+            Element(tag="stop", offset=offset, attrib={"stop-color": color})
+        )
+
+    return gradient
+
+
 def cosmic_logo_config(
     viewbox: ViewBox, config: dict[str, Any]
 ) -> Iterator[Element]:
@@ -81,37 +94,18 @@ def cosmic_logo_config(
 
     color = config.get("color", "logo.purple")
 
-    gradient = Element(tag="radialGradient", id="logo-gradient")
-    gradient.children.append(
-        Element(
-            tag="stop",
-            offset="0%",
-            attrib={
-                "stop-color": str(
-                    get_color(color, lightness=magnitude, delta=True)
-                )
-            },
+    defs = [
+        radial_lightness_gradient(
+            ("0%", str(get_color(color, lightness=magnitude, delta=True))),
+            ("50%", str(get_color(color))),
+            ("100%", str(get_color(color, lightness=-magnitude, delta=True))),
+            id="logo-gradient",
         )
-    )
-    gradient.children.append(
-        Element(
-            tag="stop",
-            offset="50%",
-            attrib={"stop-color": str(get_color(color))},
-        )
-    )
-    gradient.children.append(
-        Element(
-            tag="stop",
-            offset="100%",
-            attrib={
-                "stop-color": str(
-                    get_color(color, lightness=-magnitude, delta=True)
-                )
-            },
-        )
-    )
-    gradients = [gradient]
+    ]
+
+    # add shadow filter
+
+    yield Element(tag="defs", children=defs)
 
     circle = main_circle(viewbox, config)
 
@@ -124,41 +118,19 @@ def cosmic_logo_config(
         if "style" in circle_cfg:
             circle.style.add(circle_cfg["style"])
 
-        gradient = Element(tag="radialGradient", id="circle-gradient")
-
         color = circle_cfg["color"]
-        gradient.children.append(
-            Element(
-                tag="stop",
-                offset="0%",
-                attrib={
-                    "stop-color": str(
-                        get_color(color, lightness=magnitude, delta=True)
-                    )
-                },
-            )
-        )
-        gradient.children.append(
-            Element(
-                tag="stop",
-                offset="50%",
-                attrib={"stop-color": str(get_color(color))},
-            )
-        )
-        gradient.children.append(
-            Element(
-                tag="stop",
-                offset="100%",
-                attrib={
-                    "stop-color": str(
-                        get_color(color, lightness=-magnitude, delta=True)
-                    )
-                },
-            )
-        )
-        gradients.append(gradient)
 
-    yield Element(tag="defs", children=gradients)
+        defs.append(
+            radial_lightness_gradient(
+                ("0%", str(get_color(color, lightness=magnitude, delta=True))),
+                ("50%", str(get_color(color))),
+                (
+                    "100%",
+                    str(get_color(color, lightness=-magnitude, delta=True)),
+                ),
+                id="circle-gradient",
+            )
+        )
 
     yield cosmic_logo(
         circle,
