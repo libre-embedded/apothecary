@@ -6,11 +6,21 @@ height: 1080
 
 border:
   opacity: 0.5
-  stroke_width: 4
+  stroke_width: 16
   color: logo.purple
 
 variants:
   - name: dev
+
+  - name: black-placeholder
+    data:
+      border:
+        color: black
+
+  - name: white-placeholder
+    data:
+      border:
+        color: white
 
   - name: yellow
     data:

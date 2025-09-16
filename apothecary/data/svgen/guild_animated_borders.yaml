@@ -4,8 +4,7 @@ theme: guild
 width: 1920
 height: 1080
 
-# stroke_width: 8
-stroke_width: 32
+stroke_width: 16
 
 color: logo.purple
 
