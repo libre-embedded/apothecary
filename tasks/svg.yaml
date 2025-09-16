@@ -3,4 +3,5 @@ includes:
   - common.yaml
 
 app:
-  - tasks.svg.dev
+  # dev
+  - tasks.svg.border_video

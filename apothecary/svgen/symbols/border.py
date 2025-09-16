@@ -22,7 +22,7 @@ def gradient_border(
     """Create a border with a gradient."""
 
     color = config.get("color", "logo.purple")
-    magnitude = config.get("magnitude", 0)
+    magnitude = config.get("gradient_magnitude", 0)
     stroke_width = config.get("stroke_width", 4)
 
     color_minus = str(get_color(color, lightness=-magnitude, delta=True))

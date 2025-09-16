@@ -15,19 +15,20 @@ from apothecary.audio.path import audio_extracted
 from apothecary.audio.sample import FrameDataGeneratorMeta, logo_graphic
 from apothecary.svgen.config import SvgComposer, SvgenConfig
 
-VideoSources = dict[str, list[tuple[str, SvgComposer, FrameDataGeneratorMeta]]]
+# need width and height, make this a named tuple
+VideoSource = tuple[
+    str, str, tuple[int, int], SvgComposer, FrameDataGeneratorMeta
+]
+VideoSources = dict[str, list[VideoSource]]
 
 
 async def generate_videos(  # pylint: disable=too-many-locals
     logger: LoggerType,
-    config: SvgenConfig,
     sources: VideoSources,
     videos_dir: Path,
     source_suffix: str,
     suffix: str,
     fps: int,
-    width: int,
-    height: int,
     filter_depth: int,
 ) -> dict[str, dict[str, Path]]:
     """Generate video variants."""
@@ -53,14 +54,20 @@ async def generate_videos(  # pylint: disable=too-many-locals
         # Generate all variants.
         for slug, audio in zip(sources, await asyncio.gather(*audios)):
             slug_data = {}
-            for variant, compose, frame_data in sources[slug]:
+            for (
+                project,
+                variant,
+                (width, height),
+                compose,
+                frame_data,
+            ) in sources[slug]:
                 video = videos[slug].with_name(f"{slug}_{variant}.{suffix}")
                 slug_data[variant] = video
                 tasks.append(
                     asyncio.create_task(
                         logo_graphic(
                             video,
-                            config,
+                            SvgenConfig(project=project),
                             variant,
                             fps,
                             width,
