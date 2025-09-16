@@ -7,7 +7,6 @@ from typing import Any, Iterator
 
 # third-party
 from svgen.attribute.viewbox import ViewBox
-from svgen.cartesian.mutate import Translation
 from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.circle import Circle
@@ -63,13 +62,11 @@ def main_circle(viewbox: ViewBox, config: dict[str, Any]) -> Circle:
     for the shape.
     """
 
-    circle = Circle.centered(
-        viewbox.box, radius_scale=config.get("scale", 1.0)
+    return Circle.centered(
+        viewbox.box,
+        radius_scale=config.get("scale", 1.0),
+        translation=config.get("translation", {}),
     )
-    if "translation" in config:
-        circle = circle.translate(Translation(**config["translation"]))
-
-    return circle
 
 
 def lightness_gradient(

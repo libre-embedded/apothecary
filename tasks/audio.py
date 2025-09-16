@@ -288,7 +288,7 @@ async def prod(app: AppInfo) -> int:
             fps,
             width,
             width,
-            filter_depth=fps // 20,
+            filter_depth=3,
             audio=audio,
             logger=app.logger,
         )
