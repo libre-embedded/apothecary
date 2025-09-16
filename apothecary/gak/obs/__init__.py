@@ -7,6 +7,7 @@ from apothecary.obs.film import ObsFilm
 
 DEFAULT_HEALER = "healer1"
 DEFAULT_DPS = "dps1"
+BORDER_PX = 8
 
 
 async def setup_healer_scene(
@@ -58,7 +59,13 @@ async def setup_healer_scene(
         mute=True,
     )
     video_sources.append(source)
-    await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        positionX=1664 - BORDER_PX,
+        positionY=BORDER_PX,
+        lock=True,
+    )
 
     source = f"{scene} Border"
     await film.create_input(
@@ -125,7 +132,13 @@ async def setup_dps_scene(
         mute=True,
     )
     video_sources.append(source)
-    await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        positionX=1664 - BORDER_PX,
+        positionY=BORDER_PX,
+        lock=True,
+    )
 
     source = f"{scene} Border"
     await film.create_input(
@@ -137,6 +150,7 @@ async def setup_dps_scene(
         pause=True,
         hw_decode=True,
         mute=True,
+        lock=True,
     )
     video_sources.append(source)
 
@@ -201,10 +215,16 @@ async def setup_healer_dps(
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
-        lock=True,
         mute=True,
     )
     video_sources.append(source)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        lock=True,
+        positionX=BORDER_PX,
+        positionY=BORDER_PX,
+    )
 
     source = f"{scene} DPS (Right)"
     _, item_id = await film.create_input(
@@ -239,7 +259,13 @@ async def setup_healer_dps(
         mute=True,
     )
     video_sources.append(source)
-    await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        positionX=1664 - BORDER_PX,
+        positionY=BORDER_PX,
+        lock=True,
+    )
 
     source = f"{scene} Border Left"
     await film.create_input(
@@ -330,10 +356,16 @@ async def setup_dps_healer(
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
-        lock=True,
         mute=True,
     )
     video_sources.append(source)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        lock=True,
+        positionX=BORDER_PX,
+        positionY=BORDER_PX,
+    )
 
     source = f"{scene} Healer (Right)"
     _, item_id = await film.create_input(
@@ -368,7 +400,13 @@ async def setup_dps_healer(
         mute=True,
     )
     video_sources.append(source)
-    await film.set_transform(item_id, scene=scene, positionX=1664, lock=True)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        positionX=1664 - BORDER_PX,
+        positionY=BORDER_PX,
+        lock=True,
+    )
 
     source = f"{scene} Border Left"
     await film.create_input(
