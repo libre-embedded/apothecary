@@ -26,11 +26,14 @@ async def setup_healer_scene(
     )
     await film.set_current_transition()
 
+    # move to top (last), create color correction filter for opacity, always
+    # start on this scene and animate opacity fade from 1 to 0 (open loop
+    # config)
     await film.create_input(
         f"{scene} Background",
         "image_source",
         scene=scene,
-        file=f"{asset_prefix}guild-16x9-1920x1080.png",
+        file=f"{asset_prefix}guild-16x9-circle-1920x1080.png",
         lock=True,
     )
 
@@ -99,11 +102,13 @@ async def setup_dps_scene(
     )
     await film.set_current_transition()
 
+    # move to top (last), create color correction opacity filter (set to 0),
+    # always end film on this scene and fade from 0 to 1 (open loop config)
     await film.create_input(
         f"{scene} Background",
         "image_source",
         scene=scene,
-        file=f"{asset_prefix}guild-16x9-yellow-1920x1080.png",
+        file=f"{asset_prefix}guild-16x9-circle-yellow-1920x1080.png",
         lock=True,
     )
 
@@ -174,6 +179,7 @@ async def setup_healer_dps(
     )
     await film.set_current_transition()
 
+    # could remove these
     await film.create_input(
         f"{scene} Background Left",
         "image_source",
@@ -181,7 +187,6 @@ async def setup_healer_dps(
         file=f"{asset_prefix}guild-8x9-960x1080.png",
         lock=True,
     )
-
     _, item_id = await film.create_input(
         f"{scene} Background Right",
         "image_source",
@@ -315,6 +320,7 @@ async def setup_dps_healer(
     )
     await film.set_current_transition()
 
+    # could remove these
     await film.create_input(
         f"{scene} Background Left",
         "image_source",
@@ -322,7 +328,6 @@ async def setup_dps_healer(
         file=f"{asset_prefix}guild-8x9-yellow-960x1080.png",
         lock=True,
     )
-
     _, item_id = await film.create_input(
         f"{scene} Background Right",
         "image_source",
