@@ -23,5 +23,4 @@ variants:
   - name: yellow-half
     data:
       width: *half
-      border:
-        color: logo.yellow
+      color: logo.yellow
