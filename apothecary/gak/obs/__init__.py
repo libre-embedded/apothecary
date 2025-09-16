@@ -51,7 +51,7 @@ async def setup_healer_scene(
         source,
         "ffmpeg_source",
         scene=scene,
-        local_file=f"{asset_prefix}{asset}.webm",
+        local_file=f"{asset_prefix}{asset}_circle.webm",
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
@@ -63,14 +63,15 @@ async def setup_healer_scene(
     source = f"{scene} Border"
     await film.create_input(
         source,
-        "image_source",
+        "ffmpeg_source",
         scene=scene,
-        file=f"{asset_prefix}guild_borders-1920x1080.png",
+        local_file=f"{asset_prefix}{asset}_purple.webm",
         lock=True,
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
     )
-    # await film.create_source_filter(
-    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
-    # )
+    video_sources.append(source)
 
     return video_sources
 
@@ -117,7 +118,7 @@ async def setup_dps_scene(
         source,
         "ffmpeg_source",
         scene=scene,
-        local_file=f"{asset_prefix}{asset}.webm",
+        local_file=f"{asset_prefix}{asset}_circle-yellow.webm",
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
@@ -129,14 +130,15 @@ async def setup_dps_scene(
     source = f"{scene} Border"
     await film.create_input(
         source,
-        "image_source",
+        "ffmpeg_source",
         scene=scene,
-        file=f"{asset_prefix}guild_borders-yellow-1920x1080.png",
-        lock=True,
+        local_file=f"{asset_prefix}{asset}_yellow.webm",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        mute=True,
     )
-    # await film.create_source_filter(
-    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
-    # )
+    video_sources.append(source)
 
     return video_sources
 
@@ -195,7 +197,7 @@ async def setup_healer_dps(
         source,
         "ffmpeg_source",
         scene=scene,
-        local_file=f"{asset_prefix}{healer}.webm",
+        local_file=f"{asset_prefix}{healer}_circle.webm",
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
@@ -230,7 +232,7 @@ async def setup_healer_dps(
         source,
         "ffmpeg_source",
         scene=scene,
-        local_file=f"{asset_prefix}{dps}.webm",
+        local_file=f"{asset_prefix}{dps}_circle-yellow.webm",
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
@@ -242,26 +244,30 @@ async def setup_healer_dps(
     source = f"{scene} Border Left"
     await film.create_input(
         source,
-        "image_source",
+        "ffmpeg_source",
         scene=scene,
-        file=f"{asset_prefix}guild_borders-half-960x1080.png",
+        local_file=f"{asset_prefix}{healer}_half.webm",
         lock=True,
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        mute=True,
     )
-    # await film.create_source_filter(
-    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
-    # )
+    video_sources.append(source)
 
     source = f"{scene} Border Right"
     _, item_id = await film.create_input(
         source,
-        "image_source",
+        "ffmpeg_source",
         scene=scene,
-        file=f"{asset_prefix}guild_borders-yellow-half-960x1080.png",
+        local_file=f"{asset_prefix}{dps}_yellow-half.webm",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        mute=True,
     )
-    # await film.create_source_filter(
-    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
-    # )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
+    video_sources.append(source)
 
     return video_sources
 
@@ -320,7 +326,7 @@ async def setup_dps_healer(
         source,
         "ffmpeg_source",
         scene=scene,
-        local_file=f"{asset_prefix}{dps}.webm",
+        local_file=f"{asset_prefix}{dps}_circle-yellow.webm",
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
@@ -355,7 +361,7 @@ async def setup_dps_healer(
         source,
         "ffmpeg_source",
         scene=scene,
-        local_file=f"{asset_prefix}{healer}.webm",
+        local_file=f"{asset_prefix}{healer}_circle.webm",
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
@@ -367,25 +373,29 @@ async def setup_dps_healer(
     source = f"{scene} Border Left"
     await film.create_input(
         source,
-        "image_source",
+        "ffmpeg_source",
         scene=scene,
-        file=f"{asset_prefix}guild_borders-yellow-half-960x1080.png",
+        local_file=f"{asset_prefix}{dps}_yellow-half.webm",
         lock=True,
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        mute=True,
     )
-    # await film.create_source_filter(
-    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
-    # )
+    video_sources.append(source)
 
     source = f"{scene} Border Right"
     _, item_id = await film.create_input(
         source,
-        "image_source",
+        "ffmpeg_source",
         scene=scene,
-        file=f"{asset_prefix}guild_borders-half-960x1080.png",
+        local_file=f"{asset_prefix}{healer}_half.webm",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        mute=True,
     )
-    # await film.create_source_filter(
-    #     "Opacity", "color_filter_v2", opacity=0.5, source=source
-    # )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
+    video_sources.append(source)
 
     return video_sources
