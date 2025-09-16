@@ -1,0 +1,9 @@
+---
+includes:
+  - factories.yaml
+app:
+  - tasks.audio.generate_all
+config:
+  sources:
+    healer1: [border-full]
+    dps1: [border-full]

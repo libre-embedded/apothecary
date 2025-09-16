@@ -32,7 +32,11 @@ from apothecary.audio.sample import (
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import DEFAULT_FPS, video_writer
-from apothecary.video.generate import VideoSources, generate_videos
+from apothecary.video.generate import (
+    VideoSource,
+    VideoSources,
+    generate_videos,
+)
 from tasks.svg import animated_border_config, border_frame_data_meta
 
 DEFAULT_LOGO_WIDTH = 256
@@ -60,6 +64,56 @@ def get_videos_dir(app: AppInfo) -> Path:
     return result
 
 
+SOURCES: dict[str, dict[str, VideoSource]] = {
+    "healer1": {
+        "logo": (
+            "guild",
+            "circle",
+            (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
+            cosmic_logo_config,
+            default_frame_data_meta,
+        ),
+        "border-full": (
+            "guild_animated_borders",
+            "purple",
+            (1920, 1080),
+            animated_border_config,
+            border_frame_data_meta,
+        ),
+        "border-half": (
+            "guild_animated_borders",
+            "half",
+            (1920 // 2, 1080),
+            animated_border_config,
+            border_frame_data_meta,
+        ),
+    },
+    "dps1": {
+        "logo": (
+            "guild",
+            "circle-yellow",
+            (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
+            cosmic_logo_config,
+            default_frame_data_meta,
+        ),
+        "border-full": (
+            "guild_animated_borders",
+            "yellow",
+            (1920, 1080),
+            animated_border_config,
+            border_frame_data_meta,
+        ),
+        "border-half": (
+            "guild_animated_borders",
+            "yellow-half",
+            (1920 // 2, 1080),
+            animated_border_config,
+            border_frame_data_meta,
+        ),
+    },
+}
+
+
 async def generate_all(
     app: AppInfo,
 ) -> int:
@@ -70,65 +124,24 @@ async def generate_all(
     assert suffix != source_suffix
 
     fps = app.config_param("fps", DEFAULT_FPS)
+    filter_depth = app.config_param("filter_depth", 3)
 
-    healer_logo = (
-        "guild",
-        "circle",
-        (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
-        cosmic_logo_config,
-        default_frame_data_meta,
-    )
-    dps_logo = (
-        "guild",
-        "circle-yellow",
-        (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
-        cosmic_logo_config,
-        default_frame_data_meta,
-    )
-
-    sources: VideoSources = {
-        "healer1": [
-            # healer_logo,
-            # background full
-            (
-                "guild_animated_borders",
-                "purple",
-                (1920, 1080),
-                animated_border_config,
-                border_frame_data_meta,
-            ),
-            # background half
-            (
-                "guild_animated_borders",
-                "half",
-                (1920, 1080),
-                animated_border_config,
-                border_frame_data_meta,
-            ),
-        ],
-        "dps1": [
-            # dps_logo,
-            # background full
-            (
-                "guild_animated_borders",
-                "yellow",
-                (1920, 1080),
-                animated_border_config,
-                border_frame_data_meta,
-            ),
-            # background half
-            (
-                "guild_animated_borders",
-                "yellow-half",
-                (1920, 1080),
-                animated_border_config,
-                border_frame_data_meta,
-            ),
-        ],
-    }
+    sources: VideoSources = {}
+    slugs: list[str]
+    key: str
+    for key, slugs in app.config_param("sources", {}).items():
+        sources.setdefault(key, [])
+        for slug in slugs:  # type: ignore
+            sources[key].append(SOURCES[key][slug])
 
     await generate_videos(
-        app.logger, sources, get_videos_dir(app), source_suffix, suffix, fps, 3
+        app.logger,
+        sources,
+        get_videos_dir(app),
+        source_suffix,
+        suffix,
+        fps,
+        filter_depth,
     )
 
     return 0

@@ -1,13 +1,17 @@
 ---
 includes:
-  # - common.yaml
   - factories.yaml
 
 app:
-  # synth, dev, transitions, png_wav_webm
   - tasks.audio.generate_all
 
 config:
-  project: guild
-  # 16x9-circle
-  variant: circle
+  sources:
+    healer1:
+      - logo
+      - border-full
+      - border-half
+    dps1:
+      - logo
+      - border-full
+      - border-half
