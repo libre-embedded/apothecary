@@ -1,5 +1,6 @@
 ---
 variants:
+
   - name: circle
     data:
       circle: &yellow-circle
@@ -16,9 +17,21 @@ variants:
     data:
       offset: 270
       circle: *yellow-circle
-
   - name: circle-yellow
     data:
       color: logo.yellow
       circle:
         color: logo.purple
+
+  - name: circle-black
+    data:
+      gradient_magnitude: 1.0
+      circle:
+        color: black
+      color: white
+  - name: circle-white
+    data:
+      gradient_magnitude: 1.0
+      circle:
+        color: white
+      color: black
