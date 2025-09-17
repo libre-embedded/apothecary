@@ -34,6 +34,7 @@ def flag_animation_data(
     return {
         "offset": angle_range * trig,
         "opacity": initial + delta,
+        "gradient_magnitude": (initial + delta) / 2,
         "scale": scale,
         "color_kwargs": {"saturation": delta},
         "translation": {"dx": scale * 240 * trig},
