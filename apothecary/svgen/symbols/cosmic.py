@@ -92,12 +92,27 @@ def cosmic_logo_config(
     magnitude = config.get("gradient_magnitude", 0)
 
     color = config.get("color", "logo.purple")
+    color_kwargs = config.get("color_kwargs", {})
 
     defs = [
         lightness_gradient(
-            ("0%", str(get_color(color, lightness=magnitude, delta=True))),
-            ("50%", str(get_color(color))),
-            ("100%", str(get_color(color, lightness=-magnitude, delta=True))),
+            (
+                "0%",
+                str(
+                    get_color(
+                        color, lightness=magnitude, delta=True, **color_kwargs
+                    )
+                ),
+            ),
+            ("50%", str(get_color(color, **color_kwargs, delta=True))),
+            (
+                "100%",
+                str(
+                    get_color(
+                        color, lightness=-magnitude, delta=True, **color_kwargs
+                    )
+                ),
+            ),
             id="logo-gradient",
         )
     ]
@@ -119,11 +134,28 @@ def cosmic_logo_config(
 
         defs.append(
             lightness_gradient(
-                ("0%", str(get_color(color, lightness=magnitude, delta=True))),
-                ("50%", str(get_color(color))),
+                (
+                    "0%",
+                    str(
+                        get_color(
+                            color,
+                            lightness=magnitude,
+                            delta=True,
+                            **color_kwargs,
+                        )
+                    ),
+                ),
+                ("50%", str(get_color(color, **color_kwargs, delta=True))),
                 (
                     "100%",
-                    str(get_color(color, lightness=-magnitude, delta=True)),
+                    str(
+                        get_color(
+                            color,
+                            lightness=-magnitude,
+                            delta=True,
+                            **color_kwargs,
+                        )
+                    ),
                 ),
                 id="circle-gradient",
             )

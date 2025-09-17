@@ -199,29 +199,36 @@ def default_frame_data_meta(
 
 async def gen_frame_data(
     fps: int,
-    audio: Path,
     frame_data: FrameDataGenerator,
     filter_depth: int = 0,
     logger: LoggerType = LOG,
+    audio: Path = None,
+    raw: tuple[list[float], list[float]] = None,
 ) -> list[dict[str, Any]]:
     """Get frame animation parameters from audio."""
 
-    with log_time(
-        logger,
-        "(%s) Deriving per-frame animation parameters",
-        audio.name,
-        reminder=True,
-    ):
-        with WaveReader.from_path(audio) as reader:
-            data = list(stereo_chunks(reader, fps))
-            normalized_bal = normalized_left_right_balance_chunks(
-                data, filter_depth=filter_depth
-            )
-            normalized_vol = normalized_volume_chunks(
-                data, filter_depth=filter_depth
-            )
+    if raw is not None:
+        normalized_bal, normalized_vol = raw
+    else:
+        assert audio is not None
+
+        with log_time(
+            logger,
+            "(%s) Deriving per-frame animation parameters",
+            audio.name,
+            reminder=True,
+        ):
+            with WaveReader.from_path(audio) as reader:
+                data = list(stereo_chunks(reader, fps))
+                normalized_bal = normalized_left_right_balance_chunks(
+                    data, filter_depth=filter_depth
+                )
+                normalized_vol = normalized_volume_chunks(
+                    data, filter_depth=filter_depth
+                )
 
     assert len(normalized_bal) == len(normalized_vol)
+
     return [
         frame_data(balance, volume)
         for balance, volume in zip(normalized_bal, normalized_vol)
@@ -242,11 +249,14 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     logger: LoggerType = LOG,
     add_audio: bool = False,
     img_dir: Path = None,
+    raw: tuple[list[float], list[float]] = None,
 ) -> None:
     """Generate a logo graphic animation."""
 
     with ExitStack() as stack:
-        if audio is None or not audio.is_file():
+        # Generate a sample audio file if no other audio data source was
+        # provided.
+        if raw is None and (audio is None or not audio.is_file()):
             with log_time(
                 logger,
                 "Generating sample audio (audio=%s)",
@@ -255,12 +265,16 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             ):
                 audio = stack.enter_context(tempfile(suffix=".wav"))
                 write_sample_wav(audio, fps)
-        assert audio is not None
 
         # Get frame data.
         generator = frame_data(width, height, fps)
         frames = await gen_frame_data(
-            fps, audio, generator, filter_depth=filter_depth, logger=logger
+            fps,
+            generator,
+            filter_depth=filter_depth,
+            logger=logger,
+            audio=audio,
+            raw=raw,
         )
         num_frames = len(frames)
 

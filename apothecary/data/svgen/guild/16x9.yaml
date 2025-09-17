@@ -39,11 +39,10 @@ variants:
       width: *width
       height: *height
       scale: *scale
-      gradient_magnitude: 0.5
+      gradient_magnitude: &gradient 0.5
       circle:
         color: logo.yellow
       background:
-        # color: logo.purple
         color: black
 
   - name: 16x9-circle-yellow
@@ -52,9 +51,8 @@ variants:
       height: *height
       scale: *scale
       color: logo.yellow
-      gradient_magnitude: 0.5
+      gradient_magnitude: *gradient
       circle:
         color: logo.purple
       background:
-        # color: logo.yellow
         color: black
