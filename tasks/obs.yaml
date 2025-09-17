@@ -1,6 +1,7 @@
 ---
 includes:
   - common.yaml
+  - current_project.yaml
 
 app:
   # - update_protocol, obs_requests, dev, play_demo

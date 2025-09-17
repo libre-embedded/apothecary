@@ -1,3 +1,4 @@
 ---
 config:
-  videos_subdir: aff_mw_vs_dh_disc
+  videos_subdir: &slug aff_mw_vs_dh_disc
+  asset_subdir: *slug

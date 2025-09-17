@@ -72,8 +72,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 transitions.append(sleep_frames(12 * fps)[1])
                 transitions.append(set_scene(scene)[1])
 
-        # await film.record(sources, scenes[-1], transitions, 16 * fps, fps)
-        await asyncio.sleep(30)
+        await film.record(sources, scenes[-1], transitions, 16 * fps, fps)
 
     return 0
 
