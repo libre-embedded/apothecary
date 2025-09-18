@@ -13,7 +13,7 @@ config:
   intro_linger_s: 0.05
 
   outro_variant: 16x9-circle-yellow
-  outro_duration_s: 6
+  outro_duration_s: 4
   outro_linger_s: 0.2
 
   # "Healer Full", "DPS Full", "H/D", "D/H"
@@ -22,4 +22,4 @@ config:
   # 123 seconds total
   actions:
     - "D/H"
-    - 121
+    - 123
