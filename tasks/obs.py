@@ -7,8 +7,8 @@ blob/master/docs/generated/protocol.md#enums
 
 # built-in
 import asyncio
-from contextlib import AsyncExitStack
-from typing import Any
+from contextlib import AsyncExitStack, asynccontextmanager
+from typing import Any, AsyncIterator
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
@@ -32,33 +32,134 @@ from apothecary.obs.film import PAUSE, PLAY, RESTART, ObsFilm
 from apothecary.video import DEFAULT_FPS
 
 
-async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
-    """A developmental application."""
+@asynccontextmanager
+async def obs_film(
+    app: AppInfo,
+) -> AsyncIterator[tuple[ObsFilm, str]]:
+    """Create an OBS film instance as a managed context."""
 
     conn = app.single(kind=ObsWebsocketConnection)
 
-    # "Z:\\wow\\" perf garbage
-    asset_prefix = app.config_param(
-        "asset_prefix", "C:\\Users\\vaugh\\Videos\\"
-    )
+    asset_prefix = app.config_param("asset_prefix", "", strict=True)
     subdir = app.config_param("asset_subdir", "")
     if subdir:
         asset_prefix += f"{subdir}\\"
 
-    fps = app.config_param("fps", DEFAULT_FPS)
+    # fps = app.config_param("fps", DEFAULT_FPS)
 
     async with AsyncExitStack() as stack:
         film = ObsFilm(stack, conn)
         await film.init()
 
+        yield film, asset_prefix
+
+
+SCENES = {
+    "Healer Full": setup_healer_scene,
+    "DPS Full": setup_dps_scene,
+    "H/D": setup_healer_dps,
+    "D/H": setup_dps_healer,
+}
+
+
+async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
+    """An application for producing OBS films."""
+
+    async with obs_film(app) as (film, asset_prefix):
         # Set up scenes and sources.
         sources = []
-        sources.extend(
-            await setup_healer_scene(film, "Healer Full", asset_prefix)
+        for name, method in SCENES.items():
+            sources.extend(
+                await method(  # type: ignore
+                    film,
+                    name,
+                    asset_prefix,
+                )
+            )
+
+        # Select initial scene.
+        intro_scene = "Healer Full"
+
+        # Add intro video (need to figure out how to move it up).
+        # switch to intro scene
+        # await film.conn.obs_request(
+        #     "SetCurrentProgramScene", data={"sceneName": intro_scene}
+        # )
+
+        # logo_graphic(
+        #        #,
+        #        config,
+        #        variant,
+        #        fps,
+        #        width,
+        #        height,
+        #        frame_data=intro_frame_data_meta,
+        #        raw=raw,
+        # )
+
+        intro_source = "Intro Animation"
+        await film.create_input(
+            intro_source,
+            "ffmpeg_source",
+            scene=intro_scene,
+            # JIT this file
+            local_file=f"{asset_prefix}intro-16x9-circle.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
         )
-        sources.extend(await setup_dps_scene(film, "DPS Full", asset_prefix))
-        sources.extend(await setup_healer_dps(film, "H/D", asset_prefix))
-        sources.extend(await setup_dps_healer(film, "D/H", asset_prefix))
+
+        fps = app.config_param("fps", DEFAULT_FPS)
+
+        await film.pause_and_cursor(fps, *sources, intro_source)
+
+        if app.config_param("init_only", False):
+            while not app.stop.is_set() and not film.conn.disabled:
+                await asyncio.gather(film.conn.poll(), asyncio.sleep(0.1))
+        else:
+            duration = 10 * fps
+            startup = 19 * fps
+            inter = 1 * fps
+
+            await film.conn.batch(
+                # disable preview
+                # Set starting scene.
+                sleep_frames(inter)[1],
+                set_scene(intro_scene)[1],
+                # Play sources.
+                sleep_frames(inter)[1],
+                *(build_media_input_action(PLAY, name=x)[1] for x in sources),
+                # Startup delay then record, transitions and stop record.
+                sleep_frames(startup)[1],
+                build_request("StartRecord")[1],
+                #
+                build_media_input_action(PLAY, name=intro_source)[1],
+                sleep_frames(duration)[1],
+                #
+                build_request("GetStats")[1],
+                build_request("GetRecordStatus")[1],
+                build_request("StopRecord")[1],
+            )
+
+    return 0
+
+
+async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
+    """A developmental application."""
+
+    async with obs_film(app) as (film, asset_prefix):
+        # Set up scenes and sources.
+        sources = []
+        for name, method in SCENES.items():
+            sources.extend(
+                await method(  # type: ignore
+                    film,
+                    name,
+                    asset_prefix,
+                )
+            )
 
         # build_request(
         #     "OpenSourceProjector", {"sourceName": "Healer Full"}
@@ -67,6 +168,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         # Set scene order and create transitions.
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
         transitions = []
+        fps = app.config_param("fps", DEFAULT_FPS)
         for _ in range(2):
             for scene in scenes:
                 transitions.append(sleep_frames(12 * fps)[1])

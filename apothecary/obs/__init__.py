@@ -99,6 +99,8 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
 
     obs_data: dict[str, Any]
 
+    ignore_stop_sig = True
+
     @staticmethod
     def register_handler(
         conn: "ObsWebsocketConnection", key: str = "obs"

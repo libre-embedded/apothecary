@@ -325,6 +325,30 @@ class ObsFilm(LoggerMixin):
         if switch:
             await self.switch_to_scene(name)
 
+    async def pause_and_cursor(
+        self,
+        inter_phase_delay: int,
+        *sources: str,
+        cursor: int = 0,
+    ) -> None:
+        """Pause all sources and set cursor."""
+
+        with self.log_time("Syncing sources", reminder=True):
+            await self.conn.batch(
+                sleep_frames(inter_phase_delay)[1],
+                # Ensure everything is paused.
+                *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
+                sleep_frames(inter_phase_delay)[1],
+                # Set cursors to zero.
+                *(
+                    build_request(
+                        "SetMediaInputCursor",
+                        {"inputName": x, "mediaCursor": cursor},
+                    )[1]
+                    for x in sources
+                ),
+            )
+
     async def record(
         self,
         sources: list[str],
@@ -335,21 +359,11 @@ class ObsFilm(LoggerMixin):
     ) -> None:
         """Record a film."""
 
+        await self.pause_and_cursor(inter_phase_delay, *sources)
+
         with self.log_time("Issuing commands", reminder=True):
             await self.conn.batch(
                 # disable preview
-                # Ensure everything is paused.
-                sleep_frames(inter_phase_delay)[1],
-                *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
-                # Set cursors to zero.
-                sleep_frames(inter_phase_delay)[1],
-                *(
-                    build_request(
-                        "SetMediaInputCursor",
-                        {"inputName": x, "mediaCursor": 0},
-                    )[1]
-                    for x in sources
-                ),
                 # Set starting scene.
                 sleep_frames(inter_phase_delay)[1],
                 set_scene(initial_scene)[1],
@@ -359,6 +373,7 @@ class ObsFilm(LoggerMixin):
                 # Startup delay then record, transitions and stop record.
                 sleep_frames(startup_delay)[1],
                 build_request("StartRecord")[1],
+                # un-pause intro source
                 *transitions,
                 build_request("GetStats")[1],
                 build_request("GetRecordStatus")[1],

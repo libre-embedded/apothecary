@@ -4,8 +4,11 @@ includes:
   - current_project.yaml
 
 app:
-  # - update_protocol, obs_requests, dev, play_demo
-  - tasks.obs.setup_scenes
+  # - update_protocol, obs_requests, dev, play_demo, setup_scenes
+  - tasks.obs.prod
+
+config:
+  init_only: false
 
 clients:
   - factory: obs_websocket

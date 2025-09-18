@@ -1,4 +1,13 @@
 ---
 config:
+  # "Z:\\wow\\" perf garbage
+  asset_prefix: "C:\\Users\\vaugh\\Videos\\"
+  asset_unix: /mnt/c/Users/vaugh/Videos
+
   videos_subdir: &slug vid0
   asset_subdir: *slug
+  fps: 60
+
+  intro_project: guild
+  intro_variant: 16x9-circle
+  intro_duration_s: 4

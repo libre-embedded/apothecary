@@ -9,7 +9,7 @@ from logging import getLogger
 from os import cpu_count
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, Callable, Iterator, Optional
+from typing import Any, Iterator, Optional
 
 # third-party
 import aiofiles
@@ -29,6 +29,12 @@ from apothecary.audio import (
     normalized_left_right_balance_chunks,
     normalized_volume_chunks,
     stereo_chunks,
+)
+from apothecary.svgen.animations import (
+    AnimationData,
+    FrameDataGenerator,
+    FrameDataGeneratorMeta,
+    default_frame_data_meta,
 )
 from apothecary.svgen.config import SvgComposer, SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
@@ -159,51 +165,13 @@ def write_sample_wav(  # pylint: disable=too-many-branches
         writer.write(samples)
 
 
-FrameDataGenerator = Callable[[float, float], dict[str, Any]]
-FrameDataGeneratorMeta = Callable[[int, int, int], FrameDataGenerator]
-
-
-def default_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
-
-    # this is only implemented for square aspect ratio
-    assert width == height
-    del fps
-
-    def frame_data(balance: float, volume: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
-
-        volume_scalar = ((volume - 0.5) / 2) + 0.5
-
-        dx = ((balance - 0.5) / 4) + (1 / 8)
-        dy = -((volume - 0.5) / 4)
-
-        return {
-            "offset": 180 * balance,
-            "scale": volume_scalar,
-            "opacity": volume_scalar,
-            "gradient_magnitude": volume / 2,
-            "translation": {
-                # this assumes canvas width and aspect ratio
-                "dx": dx * 100.0,
-                "dy": dy * 100.0,
-            },
-            # nothing can render these yet
-            # "circle": {"shadow": {"stdDeviation": volume * 3}},
-        }
-
-    return frame_data
-
-
 async def gen_frame_data(
     fps: int,
     frame_data: FrameDataGenerator,
     filter_depth: int = 0,
     logger: LoggerType = LOG,
     audio: Path = None,
-    raw: tuple[list[float], list[float]] = None,
+    raw: AnimationData = None,
 ) -> list[dict[str, Any]]:
     """Get frame animation parameters from audio."""
 
@@ -249,7 +217,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     logger: LoggerType = LOG,
     add_audio: bool = False,
     img_dir: Path = None,
-    raw: tuple[list[float], list[float]] = None,
+    raw: AnimationData = None,
 ) -> None:
     """Generate a logo graphic animation."""
 
