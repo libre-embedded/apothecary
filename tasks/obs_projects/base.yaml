@@ -1,0 +1,13 @@
+---
+config:
+  # "Z:\\wow\\" perf garbage
+  asset_prefix: "C:\\Users\\vaugh\\Videos\\"
+  asset_unix: /mnt/c/Users/vaugh/Videos
+
+  fps: 60
+  canvas_width: 1920
+  canvas_height: 1080
+
+  inter_s: 1
+
+  intro_project: guild

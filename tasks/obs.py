@@ -118,7 +118,16 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         startup = round(app.config_param("startup_s", 0, strict=True) * fps)
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
 
-        actions = [sleep_frames(10 * fps)[1]]
+        actions = []
+        for action in app.config_param("actions", [0, ""], strict=True):
+            if isinstance(action, str):
+                actions.append(set_scene(action)[1])
+            else:
+                actions.append(
+                    sleep_frames(
+                        round(action * fps),  # type: ignore
+                    )[1]
+                )
 
         if app.config_param("init_only", False):
             while not app.stop.is_set() and not film.conn.disabled:

@@ -1,0 +1,23 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug vid0
+  asset_subdir: *slug
+
+  startup_s: 19
+
+  intro_scene: "Healer Full"
+  intro_variant: 16x9-circle
+  intro_duration_s: 3
+  intro_linger_s: 0.05
+
+  outro_scene: "DPS Full"
+  outro_variant: 16x9-circle-yellow
+  outro_duration_s: 4
+  outro_linger_s: 0.2
+
+  actions:
+    - "D/H"
+    - 125
