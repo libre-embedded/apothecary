@@ -30,6 +30,7 @@ from apothecary.obs import (
 )
 from apothecary.obs.film import PAUSE, PLAY, RESTART, ObsFilm
 from apothecary.video import DEFAULT_FPS
+from tasks.intro import generate_intro_outro
 
 
 @asynccontextmanager
@@ -65,6 +66,9 @@ SCENES = {
 async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     """An application for producing OBS films."""
 
+    # check for a config bypass to not regen always
+    intro_frames, outro_frames = await generate_intro_outro(app)
+
     async with obs_film(app) as (film, asset_prefix):
         # Set up scenes and sources.
         sources = []
@@ -78,32 +82,15 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             )
 
         # Select initial scene.
-        intro_scene = "Healer Full"
-
-        # Add intro video (need to figure out how to move it up).
-        # switch to intro scene
-        # await film.conn.obs_request(
-        #     "SetCurrentProgramScene", data={"sceneName": intro_scene}
-        # )
-
-        # logo_graphic(
-        #        #,
-        #        config,
-        #        variant,
-        #        fps,
-        #        width,
-        #        height,
-        #        frame_data=intro_frame_data_meta,
-        #        raw=raw,
-        # )
+        intro_scene = app.config_param("intro_scene", "", strict=True)
+        outro_scene = app.config_param("outro_scene", "", strict=True)
 
         intro_source = "Intro Animation"
         await film.create_input(
             intro_source,
             "ffmpeg_source",
             scene=intro_scene,
-            # JIT this file
-            local_file=f"{asset_prefix}intro-16x9-circle.webm",
+            local_file=f"{asset_prefix}intro.webm",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -111,18 +98,32 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             lock=True,
         )
 
-        fps = app.config_param("fps", DEFAULT_FPS)
+        outro_source = "Outro Animation"
+        await film.create_input(
+            outro_source,
+            "ffmpeg_source",
+            scene=outro_scene,
+            local_file=f"{asset_prefix}outro.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
+        )
 
-        await film.pause_and_cursor(fps, *sources, intro_source)
+        fps = app.config_param("fps", 0, strict=True)
+
+        await film.pause_and_cursor(fps, *sources, intro_source, outro_source)
+
+        startup = round(app.config_param("startup_s", 0, strict=True) * fps)
+        inter = round(app.config_param("inter_s", 0, strict=True) * fps)
+
+        actions = [sleep_frames(10 * fps)[1]]
 
         if app.config_param("init_only", False):
             while not app.stop.is_set() and not film.conn.disabled:
                 await asyncio.gather(film.conn.poll(), asyncio.sleep(0.1))
         else:
-            duration = 10 * fps
-            startup = 19 * fps
-            inter = 1 * fps
-
             await film.conn.batch(
                 # disable preview
                 # Set starting scene.
@@ -131,16 +132,21 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 # Play sources.
                 sleep_frames(inter)[1],
                 *(build_media_input_action(PLAY, name=x)[1] for x in sources),
-                # Startup delay then record, transitions and stop record.
+                # Startup delay then record + intro, transitions and stop
+                # record.
                 sleep_frames(startup)[1],
                 build_request("StartRecord")[1],
-                #
                 build_media_input_action(PLAY, name=intro_source)[1],
-                sleep_frames(duration)[1],
-                #
+                sleep_frames(intro_frames)[1],
+                *actions,
+                # Outro then stop record.
+                set_scene(outro_scene)[1],
+                build_media_input_action(PLAY, name=outro_source)[1],
+                sleep_frames(outro_frames)[1],
                 build_request("GetStats")[1],
                 build_request("GetRecordStatus")[1],
                 build_request("StopRecord")[1],
+                sleep_frames(inter)[1],
             )
 
     return 0

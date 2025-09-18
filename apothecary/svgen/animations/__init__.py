@@ -13,13 +13,48 @@ FrameDataGeneratorMeta = Callable[[int, int, int], FrameDataGenerator]
 AnimationData = tuple[list[float], list[float]]
 
 
-def time_percent(fps: int, duration_s: float) -> AnimationData:
+def intro_outro_linger(
+    fps: int,
+    data: AnimationData,
+    intro_linger_s: float = None,
+    outro_linger_s: float = None,
+) -> AnimationData:
+    """Add optional intro or outro animation frames."""
+
+    param1 = data[0]
+    param2 = data[1]
+
+    if intro_linger_s is not None:
+        intro_frames = round(fps * intro_linger_s)
+        assert intro_frames > 0, intro_linger_s
+        param1_first = param1[0]
+        param1 = [param1_first for _ in range(intro_frames)] + param1
+        param2_first = param2[0]
+        param2 = [param2_first for _ in range(intro_frames)] + param2
+
+    if outro_linger_s is not None:
+        outro_frames = round(fps * outro_linger_s)
+        assert outro_frames > 0, outro_linger_s
+        param1_last = param1[-1]
+        param1 = param1 + [param1_last for _ in range(outro_frames)]
+        param2_last = param2[-1]
+        param2 = param2 + [param2_last for _ in range(outro_frames)]
+
+    return param1, param2
+
+
+def time_percent(
+    fps: int,
+    duration_s: float,
+    intro_linger_s: float = None,
+    outro_linger_s: float = None,
+) -> AnimationData:
     """Get standard animation data."""
 
-    num_frames = round(fps * duration_s)
-
+    # could attempt non-linearity at some point
     param1 = []
     param2 = []
+    num_frames = round(fps * duration_s)
     for idx in range(num_frames):
         # time (seconds)
         param1.append(idx / fps)
@@ -27,7 +62,15 @@ def time_percent(fps: int, duration_s: float) -> AnimationData:
         # percent
         param2.append(idx / num_frames)
 
-    return param1, param2
+    param1.append(num_frames / fps)
+    param2.append(1.0)
+
+    return intro_outro_linger(
+        fps,
+        (param1, param2),
+        intro_linger_s=intro_linger_s,
+        outro_linger_s=outro_linger_s,
+    )
 
 
 def flag_animation_data(

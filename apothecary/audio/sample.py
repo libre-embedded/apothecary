@@ -218,7 +218,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     add_audio: bool = False,
     img_dir: Path = None,
     raw: AnimationData = None,
-) -> None:
+) -> int:
     """Generate a logo graphic animation."""
 
     with ExitStack() as stack:
@@ -337,3 +337,5 @@ async def logo_graphic(  # pylint: disable=too-many-locals
                 "copy",
                 str(output),
             )
+
+    return num_frames

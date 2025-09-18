@@ -6,8 +6,21 @@ config:
 
   videos_subdir: &slug vid0
   asset_subdir: *slug
+
+  startup_s: 19
+  inter_s: 1
+
   fps: 60
+  canvas_width: 1920
+  canvas_height: 1080
 
   intro_project: guild
+  intro_scene: "Healer Full"
   intro_variant: 16x9-circle
   intro_duration_s: 4
+  intro_linger_s: 0.05
+
+  outro_scene: "DPS Full"
+  outro_variant: 16x9-circle-yellow
+  outro_duration_s: 6
+  outro_linger_s: 0.25

@@ -19,29 +19,67 @@ from apothecary.svgen.animations import (
 from apothecary.svgen.config import SvgenConfig
 
 
+async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
+    """A developmental application."""
+
+    fps = app.config_param("fps", 0, strict=True)
+
+    intro_project = app.config_param("intro_project", "", strict=True)
+    intro_variant = app.config_param("intro_variant", "", strict=True)
+    intro_duration = app.config_param("intro_duration_s", 0, strict=True)
+
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+
+    base = Path(app.config_param("asset_unix", "", strict=True)).joinpath(
+        app.config_param("videos_subdir", "")
+    )
+
+    return await asyncio.gather(
+        logo_graphic(
+            base.joinpath("intro.webm"),
+            SvgenConfig(project=intro_project),
+            intro_variant,
+            fps,
+            width,
+            height,
+            frame_data=intro_frame_data_meta,
+            raw=time_percent(
+                fps,
+                intro_duration,
+                intro_linger_s=app.config_param("intro_linger_s", None),
+            ),
+        ),
+        logo_graphic(
+            base.joinpath("outro.webm"),
+            SvgenConfig(
+                project=app.config_param("outro_project", intro_project)
+            ),
+            app.config_param("outro_variant", intro_variant),
+            fps,
+            width,
+            height,
+            frame_data=outro_frame_data_meta,
+            raw=time_percent(
+                fps,
+                app.config_param("outro_duration_s", intro_duration),
+                outro_linger_s=app.config_param("outro_linger_s", None),
+            ),
+        ),
+    )
+
+
 async def generate(app: AppInfo) -> int:
     """A developmental application."""
 
     fps = app.config_param("fps", 0, strict=True)
-    raw = time_percent(
-        fps, app.config_param("intro_duration_s", 0, strict=True)
-    )
-
-    intro_project = app.config_param("intro_project", "", strict=True)
-    intro_variant = app.config_param("intro_variant", "", strict=True)
-
-    await logo_graphic(
-        Path(app.config_param("asset_unix", "", strict=True)).joinpath(
-            app.config_param("videos_subdir", ""),
-            f"intro-{intro_variant}.webm",
-        ),
-        SvgenConfig(project=intro_project),
-        intro_variant,
-        fps,
-        1920,
-        1080,
-        frame_data=intro_frame_data_meta,
-        raw=raw,
+    intro_frames, outro_frames = await generate_intro_outro(app)
+    app.logger.info(
+        "Intro frames: %d (%ss), outro frames: %d (%ss)",
+        intro_frames,
+        intro_frames / fps,
+        outro_frames,
+        outro_frames / fps,
     )
 
     return 0
