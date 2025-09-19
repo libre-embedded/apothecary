@@ -4,7 +4,8 @@ includes:
   - current_project.yaml
 
 app:
-  - tasks.audio.generate_all
+  # generate_all
+  - tasks.audio.png_wav_webm
 
 config:
   sources:

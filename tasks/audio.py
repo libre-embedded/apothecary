@@ -352,8 +352,8 @@ async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
 
     await logo_graphic(
         Path(f"test.{app.config_param('video_suffix', 'webm')}"),
-        SvgenConfig(project=app.config_param("project", "guild")),
-        app.config_param("variant", "__root__"),
+        SvgenConfig(project="guild"),
+        "circle",
         fps,
         width,
         width,

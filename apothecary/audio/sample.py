@@ -335,6 +335,9 @@ async def logo_graphic(  # pylint: disable=too-many-locals
                 str(first_pass),
                 "-c:v",
                 "copy",
+                # not possible for webm, better to keep .wav audio separate
+                # "-c:a",
+                # "flac",
                 str(output),
             )
 
