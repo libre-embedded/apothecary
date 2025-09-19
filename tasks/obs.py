@@ -63,6 +63,20 @@ SCENES = {
 }
 
 
+async def info(app: AppInfo) -> int:
+    """Get OBS instance information."""
+
+    async with obs_film(app) as (film, _):
+        app.logger.info(film.video_settings)
+        app.logger.info("------------------------------------------------")
+        app.logger.info(film.input_kind_settings["ffmpeg_source"])
+        app.logger.info("------------------------------------------------")
+        app.logger.info(film.output_settings)
+        app.logger.info("------------------------------------------------")
+
+    return 0
+
+
 async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     """An application for producing OBS films."""
 
@@ -108,6 +122,7 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             hw_decode=True,
             mute=True,
             lock=True,
+            tracks=[],
         )
 
         outro_source = "Outro Animation"
@@ -121,6 +136,7 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             hw_decode=True,
             mute=True,
             lock=True,
+            tracks=[],
         )
 
         await film.pause_and_cursor(fps, *sources, intro_source, outro_source)
@@ -151,9 +167,14 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 action_time,
             )
             if remaining:
-                actions.append(sleep_frames(round(remaining * fps))[1])
+                frames = round(remaining * fps)
+                actions.append(sleep_frames(frames)[1])
+                app.logger.info(
+                    "Added %.1fs (%d) sleep to end of film.", remaining, frames
+                )
 
         if app.config_param("init_only", False):
+            app.logger.info("Detected 'init_only' - waiting for cancel.")
             while not app.stop.is_set() and not film.conn.disabled:
                 await asyncio.gather(film.conn.poll(), asyncio.sleep(0.1))
         else:
@@ -181,6 +202,7 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 build_request("StopRecord")[1],
                 sleep_frames(inter)[1],
             )
+            film.conn.log_stats()
 
     return 0
 

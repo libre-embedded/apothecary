@@ -4,7 +4,7 @@ A module implementing an OBS-film interface.
 
 # built-in
 from contextlib import AsyncExitStack, asynccontextmanager
-from typing import Any, AsyncIterator, Optional
+from typing import Any, AsyncIterator, Iterable, Optional
 
 # third-party
 from vcorelib.logging import LoggerMixin
@@ -49,6 +49,7 @@ class ObsFilm(LoggerMixin):
         self.source_filter_kinds: list[str] = []
         self.source_filter_settings: dict[str, dict[str, Any]] = {}
         self.video_settings: dict[str, Any] = {}
+        self.output_settings: dict[str, Any] = {}
         self.transition_kinds: list[str] = []
 
     async def init(self) -> None:
@@ -59,6 +60,16 @@ class ObsFilm(LoggerMixin):
         self.video_settings.update(
             await self.conn.obs_request("GetVideoSettings")
         )
+
+        for output in (await self.conn.obs_request("GetOutputList"))[
+            "outputs"
+        ]:
+            self.output_settings[output["outputName"]] = (
+                await self.conn.obs_request(
+                    "GetOutputSettings",
+                    data={"outputName": output["outputName"]},
+                )
+            )["outputSettings"]
 
         self.transition_kinds = (
             await self.conn.obs_request("GetTransitionKindList")
@@ -243,7 +254,7 @@ class ObsFilm(LoggerMixin):
 
         await self.conn.obs_request("SetSceneItemLocked", data=data)
 
-    async def create_input(
+    async def create_input(  # pylint: disable=too-many-locals
         self,
         name: str,
         kind: str,
@@ -255,6 +266,7 @@ class ObsFilm(LoggerMixin):
         stop: bool = False,
         mute: bool = False,
         balance: float = None,
+        tracks: Iterable[int] = None,
         **kwargs,
     ) -> tuple[str, int]:
         """Create an input."""
@@ -289,6 +301,15 @@ class ObsFilm(LoggerMixin):
         if mute:
             await self.conn.obs_request(
                 "ToggleInputMute", data={"inputName": name}
+            )
+        if tracks is not None:
+            data = {str(x + 1): False for x in range(6)}
+            for track in tracks:
+                assert str(track) in data, track
+                data[str(track)] = True
+            await self.conn.obs_request(
+                "SetInputAudioTracks",
+                data={"inputName": name, "inputAudioTracks": data},
             )
 
         if balance is not None and 1.0 >= balance >= 0.0:

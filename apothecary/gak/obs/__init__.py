@@ -47,6 +47,7 @@ async def setup_healer_scene(
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
+        tracks=[1],
     )
     video_sources.append(source)
 
@@ -60,6 +61,7 @@ async def setup_healer_scene(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -80,6 +82,7 @@ async def setup_healer_scene(
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
+        tracks=[],
     )
     video_sources.append(source)
 
@@ -122,6 +125,7 @@ async def setup_dps_scene(
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
+        tracks=[1],
     )
     video_sources.append(source)
 
@@ -135,6 +139,7 @@ async def setup_dps_scene(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -156,6 +161,7 @@ async def setup_dps_scene(
         hw_decode=True,
         mute=True,
         lock=True,
+        tracks=[],
     )
     video_sources.append(source)
 
@@ -205,6 +211,7 @@ async def setup_healer_dps(
         pause=True,
         hw_decode=True,
         balance=0.0,
+        tracks=[1],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -221,6 +228,7 @@ async def setup_healer_dps(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -241,6 +249,7 @@ async def setup_healer_dps(
         pause=True,
         hw_decode=True,
         balance=1.0,
+        tracks=[1],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -262,6 +271,7 @@ async def setup_healer_dps(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -283,6 +293,7 @@ async def setup_healer_dps(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
 
@@ -296,6 +307,7 @@ async def setup_healer_dps(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
     video_sources.append(source)
@@ -346,6 +358,7 @@ async def setup_dps_healer(
         pause=True,
         hw_decode=True,
         balance=0.0,
+        tracks=[1],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -362,6 +375,7 @@ async def setup_dps_healer(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -382,6 +396,7 @@ async def setup_dps_healer(
         pause=True,
         hw_decode=True,
         balance=1.0,
+        tracks=[1],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -403,6 +418,7 @@ async def setup_dps_healer(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
     await film.set_transform(
@@ -424,6 +440,7 @@ async def setup_dps_healer(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     video_sources.append(source)
 
@@ -437,6 +454,7 @@ async def setup_dps_healer(
         pause=True,
         hw_decode=True,
         mute=True,
+        tracks=[],
     )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
     video_sources.append(source)

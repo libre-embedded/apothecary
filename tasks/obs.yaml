@@ -4,7 +4,7 @@ includes:
   - current_project.yaml
 
 app:
-  # - update_protocol, obs_requests, dev, play_demo, setup_scenes
+  # - update_protocol, obs_requests, dev, play_demo, setup_scenes, info
   - tasks.obs.prod
 
 config:
