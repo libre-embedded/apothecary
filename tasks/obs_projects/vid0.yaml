@@ -11,15 +11,73 @@ config:
   intro_variant: 16x9-circle
   intro_duration_s: 3
   intro_linger_s: 0.05
+  # must re-obtain frame count when changing ^
+  intro_frames: 184
 
   outro_variant: 16x9-circle-yellow
   outro_duration_s: 4
   outro_linger_s: 0.2
+  # must re-obtain frame count when changing ^
+  outro_frames: 253
 
   # "Healer Full", "DPS Full", "H/D", "D/H"
   intro_scene: "Healer Full"
   outro_scene: "DPS Full"
-  # 123 seconds total
+  action_time_s: 123
   actions:
+    # show both pov for hunt
     - "D/H"
-    - 123
+    # switch after incap and before sweep
+    - 6.25
+    - "DPS Full"
+    # switch on gate
+    - 5.5
+    - "H/D"
+    # after ua cast gets off
+    - 3.5
+    - "Healer Full"
+    # switch while imprisoned
+    - 8.5
+    - "DPS Full"
+    # dual for out of cc
+    - 3.5
+    - "D/H"
+    # heals kiting
+    - 3
+    - "Healer Full"
+    # after rop
+    - 7.5
+    - "D/H"
+    # adjust l/r
+    - 2.5
+    - "H/D"
+    # back to dps
+    - 4
+    - "DPS Full"
+    # back to both
+    - 10
+    - "D/H"
+    # adjust to new position
+    - 9.75
+    - "H/D"
+    # dps pov
+    - 4.5
+    - "DPS Full"
+    # switch for heavy dam (ahead of trink cocoon)
+    - 10
+    - "Healer Full"
+    # switch to lock right after port
+    - 14.5
+    - "DPS Full"
+    # switch to dual when lock face dh away
+    - 2.5
+    - "H/D"
+    # back to heals
+    - 2.5
+    - "Healer Full"
+    # dps on healer stun
+    - 5
+    - "DPS Full"
+    # split for kill (wait until fear cast gets off?)
+    - 5
+    - "H/D"

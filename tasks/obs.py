@@ -66,8 +66,20 @@ SCENES = {
 async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     """An application for producing OBS films."""
 
-    # check for a config bypass to not regen always
-    intro_frames, outro_frames = await generate_intro_outro(app)
+    intro_frames = app.config_param("intro_frames", 0)
+    outro_frames = app.config_param("outro_frames", 0)
+    if not intro_frames or not outro_frames:
+        intro_frames, outro_frames = await generate_intro_outro(app)
+
+    fps = app.config_param("fps", 0, strict=True)
+
+    app.logger.info(
+        "Using intro frames: %d (%.1fs), outro frames: %d (%.1fs).",
+        intro_frames,
+        intro_frames / fps,
+        outro_frames,
+        outro_frames / fps,
+    )
 
     async with obs_film(app) as (film, asset_prefix):
         # Set up scenes and sources.
@@ -111,23 +123,35 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             lock=True,
         )
 
-        fps = app.config_param("fps", 0, strict=True)
-
         await film.pause_and_cursor(fps, *sources, intro_source, outro_source)
 
         startup = round(app.config_param("startup_s", 0, strict=True) * fps)
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
 
         actions = []
+        action_time = 0.0
         for action in app.config_param("actions", [0, ""], strict=True):
             if isinstance(action, str):
                 actions.append(set_scene(action)[1])
             else:
+                action_time += action  # type: ignore
                 actions.append(
                     sleep_frames(
                         round(action * fps),  # type: ignore
                     )[1]
                 )
+
+        # Handle adding final sleep timing.
+        expected_action_time = app.config_param("action_time_s", 0)
+        if expected_action_time:
+            remaining = expected_action_time - action_time
+            assert remaining >= 0, (
+                remaining,
+                expected_action_time,
+                action_time,
+            )
+            if remaining:
+                actions.append(sleep_frames(round(remaining * fps))[1])
 
         if app.config_param("init_only", False):
             while not app.stop.is_set() and not film.conn.disabled:
