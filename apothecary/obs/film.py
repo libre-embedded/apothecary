@@ -60,6 +60,7 @@ class ObsFilm(LoggerMixin):
         self.video_settings.update(
             await self.conn.obs_request("GetVideoSettings")
         )
+        self.logger.info("Video settings: %s.", self.video_settings)
 
         for output in (await self.conn.obs_request("GetOutputList"))[
             "outputs"
@@ -70,6 +71,7 @@ class ObsFilm(LoggerMixin):
                     data={"outputName": output["outputName"]},
                 )
             )["outputSettings"]
+        self.logger.info("Output settings: %s.", self.output_settings)
 
         self.transition_kinds = (
             await self.conn.obs_request("GetTransitionKindList")

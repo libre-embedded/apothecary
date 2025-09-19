@@ -1,6 +1,7 @@
 ---
 includes:
   - factories.yaml
+  - current_project.yaml
 
 app:
   - tasks.audio.generate_all

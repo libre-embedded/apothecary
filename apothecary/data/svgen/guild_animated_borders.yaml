@@ -23,3 +23,8 @@ variants:
     data:
       width: *half
       color: logo.yellow
+
+  - name: gray
+    data:
+      stroke_width: 8
+      color: gray

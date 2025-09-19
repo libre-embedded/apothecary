@@ -67,11 +67,7 @@ async def info(app: AppInfo) -> int:
     """Get OBS instance information."""
 
     async with obs_film(app) as (film, _):
-        app.logger.info(film.video_settings)
-        app.logger.info("------------------------------------------------")
         app.logger.info(film.input_kind_settings["ffmpeg_source"])
-        app.logger.info("------------------------------------------------")
-        app.logger.info(film.output_settings)
         app.logger.info("------------------------------------------------")
 
     return 0

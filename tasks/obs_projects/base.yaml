@@ -10,4 +10,6 @@ config:
 
   inter_s: 1
 
+  animation_filter_depth: 3
+
   intro_project: guild
