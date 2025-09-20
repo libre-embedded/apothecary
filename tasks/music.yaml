@@ -4,5 +4,5 @@ includes:
   - current_project.yaml
 
 app:
-  # outer_border, logo
+  # outer_border, logo_dev
   - tasks.music.logo
