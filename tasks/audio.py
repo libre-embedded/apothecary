@@ -36,6 +36,7 @@ from apothecary.video.generate import (
 )
 from tasks.svg import animated_border_config, border_frame_data_meta
 
+# use config 'logo_width'
 DEFAULT_LOGO_WIDTH = 256
 
 
@@ -117,11 +118,11 @@ async def generate_all(
     """Generate multiple graphical assets."""
 
     source_suffix = app.config_param("source_suffix", "avi")
-    suffix = app.config_param("video_suffix", "webm")
+    suffix = app.config_param("animation_suffix", "", strict=True)
     assert suffix != source_suffix
 
     fps = app.config_param("fps", DEFAULT_FPS)
-    filter_depth = app.config_param("filter_depth", 3)
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
 
     sources: VideoSources = {}
     slugs: list[str]
@@ -298,7 +299,9 @@ async def transitions(app: AppInfo) -> int:
                 video_dir.joinpath(f"{slug}.{source_suffix}")
                 for slug in ["healer1", "dps1"]
             ],
-            filter_depth=app.config_param("filter_depth", 0),
+            filter_depth=app.config_param(
+                "animation_filter_depth", 0, strict=True
+            ),
         )
 
         balance, volume = AudioAnalysis.balance_volume(tracks[0], tracks[1])
@@ -314,7 +317,7 @@ async def prod(app: AppInfo) -> int:
     videos_dir = get_videos_dir(app)
 
     source_suffix = app.config_param("source_suffix", "avi")
-    suffix = app.config_param("video_suffix", "webm")
+    suffix = app.config_param("animation_suffix", "", strict=True)
     assert suffix != source_suffix
 
     video = videos_dir.joinpath(
@@ -325,7 +328,7 @@ async def prod(app: AppInfo) -> int:
     # Extract audio-based animation parameters.
     async with audio_extracted(app.logger, video) as audio:
         fps = app.config_param("fps", DEFAULT_FPS)
-        width = app.config_param("width", DEFAULT_LOGO_WIDTH)
+        width = app.config_param("logo_width", 0, strict=True)
         await logo_graphic(
             video.with_suffix(f".{suffix}"),
             SvgenConfig(project=app.config_param("project", "guild")),
@@ -333,7 +336,9 @@ async def prod(app: AppInfo) -> int:
             fps,
             width,
             width,
-            filter_depth=3,
+            filter_depth=app.config_param(
+                "animation_filter_depth", 0, strict=True
+            ),
             audio=audio,
             logger=app.logger,
         )
@@ -344,17 +349,19 @@ async def prod(app: AppInfo) -> int:
 async def png_wav_webm(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     """A developmental application."""
 
-    fps = app.config_param("fps", DEFAULT_FPS)
-    width = DEFAULT_LOGO_WIDTH
+    fps = app.config_param("fps", 0, strict=True)
+    width = app.config_param("logo_width", 0, strict=True)
 
     await logo_graphic(
-        Path(f"test.{app.config_param('video_suffix', 'webm')}"),
+        Path(f"test.{app.config_param('animation_suffix', '', strict=True)}"),
         SvgenConfig(project="guild"),
         "circle",
         fps,
         width,
         width,
-        filter_depth=3,
+        filter_depth=app.config_param(
+            "animation_filter_depth", 0, strict=True
+        ),
         add_audio=True,
     )
 
@@ -367,7 +374,7 @@ async def dev(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     config = SvgenConfig(project=app.config_param("project", "guild"))
     variant = app.config_param("variant", "__root__")
     fps = app.config_param("fps", DEFAULT_FPS)
-    suffix = app.config_param("video_suffix", "webm")
+    suffix = app.config_param("animation_suffix", "", strict=True)
     fourcc = app.config_param("fourcc", "VP90")
 
     async with AsyncExitStack() as stack:

@@ -4,7 +4,5 @@ includes:
   - current_project.yaml
 
 app:
-  - tasks.music.outer_border
-
-config:
-  border_audio: first_two_track.wav
+  # outer_border, logo
+  - tasks.music.logo

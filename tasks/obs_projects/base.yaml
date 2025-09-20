@@ -1,4 +1,7 @@
 ---
+includes:
+  - border.yaml
+
 config:
   # "Z:\\wow\\" perf garbage
   asset_prefix: "C:\\Users\\vaugh\\Videos\\"
@@ -7,9 +10,11 @@ config:
   fps: 60
   canvas_width: 1920
   canvas_height: 1080
+  logo_width: 256
 
   inter_s: 1
 
   animation_filter_depth: 3
+  animation_suffix: webm
 
   intro_project: guild
