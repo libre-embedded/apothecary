@@ -14,7 +14,8 @@ from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
 
 # internal
-from apothecary.audio.sample import FrameDataGenerator, logo_graphic
+from apothecary.audio.sample import logo_graphic
+from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.border import gradient_border
 
