@@ -4,5 +4,7 @@ includes:
   - current_project.yaml
 
 app:
-  # outer_border, logo_dev
-  - tasks.music.logo
+  # logo_mono - mono animations for split view
+  # logo - stereo animations for full views
+  # outer_border - outer border animation for all views
+  - tasks.music.logo_mono

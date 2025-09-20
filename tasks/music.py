@@ -11,7 +11,7 @@ from typing import Any
 from runtimepy.net.arbiter.info import AppInfo
 
 # internal
-from apothecary.audio.sample import logo_graphic
+from apothecary.audio.sample import FrameDataStrategy, logo_graphic
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.config import SvgenConfig
 from tasks.audio import get_videos_dir
@@ -58,7 +58,8 @@ def music_frame_data_meta(
         return {
             "offset": 180 * balance,
             "scale": volume_scalar,
-            "opacity": volume,
+            "opacity": volume_scalar,
+            # only change from default
             "gradient_magnitude": volume,
             "translation": {
                 # this assumes canvas width and aspect ratio
@@ -68,6 +69,10 @@ def music_frame_data_meta(
         }
 
     return frame_data
+
+
+# could hoist to config
+MUSIC_LOGO_VARIANTS = ["circle-black", "circle-white"]
 
 
 async def logo_dev(app: AppInfo) -> int:
@@ -94,14 +99,63 @@ async def logo_dev(app: AppInfo) -> int:
                 add_audio=True,
                 frame_data=music_frame_data_meta,
             )
-            for variant in ["circle-black", "circle-white"]
+            for variant in MUSIC_LOGO_VARIANTS
         )
     )
 
     return 0
 
 
-async def logo(app: AppInfo) -> int:
+def mono_logo_data(param: float, fps: int) -> dict[str, Any]:
+    """Derive a frame's animation data for a mono logo animation."""
+
+    # need to track iteration number to do a rotational velocity
+    del fps
+
+    # match stereo
+    scalar = ((param - 0.5) / 2) + 0.5
+    dy = -((param - 0.5) / 4)
+
+    return {
+        "scale": scalar,
+        "opacity": scalar,
+        "gradient_magnitude": param,
+        # this assumes canvas width and aspect ratio
+        "translation": {"dy": dy * 100.0},
+    }
+
+
+def left_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    # this is only implemented for square aspect ratio
+    assert width == height
+
+    def frame_data(param: float, _: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+        return mono_logo_data(param, fps)
+
+    return frame_data
+
+
+def right_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    # this is only implemented for square aspect ratio
+    assert width == height
+
+    def frame_data(_: float, param: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+        return mono_logo_data(param, fps)
+
+    return frame_data
+
+
+async def logo_mono(app: AppInfo) -> int:
     """Generate an outer-border animation from an audio track."""
 
     base = get_videos_dir(app)
@@ -118,12 +172,69 @@ async def logo(app: AppInfo) -> int:
         "animation_filter_depth", 0, strict=True
     )
 
+    # for logo graphic:
+    logo_project = app.config_param("logo_project", "", strict=True)
+    await asyncio.gather(
+        # Generate main two logo variants.
+        *(
+            logo_graphic(
+                base.with_name(base.name + f"-logo-left-{variant}.{suffix}"),
+                SvgenConfig(project=logo_project),
+                variant,
+                fps,
+                logo_width,
+                logo_width,
+                filter_depth=logo_filter_depth,
+                frame_data=left_frame_data_meta,
+                audio=audio,
+                strategy=FrameDataStrategy.LEFT_RIGHT,
+            )
+            for variant in MUSIC_LOGO_VARIANTS
+        ),
+        *(
+            logo_graphic(
+                base.with_name(base.name + f"-logo-right-{variant}.{suffix}"),
+                SvgenConfig(project=logo_project),
+                variant,
+                fps,
+                logo_width,
+                logo_width,
+                filter_depth=logo_filter_depth,
+                frame_data=right_frame_data_meta,
+                audio=audio,
+                strategy=FrameDataStrategy.LEFT_RIGHT,
+            )
+            for variant in MUSIC_LOGO_VARIANTS
+        ),
+    )
+
+    return 0
+
+
+async def logo(app: AppInfo) -> int:
+    """Generate logo animations."""
+
+    base = get_videos_dir(app)
+
+    audio = base.joinpath(app.config_param("music", "", strict=True))
+    base = audio.with_suffix("")
+
+    fps = app.config_param("fps", 0, strict=True)
+
+    suffix = app.config_param("animation_suffix", "", strict=True)
+
+    logo_width = app.config_param("logo_width", 0, strict=True)
+    logo_filter_depth = app.config_param(
+        "animation_filter_depth", 0, strict=True
+    )
+
+    logo_project = app.config_param("logo_project", "", strict=True)
     await asyncio.gather(
         # Generate main two logo variants.
         *(
             logo_graphic(
                 base.with_name(base.name + f"-logo-{variant}.{suffix}"),
-                SvgenConfig(project="guild"),
+                SvgenConfig(project=logo_project),
                 variant,
                 fps,
                 logo_width,
@@ -132,7 +243,7 @@ async def logo(app: AppInfo) -> int:
                 frame_data=music_frame_data_meta,
                 audio=audio,
             )
-            for variant in ["circle-black", "circle-white"]
+            for variant in MUSIC_LOGO_VARIANTS
         ),
     )
 

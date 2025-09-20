@@ -16,6 +16,7 @@ from vcorelib.io import ARBITER
 
 # internal
 from apothecary.gak.obs import (
+    BORDER_PX,
     setup_dps_healer,
     setup_dps_scene,
     setup_healer_dps,
@@ -85,6 +86,7 @@ async def prod(
         intro_frames, outro_frames = await generate_intro_outro(app)
 
     fps = app.config_param("fps", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
 
     app.logger.info(
         "Using intro frames: %d (%.1fs), outro frames: %d (%.1fs).",
@@ -110,21 +112,7 @@ async def prod(
         intro_scene = app.config_param("intro_scene", "", strict=True)
         outro_scene = app.config_param("outro_scene", "", strict=True)
 
-        intro_source = "Intro Animation"
-        await film.create_input(
-            intro_source,
-            "ffmpeg_source",
-            scene=intro_scene,
-            local_file=f"{asset_prefix}intro.webm",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            mute=True,
-            lock=True,
-            tracks=[],
-        )
-
-        intro_sources = [intro_source]
+        intro_sources = []
 
         # still need to add per-scene music animations (not produced yet)
 
@@ -132,9 +120,55 @@ async def prod(
         music = app.config_param("music", "")
         if music:
             path = app_videos_path(app).joinpath(music)
+            base = path.with_suffix("")
             assert path.is_file(), path
             for name in SCENES:
+
                 await film.switch_to_scene(name)
+
+                # Add music logos.
+                source = f"{name} Music Logo"
+                if name == "Healer Full":
+                    # check if file exists
+                    _, item_id = await film.create_input(
+                        source,
+                        "ffmpeg_source",
+                        scene=name,
+                        local_file=f"{asset_prefix}{base.name}"
+                        f"-logo-circle-white.{suffix}",
+                        restart_on_activate=False,
+                        pause=True,
+                        hw_decode=True,
+                        tracks=[],
+                    )
+                    await film.set_transform(
+                        item_id,
+                        scene=name,
+                        positionX=BORDER_PX,
+                        positionY=BORDER_PX,
+                        lock=True,
+                    )
+                    intro_sources.append(source)
+                elif name == "DPS Full":
+                    _, item_id = await film.create_input(
+                        source,
+                        "ffmpeg_source",
+                        scene=name,
+                        local_file=f"{asset_prefix}{base.name}"
+                        f"-logo-circle-black.{suffix}",
+                        restart_on_activate=False,
+                        pause=True,
+                        hw_decode=True,
+                        tracks=[],
+                    )
+                    await film.set_transform(
+                        item_id,
+                        scene=name,
+                        positionX=BORDER_PX,
+                        positionY=BORDER_PX,
+                        lock=True,
+                    )
+                    intro_sources.append(source)
 
                 source = f"{name} Music"
                 await film.create_input(
@@ -151,7 +185,7 @@ async def prod(
                 intro_sources.append(source)
 
                 # Add border webm if found.
-                border = path.with_suffix(".webm")
+                border = path.with_suffix(f".{suffix}")
                 if border.is_file():
                     source = f"{name} Outer Border"
                     await film.create_input(
@@ -172,12 +206,27 @@ async def prod(
                         border,
                     )
 
+        source = "Intro Animation"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=intro_scene,
+            local_file=f"{asset_prefix}intro.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
+            tracks=[],
+        )
+        intro_sources.append(source)
+
         outro_source = "Outro Animation"
         await film.create_input(
             outro_source,
             "ffmpeg_source",
             scene=outro_scene,
-            local_file=f"{asset_prefix}outro.webm",
+            local_file=f"{asset_prefix}outro.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,

@@ -5,11 +5,12 @@ A module implementing interfaces for generating sample audio.
 # built-in
 import asyncio
 from contextlib import AsyncExitStack, ExitStack
+from enum import Enum, auto
 from logging import getLogger
 from os import cpu_count
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, Iterator, Optional
+from typing import Any, Iterable, Iterator, Optional
 
 # third-party
 import aiofiles
@@ -20,12 +21,14 @@ from quasimoto.wave.writer import WaveWriter
 from runtimepy.primitives.types.int import Int16
 from vcorelib.asyncio.cli import run_command
 from vcorelib.logging import LoggerType, log_time
-from vcorelib.math import nano_str, to_nanos
+from vcorelib.math import MovingAverage, nano_str, to_nanos
 from vcorelib.math.analysis.rate import RateTracker
 from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.audio import (
+    StereoChunk,
+    linear_normalize,
     normalized_left_right_balance_chunks,
     normalized_volume_chunks,
     stereo_chunks,
@@ -165,6 +168,71 @@ def write_sample_wav(  # pylint: disable=too-many-branches
         writer.write(samples)
 
 
+class FrameDataStrategy(Enum):
+    """An enumeration for frame data strategies."""
+
+    # for animations that will leverage a balance and volume param per frame
+    BALANCE_VOLUME = auto()
+    # for animations that select either left or right data to animate with as
+    # mono, or otherwise use raw left and right sample data
+    LEFT_RIGHT = auto()
+
+
+def normalized_left_right(
+    data: Iterable[StereoChunk], filter_depth: int = 0, normalize: bool = True
+) -> tuple[list[float], list[float]]:
+    """
+    Maps normalized left-channel values to param1 and right-channel values to
+    param2.
+    """
+
+    param1: list[float] = []
+    param1_min = None
+    param1_max = None
+
+    param2: list[float] = []
+    param2_min = None
+    param2_max = None
+    for left, right in data:
+        val = sum(abs(x) for x in left)
+        if param1_min is None:
+            param1_min = val
+        else:
+            param1_min = min(param1_min, val)
+        if param1_max is None:
+            param1_max = val
+        else:
+            param1_max = max(param1_max, val)
+        param1.append(val)
+
+        val = sum(abs(x) for x in right)
+        if param2_min is None:
+            param2_min = val
+        else:
+            param2_min = min(param2_min, val)
+        if param2_max is None:
+            param2_max = val
+        else:
+            param2_max = max(param2_max, val)
+        param2.append(val)
+
+    if normalize:
+        assert param1_min is not None
+        assert param1_max is not None
+        assert param2_min is not None
+        assert param2_max is not None
+        param1 = linear_normalize(param1, param1_min, param1_max)
+        param2 = linear_normalize(param2, param2_min, param2_max)
+
+    if filter_depth > 1:
+        avg = MovingAverage(depth=filter_depth)
+        param1 = [avg(x) for x in param1]
+        avg.reset()
+        param2 = [avg(x) for x in param2]
+
+    return param1, param2
+
+
 async def gen_frame_data(
     fps: int,
     frame_data: FrameDataGenerator,
@@ -172,11 +240,12 @@ async def gen_frame_data(
     logger: LoggerType = LOG,
     audio: Path = None,
     raw: AnimationData = None,
+    strategy: FrameDataStrategy = FrameDataStrategy.BALANCE_VOLUME,
 ) -> list[dict[str, Any]]:
     """Get frame animation parameters from audio."""
 
     if raw is not None:
-        normalized_bal, normalized_vol = raw
+        param1, param2 = raw
     else:
         assert audio is not None
 
@@ -188,19 +257,22 @@ async def gen_frame_data(
         ):
             with WaveReader.from_path(audio) as reader:
                 data = list(stereo_chunks(reader, fps))
-                normalized_bal = normalized_left_right_balance_chunks(
-                    data, filter_depth=filter_depth
-                )
-                normalized_vol = normalized_volume_chunks(
-                    data, filter_depth=filter_depth
-                )
+                if strategy == FrameDataStrategy.BALANCE_VOLUME:
+                    param1 = normalized_left_right_balance_chunks(
+                        data, filter_depth=filter_depth
+                    )
+                    param2 = normalized_volume_chunks(
+                        data, filter_depth=filter_depth
+                    )
+                else:
+                    assert strategy == FrameDataStrategy.LEFT_RIGHT
+                    param1, param2 = normalized_left_right(
+                        data, filter_depth=filter_depth
+                    )
 
-    assert len(normalized_bal) == len(normalized_vol)
+    assert len(param1) == len(param2)
 
-    return [
-        frame_data(balance, volume)
-        for balance, volume in zip(normalized_bal, normalized_vol)
-    ]
+    return [frame_data(inst1, inst2) for inst1, inst2 in zip(param1, param2)]
 
 
 async def logo_graphic(  # pylint: disable=too-many-locals
@@ -218,6 +290,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     add_audio: bool = False,
     img_dir: Path = None,
     raw: AnimationData = None,
+    strategy: FrameDataStrategy = FrameDataStrategy.BALANCE_VOLUME,
 ) -> int:
     """Generate a logo graphic animation."""
 
@@ -243,6 +316,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             logger=logger,
             audio=audio,
             raw=raw,
+            strategy=strategy,
         )
         num_frames = len(frames)
 

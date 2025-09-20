@@ -17,4 +17,5 @@ config:
   animation_filter_depth: 3
   animation_suffix: webm
 
-  intro_project: guild
+  intro_project: &project guild
+  logo_project: *project
