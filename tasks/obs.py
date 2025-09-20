@@ -74,6 +74,181 @@ async def info(app: AppInfo) -> int:
     return 0
 
 
+async def add_music_logo_sources(
+    film: ObsFilm, app: AppInfo, music: str, asset_prefix: str, suffix: str
+) -> list[str]:
+    """Add sources for animated music logos."""
+
+    intro_sources = []
+
+    path = app_videos_path(app).joinpath(music)
+    base = path.with_suffix("")
+    # note: below assumes all animations are generated
+    assert path.is_file(), path
+    for name in SCENES:
+        prefix = f"{asset_prefix}{base.name}"
+
+        # might not be necessary
+        await film.switch_to_scene(name)
+
+        # Add music logos.
+        source = f"{name} Music Logo"
+        if name == "Healer Full":
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{prefix}-logo-circle-white.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=name,
+                positionX=BORDER_PX,
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+        elif name == "DPS Full":
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{prefix}-logo-circle-black.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=name,
+                positionX=BORDER_PX,
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+        elif name == "H/D":
+            source = f"{name} Music Logo Left"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{prefix}-logo-left-circle-white.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=name,
+                positionX=(1920 // 2) - (256 + BORDER_PX),
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+            source = f"{name} Music Logo Right"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{prefix}-logo-right-circle-black.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=name,
+                positionX=(1920 // 2 + BORDER_PX),
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+        elif name == "D/H":
+            source = f"{name} Music Logo Left"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{prefix}-logo-left-circle-black.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=name,
+                positionX=(1920 // 2) - (256 + BORDER_PX),
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+            source = f"{name} Music Logo Right"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{prefix}-logo-right-circle-white.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=name,
+                positionX=(1920 // 2 + BORDER_PX),
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+
+        source = f"{name} Music"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=name,
+            local_file=f"{asset_prefix}{path.name}",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1, 2],
+        )
+        intro_sources.append(source)
+
+        # Add border webm if found.
+        border = path.with_suffix(f".{suffix}")
+        if border.is_file():
+            source = f"{name} Outer Border"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=name,
+                local_file=f"{asset_prefix}{border.name}",
+                lock=True,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            intro_sources.append(source)
+        else:
+            app.logger.info(
+                "File '%s' not found, not adding animated borders.",
+                border,
+            )
+
+    return intro_sources
+
+
 # pylint: disable=too-many-locals,too-many-statements,too-many-branches
 async def prod(
     app: AppInfo,
@@ -114,97 +289,14 @@ async def prod(
 
         intro_sources = []
 
-        # still need to add per-scene music animations (not produced yet)
-
         # Handle music sources.
         music = app.config_param("music", "")
         if music:
-            path = app_videos_path(app).joinpath(music)
-            base = path.with_suffix("")
-            assert path.is_file(), path
-            for name in SCENES:
-
-                await film.switch_to_scene(name)
-
-                # Add music logos.
-                source = f"{name} Music Logo"
-                if name == "Healer Full":
-                    # check if file exists
-                    _, item_id = await film.create_input(
-                        source,
-                        "ffmpeg_source",
-                        scene=name,
-                        local_file=f"{asset_prefix}{base.name}"
-                        f"-logo-circle-white.{suffix}",
-                        restart_on_activate=False,
-                        pause=True,
-                        hw_decode=True,
-                        tracks=[],
-                    )
-                    await film.set_transform(
-                        item_id,
-                        scene=name,
-                        positionX=BORDER_PX,
-                        positionY=BORDER_PX,
-                        lock=True,
-                    )
-                    intro_sources.append(source)
-                elif name == "DPS Full":
-                    _, item_id = await film.create_input(
-                        source,
-                        "ffmpeg_source",
-                        scene=name,
-                        local_file=f"{asset_prefix}{base.name}"
-                        f"-logo-circle-black.{suffix}",
-                        restart_on_activate=False,
-                        pause=True,
-                        hw_decode=True,
-                        tracks=[],
-                    )
-                    await film.set_transform(
-                        item_id,
-                        scene=name,
-                        positionX=BORDER_PX,
-                        positionY=BORDER_PX,
-                        lock=True,
-                    )
-                    intro_sources.append(source)
-
-                source = f"{name} Music"
-                await film.create_input(
-                    source,
-                    "ffmpeg_source",
-                    scene=name,
-                    local_file=f"{asset_prefix}{path.name}",
-                    lock=True,
-                    restart_on_activate=False,
-                    pause=True,
-                    hw_decode=True,
-                    tracks=[1, 2],
+            intro_sources.extend(
+                await add_music_logo_sources(
+                    film, app, music, asset_prefix, suffix
                 )
-                intro_sources.append(source)
-
-                # Add border webm if found.
-                border = path.with_suffix(f".{suffix}")
-                if border.is_file():
-                    source = f"{name} Outer Border"
-                    await film.create_input(
-                        source,
-                        "ffmpeg_source",
-                        scene=name,
-                        local_file=f"{asset_prefix}{border.name}",
-                        lock=True,
-                        restart_on_activate=False,
-                        pause=True,
-                        hw_decode=True,
-                        tracks=[],
-                    )
-                    intro_sources.append(source)
-                else:
-                    app.logger.info(
-                        "File '%s' not found, not adding animated borders.",
-                        border,
-                    )
+            )
 
         source = "Intro Animation"
         await film.create_input(

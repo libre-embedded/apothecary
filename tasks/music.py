@@ -114,14 +114,18 @@ def mono_logo_data(param: float, fps: int) -> dict[str, Any]:
 
     # match stereo
     scalar = ((param - 0.5) / 2) + 0.5
-    dy = -((param - 0.5) / 4)
+    dx = ((param - 0.5) / 4) - (1 / 8)
+    dy = -((param - 0.5) / 4) + (1 / 8)
 
     return {
         "scale": scalar,
         "opacity": scalar,
         "gradient_magnitude": param,
         # this assumes canvas width and aspect ratio
-        "translation": {"dy": dy * 100.0},
+        "translation": {
+            "dx": dx * 100.0,
+            "dy": dy * 100.0,
+        },
     }
 
 
@@ -135,7 +139,10 @@ def left_frame_data_meta(
 
     def frame_data(param: float, _: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
-        return mono_logo_data(param, fps)
+
+        data = mono_logo_data(param, fps)
+        data["offset"] = (-90 * param) + 45
+        return data
 
     return frame_data
 
@@ -150,7 +157,10 @@ def right_frame_data_meta(
 
     def frame_data(_: float, param: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
-        return mono_logo_data(param, fps)
+
+        data = mono_logo_data(param, fps)
+        data["offset"] = (90 * param) - 45
+        return data
 
     return frame_data
 

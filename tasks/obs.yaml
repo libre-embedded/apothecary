@@ -8,7 +8,7 @@ app:
   - tasks.obs.prod
 
 config:
-  init_only: true
+  init_only: false
 
 clients:
   - factory: obs_websocket
