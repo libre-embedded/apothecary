@@ -20,6 +20,8 @@ config:
   # must re-obtain frame count when changing ^
   outro_frames: 253
 
+  music: first_two_track.wav
+
   # "Healer Full", "DPS Full", "H/D", "D/H"
   intro_scene: "Healer Full"
   outro_scene: "DPS Full"

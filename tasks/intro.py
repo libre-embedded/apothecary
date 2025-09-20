@@ -19,6 +19,14 @@ from apothecary.svgen.animations import (
 from apothecary.svgen.config import SvgenConfig
 
 
+def app_videos_path(app: AppInfo) -> Path:
+    """Get path to videos."""
+
+    return Path(app.config_param("asset_unix", "", strict=True)).joinpath(
+        app.config_param("videos_subdir", "")
+    )
+
+
 async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
     """A developmental application."""
 
@@ -31,9 +39,7 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
 
-    base = Path(app.config_param("asset_unix", "", strict=True)).joinpath(
-        app.config_param("videos_subdir", "")
-    )
+    base = app_videos_path(app)
 
     return await asyncio.gather(
         logo_graphic(

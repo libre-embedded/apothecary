@@ -30,7 +30,7 @@ from apothecary.obs import (
 )
 from apothecary.obs.film import PAUSE, PLAY, RESTART, ObsFilm
 from apothecary.video import DEFAULT_FPS
-from tasks.intro import generate_intro_outro
+from tasks.intro import app_videos_path, generate_intro_outro
 
 
 @asynccontextmanager
@@ -73,7 +73,10 @@ async def info(app: AppInfo) -> int:
     return 0
 
 
-async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
+# pylint: disable=too-many-locals,too-many-statements,too-many-branches
+async def prod(
+    app: AppInfo,
+) -> int:
     """An application for producing OBS films."""
 
     intro_frames = app.config_param("intro_frames", 0)
@@ -121,6 +124,54 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             tracks=[],
         )
 
+        intro_sources = [intro_source]
+
+        # still need to add per-scene music animations (not produced yet)
+
+        # Handle music sources.
+        music = app.config_param("music", "")
+        if music:
+            path = app_videos_path(app).joinpath(music)
+            assert path.is_file(), path
+            for name in SCENES:
+                await film.switch_to_scene(name)
+
+                source = f"{name} Music"
+                await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=name,
+                    local_file=f"{asset_prefix}{path.name}",
+                    lock=True,
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    tracks=[1, 2],
+                )
+                intro_sources.append(source)
+
+                # Add border webm if found.
+                border = path.with_suffix(".webm")
+                if border.is_file():
+                    source = f"{name} Outer Border"
+                    await film.create_input(
+                        source,
+                        "ffmpeg_source",
+                        scene=name,
+                        local_file=f"{asset_prefix}{border.name}",
+                        lock=True,
+                        restart_on_activate=False,
+                        pause=True,
+                        hw_decode=True,
+                        tracks=[],
+                    )
+                    intro_sources.append(source)
+                else:
+                    app.logger.info(
+                        "File '%s' not found, not adding animated borders.",
+                        border,
+                    )
+
         outro_source = "Outro Animation"
         await film.create_input(
             outro_source,
@@ -135,7 +186,10 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
             tracks=[],
         )
 
-        await film.pause_and_cursor(fps, *sources, intro_source, outro_source)
+        # Pause and set cursor only when all sources are added.
+        await film.pause_and_cursor(
+            fps, *sources, *intro_sources, outro_source
+        )
 
         startup = round(app.config_param("startup_s", 0, strict=True) * fps)
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
@@ -169,24 +223,36 @@ async def prod(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                     "Added %.1fs (%d) sleep to end of film.", remaining, frames
                 )
 
+        pre_record = [
+            # disable preview
+            # Set starting scene.
+            sleep_frames(inter)[1],
+            set_scene(intro_scene)[1],
+            # Play sources.
+            sleep_frames(inter)[1],
+            *(build_media_input_action(PLAY, name=x)[1] for x in sources),
+            # Startup delay then record + intro, transitions and stop
+            # record.
+            sleep_frames(startup)[1],
+            *(
+                build_media_input_action(PLAY, name=x)[1]
+                for x in intro_sources
+            ),
+        ]
+
         if app.config_param("init_only", False):
-            app.logger.info("Detected 'init_only' - waiting for cancel.")
+            app.logger.info(
+                "Detected 'init_only' - running pre-record sequence."
+            )
+            await film.conn.batch(*pre_record)
+
+            app.logger.info("Waiting for cancel.")
             while not app.stop.is_set() and not film.conn.disabled:
                 await asyncio.gather(film.conn.poll(), asyncio.sleep(0.1))
         else:
             await film.conn.batch(
-                # disable preview
-                # Set starting scene.
-                sleep_frames(inter)[1],
-                set_scene(intro_scene)[1],
-                # Play sources.
-                sleep_frames(inter)[1],
-                *(build_media_input_action(PLAY, name=x)[1] for x in sources),
-                # Startup delay then record + intro, transitions and stop
-                # record.
-                sleep_frames(startup)[1],
+                *pre_record,
                 build_request("StartRecord")[1],
-                build_media_input_action(PLAY, name=intro_source)[1],
                 sleep_frames(intro_frames)[1],
                 *actions,
                 # Outro then stop record.

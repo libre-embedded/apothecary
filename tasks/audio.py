@@ -24,11 +24,8 @@ from apothecary.audio import (
     stereo_chunks,
 )
 from apothecary.audio.path import audio_extracted
-from apothecary.audio.sample import (
-    default_frame_data_meta,
-    logo_graphic,
-    write_sample_wav,
-)
+from apothecary.audio.sample import logo_graphic, write_sample_wav
+from apothecary.svgen.animations import default_frame_data_meta
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import DEFAULT_FPS, video_writer
