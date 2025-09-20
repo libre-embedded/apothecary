@@ -106,7 +106,9 @@ async def logo_dev(app: AppInfo) -> int:
     return 0
 
 
-def mono_logo_data(param: float, fps: int) -> dict[str, Any]:
+def mono_logo_data(
+    param: float, fps: int, flip_dx: bool = False
+) -> dict[str, Any]:
     """Derive a frame's animation data for a mono logo animation."""
 
     # need to track iteration number to do a rotational velocity
@@ -114,15 +116,15 @@ def mono_logo_data(param: float, fps: int) -> dict[str, Any]:
 
     # match stereo
     scalar = ((param - 0.5) / 2) + 0.5
-    dx = ((param - 0.5) / 4) - (1 / 8)
-    dy = -((param - 0.5) / 4) + (1 / 8)
+    dx = (-1 if flip_dx else 1) * (param - 0.5) / 4
+    dy = -((param - 0.5) / 4)
 
     return {
         "scale": scalar,
         "opacity": scalar,
         "gradient_magnitude": param,
-        # this assumes canvas width and aspect ratio
         "translation": {
+            # this assumes canvas width and aspect ratio
             "dx": dx * 100.0,
             "dy": dy * 100.0,
         },
@@ -140,7 +142,7 @@ def left_frame_data_meta(
     def frame_data(param: float, _: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
 
-        data = mono_logo_data(param, fps)
+        data = mono_logo_data(param, fps, flip_dx=True)
         data["offset"] = (-90 * param) + 45
         return data
 
