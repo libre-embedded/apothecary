@@ -38,12 +38,13 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
 
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
 
     base = app_videos_path(app)
 
     return await asyncio.gather(
         logo_graphic(
-            base.joinpath("intro.webm"),
+            base.joinpath(f"intro.{suffix}"),
             SvgenConfig(project=intro_project),
             intro_variant,
             fps,
@@ -57,7 +58,7 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
             ),
         ),
         logo_graphic(
-            base.joinpath("outro.webm"),
+            base.joinpath(f"outro.{suffix}"),
             SvgenConfig(
                 project=app.config_param("outro_project", intro_project)
             ),
@@ -104,16 +105,17 @@ async def generate_all(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         app.config_param("videos_subdir", "")
     )
 
-    width = 1920
-    height = 1080
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
 
     variants = ["16x9-circle", "16x9-circle-yellow"]
+    suffix = app.config_param("animation_suffix", "", strict=True)
 
     # intros
     await asyncio.gather(
         *(
             logo_graphic(
-                base.joinpath("svgen", f"intro-{variant}.webm"),
+                base.joinpath("svgen", f"intro-{variant}.{suffix}"),
                 config,
                 variant,
                 fps,
@@ -130,7 +132,7 @@ async def generate_all(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     await asyncio.gather(
         *(
             logo_graphic(
-                base.joinpath("svgen", f"outro-{variant}.webm"),
+                base.joinpath("svgen", f"outro-{variant}.{suffix}"),
                 config,
                 variant,
                 fps,

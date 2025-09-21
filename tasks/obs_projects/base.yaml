@@ -2,6 +2,20 @@
 includes:
   - border.yaml
 
+# full workflow:
+# * ensure NAS drives are mounted in WSL and Windows
+# * get raw recordings, assign healer1 and dps1 (.avi)
+# * new subdir for project on NAS and local, update current project YAML
+# 1. intro/outro config (is generated JIT unless intro_frames + outro_frames
+#    specified), action_time_s
+# 2. logos and borders (can do in parallel):
+#   * logos - animated logos (game audio)
+#   * border_full - full yellow/purple borders (game audio)
+#   * border_half - half-width yellow/purple borders (game audio)
+# 3. music animations (can do in parallel):
+#   * music_logo - stereo music animation variants
+#   * music_logo_mono - left/right mono animation variants
+
 config:
   # "Z:\\wow\\" perf garbage
   asset_prefix: "C:\\Users\\vaugh\\Videos\\"
@@ -14,7 +28,7 @@ config:
 
   inter_s: 1
 
-  animation_filter_depth: 3
+  animation_filter_depth: 2  # was 3
   animation_suffix: webm
 
   intro_project: &project guild

@@ -190,26 +190,12 @@ class AudioAnalysis:
         num_frames = min(len(track1.balance), len(track2.balance))
 
         balance = []
-        min_val = None
-        max_val = None
         for idx in range(num_frames):
             result = track2.balance[idx] - track1.balance[idx]
-
-            if min_val is None:
-                min_val = result
-            else:
-                min_val = min(min_val, result)
-            if max_val is None:
-                max_val = result
-            else:
-                max_val = max(max_val, result)
-
             balance.append(result)
 
         if normalize:
-            assert min_val is not None
-            assert max_val is not None
-            balance = one_half_centered_normalize(balance, min_val, max_val)
+            balance = one_half_centered_normalize(balance)
 
         return balance
 
@@ -240,7 +226,7 @@ class AudioAnalysis:
         if normalize:
             assert min_val is not None
             assert max_val is not None
-            volume = linear_normalize(volume, min_val, max_val)
+            volume = linear_normalize(volume)
 
         return volume
 
@@ -255,25 +241,11 @@ class AudioAnalysis:
         num_frames = min(len(track1.balance), len(track2.balance))
 
         volume = []
-        min_val = None
-        max_val = None
         for idx in range(num_frames):
-            val = (track1.volume[idx] + track2.volume[idx]) / 2
-            if min_val is None:
-                min_val = val
-            else:
-                min_val = min(min_val, val)
-
-            if max_val is None:
-                max_val = val
-            else:
-                max_val = max(max_val, val)
-            volume.append(val)
+            volume.append((track1.volume[idx] + track2.volume[idx]) / 2)
 
         if normalize:
-            assert min_val is not None
-            assert max_val is not None
-            volume = linear_normalize(volume, min_val, max_val)
+            volume = linear_normalize(volume)
 
         balance = AudioAnalysis.two_track_balance(
             track1, track2, normalize=normalize

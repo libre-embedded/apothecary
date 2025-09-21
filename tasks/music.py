@@ -284,7 +284,9 @@ async def outer_border(app: AppInfo) -> int:
         fps,
         app.config_param("canvas_width", 0, strict=True),
         app.config_param("canvas_height", 0, strict=True),
-        filter_depth=app.config_param("border_filter_depth", 0),
+        filter_depth=app.config_param(
+            "animation_filter_depth", 0, strict=True
+        ),
         audio=audio,
         logger=app.logger,
         compose=animated_border_config,

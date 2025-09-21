@@ -1,0 +1,7 @@
+---
+includes:
+  - factories.yaml
+  - current_project.yaml
+
+app:
+  - tasks.music.logo_mono

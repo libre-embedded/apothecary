@@ -176,6 +176,8 @@ class FrameDataStrategy(Enum):
     # for animations that select either left or right data to animate with as
     # mono, or otherwise use raw left and right sample data
     LEFT_RIGHT = auto()
+    # for raw sample data, i.e. waveform animations
+    RAW = auto()
 
 
 def normalized_left_right(
@@ -187,48 +189,20 @@ def normalized_left_right(
     """
 
     param1: list[float] = []
-    param1_min = None
-    param1_max = None
-
     param2: list[float] = []
-    param2_min = None
-    param2_max = None
     for left, right in data:
-        val = sum(abs(x) for x in left)
-        if param1_min is None:
-            param1_min = val
-        else:
-            param1_min = min(param1_min, val)
-        if param1_max is None:
-            param1_max = val
-        else:
-            param1_max = max(param1_max, val)
-        param1.append(val)
-
-        val = sum(abs(x) for x in right)
-        if param2_min is None:
-            param2_min = val
-        else:
-            param2_min = min(param2_min, val)
-        if param2_max is None:
-            param2_max = val
-        else:
-            param2_max = max(param2_max, val)
-        param2.append(val)
-
-    if normalize:
-        assert param1_min is not None
-        assert param1_max is not None
-        assert param2_min is not None
-        assert param2_max is not None
-        param1 = linear_normalize(param1, param1_min, param1_max)
-        param2 = linear_normalize(param2, param2_min, param2_max)
+        param1.append(sum(abs(x) for x in left))
+        param2.append(sum(abs(x) for x in right))
 
     if filter_depth > 1:
         avg = MovingAverage(depth=filter_depth)
         param1 = [avg(x) for x in param1]
         avg.reset()
         param2 = [avg(x) for x in param2]
+
+    if normalize:
+        param1 = linear_normalize(param1)
+        param2 = linear_normalize(param2)
 
     return param1, param2
 
@@ -264,8 +238,14 @@ async def gen_frame_data(
                     param2 = normalized_volume_chunks(
                         data, filter_depth=filter_depth
                     )
+                elif strategy == FrameDataStrategy.LEFT_RIGHT:
+                    param1, param2 = normalized_left_right(
+                        data, filter_depth=filter_depth
+                    )
                 else:
-                    assert strategy == FrameDataStrategy.LEFT_RIGHT
+                    assert strategy == FrameDataStrategy.RAW
+                    # param1 , param2 = data
+                    # NEED TO IMPLEMENT
                     param1, param2 = normalized_left_right(
                         data, filter_depth=filter_depth
                     )

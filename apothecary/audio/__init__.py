@@ -28,13 +28,12 @@ def stereo_chunks(reader: WaveReader, fps: int) -> Iterator[StereoChunk]:
         yield left, right
 
 
-def linear_normalize(
-    raw: list[float], min_val: float, max_val: float
-) -> list[float]:
+def linear_normalize(raw: list[float]) -> list[float]:
     """Normalize values over their range."""
 
+    min_val = min(raw)
+    max_val = max(raw)
     val_range = max_val - min_val
-
     return [(x - min_val) / val_range for x in raw]
 
 
@@ -44,32 +43,18 @@ def normalized_volume_chunks(
     """Get normalized overall-volume values per frame."""
 
     values = []
-    min_val = None
-    max_val = None
 
     for left, right in data:
-        val = (sum(abs(x) for x in left) + sum(abs(x) for x in right)) / 2.0
-
-        if min_val is None:
-            min_val = val
-        else:
-            min_val = min(min_val, val)
-
-        if max_val is None:
-            max_val = val
-        else:
-            max_val = max(max_val, val)
-
-        values.append(val)
-
-    if normalize:
-        assert min_val is not None
-        assert max_val is not None
-        values = linear_normalize(values, min_val, max_val)
+        values.append(
+            (sum(abs(x) for x in left) + sum(abs(x) for x in right)) / 2.0
+        )
 
     if filter_depth > 1:
         avg = MovingAverage(depth=filter_depth)
         values = [avg(x) for x in values]
+
+    if normalize:
+        values = linear_normalize(values)
 
     return values
 
@@ -84,10 +69,11 @@ def normalized_volume(
     )
 
 
-def one_half_centered_normalize(
-    raw: list[float], min_val: float, max_val: float
-) -> list[float]:
+def one_half_centered_normalize(raw: list[float]) -> list[float]:
     """Perform a linear normalization."""
+
+    min_val = min(raw)
+    max_val = max(raw)
 
     # calculate the range's offset from 1/2
     offset = -((min_val + max_val) / 2)
@@ -104,8 +90,6 @@ def normalized_left_right_balance_chunks(
     """Get left/right balance scalar data from frame chunks."""
 
     animation_param = []
-    min_val = None
-    max_val = None
 
     for left, right in data:
         left_sum = sum(abs(x) for x in left)
@@ -116,27 +100,15 @@ def normalized_left_right_balance_chunks(
             result = 0.0
         else:
             result = (right_sum / total) - 0.5
-            if min_val is None:
-                min_val = result
-            else:
-                min_val = min(min_val, result)
-            if max_val is None:
-                max_val = result
-            else:
-                max_val = max(max_val, result)
 
         animation_param.append(result)
-
-    if normalize:
-        assert min_val is not None
-        assert max_val is not None
-        animation_param = one_half_centered_normalize(
-            animation_param, min_val, max_val
-        )
 
     if filter_depth > 1:
         avg = MovingAverage(depth=filter_depth)
         animation_param = [avg(x) for x in animation_param]
+
+    if normalize:
+        animation_param = one_half_centered_normalize(animation_param)
 
     return animation_param
 

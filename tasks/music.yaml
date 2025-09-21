@@ -7,4 +7,6 @@ app:
   # logo_mono - mono animations for split view
   # logo - stereo animations for full views
   # outer_border - outer border animation for all views
+  - tasks.music.logo
   - tasks.music.logo_mono
+  - tasks.music.outer_border
