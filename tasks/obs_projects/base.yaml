@@ -15,6 +15,7 @@ includes:
 # 3. music animations (can do in parallel):
 #   * music_logo - stereo music animation variants
 #   * music_logo_mono - left/right mono animation variants
+#   * music_outer_border - outer border based on music
 
 config:
   # "Z:\\wow\\" perf garbage
@@ -28,7 +29,7 @@ config:
 
   inter_s: 1
 
-  animation_filter_depth: 2  # was 3
+  animation_filter_depth: 3
   animation_suffix: webm
 
   intro_project: &project guild
