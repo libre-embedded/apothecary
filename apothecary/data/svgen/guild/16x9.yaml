@@ -8,6 +8,19 @@ variants:
       background:
         color: logo.yellow
 
+  # YouTube banner
+  - name: 16x9-black
+    data:
+      gradient_magnitude: 1.0
+      width: *width
+      height: *height
+      scale: 0.33333333333333
+      color: white
+      background:
+        color: black
+      circle:
+        color: black
+
   - name: 16x9-yellow
     data:
       width: *width
