@@ -29,7 +29,7 @@ from apothecary.obs import (
     set_scene,
     sleep_frames,
 )
-from apothecary.obs.film import PAUSE, PLAY, RESTART, ObsFilm
+from apothecary.obs.film import PAUSE, PLAY, RESTART, AudioMonitorType, ObsFilm
 from apothecary.video import DEFAULT_FPS
 from tasks.intro import app_videos_path, generate_intro_outro
 
@@ -221,6 +221,7 @@ async def add_music_logo_sources(
             pause=True,
             hw_decode=True,
             tracks=[1, 2],
+            monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
         )
         intro_sources.append(source)
 

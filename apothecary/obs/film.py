@@ -4,6 +4,7 @@ A module implementing an OBS-film interface.
 
 # built-in
 from contextlib import AsyncExitStack, asynccontextmanager
+from enum import StrEnum
 from typing import Any, AsyncIterator, Iterable, Optional
 
 # third-party
@@ -25,6 +26,14 @@ PLAY = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
 STOP = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP
 PAUSE = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
 RESTART = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART
+
+
+class AudioMonitorType(StrEnum):
+    """An enumeration for audio monitoring type."""
+
+    NONE = "OBS_MONITORING_TYPE_NONE"
+    MONITOR_ONLY = "OBS_MONITORING_TYPE_MONITOR_ONLY"
+    MONITOR_AND_OUTPUT = "OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT"
 
 
 class ObsFilm(LoggerMixin):
@@ -269,6 +278,7 @@ class ObsFilm(LoggerMixin):
         mute: bool = False,
         balance: float = None,
         tracks: Iterable[int] = None,
+        monitor: AudioMonitorType = AudioMonitorType.NONE,
         **kwargs,
     ) -> tuple[str, int]:
         """Create an input."""
@@ -318,6 +328,12 @@ class ObsFilm(LoggerMixin):
             await self.conn.obs_request(
                 "SetInputAudioBalance",
                 data={"inputName": name, "inputAudioBalance": balance},
+            )
+
+        if monitor != AudioMonitorType.NONE:
+            await self.conn.obs_request(
+                "SetInputAudioMonitorType",
+                data={"inputName": name, "monitorType": str(monitor)},
             )
 
         if lock:

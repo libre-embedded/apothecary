@@ -3,7 +3,7 @@ A module implementing project workflow OBS interactions.
 """
 
 # internal
-from apothecary.obs.film import ObsFilm
+from apothecary.obs.film import AudioMonitorType, ObsFilm
 
 DEFAULT_HEALER = "healer1"
 DEFAULT_DPS = "dps1"
@@ -48,6 +48,7 @@ async def setup_healer_scene(
         pause=True,
         hw_decode=True,
         tracks=[1],
+        monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
     )
     video_sources.append(source)
 
@@ -127,6 +128,7 @@ async def setup_dps_scene(
         pause=True,
         hw_decode=True,
         tracks=[1],
+        monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
     )
     video_sources.append(source)
 
@@ -213,6 +215,7 @@ async def setup_healer_dps(
         hw_decode=True,
         balance=0.0,
         tracks=[1],
+        monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
     )
     video_sources.append(source)
     await film.set_transform(
@@ -251,6 +254,7 @@ async def setup_healer_dps(
         hw_decode=True,
         balance=1.0,
         tracks=[1],
+        monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
     )
     video_sources.append(source)
     await film.set_transform(
@@ -360,6 +364,7 @@ async def setup_dps_healer(
         hw_decode=True,
         balance=0.0,
         tracks=[1],
+        monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
     )
     video_sources.append(source)
     await film.set_transform(
@@ -398,6 +403,7 @@ async def setup_dps_healer(
         hw_decode=True,
         balance=1.0,
         tracks=[1],
+        monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
     )
     video_sources.append(source)
     await film.set_transform(
