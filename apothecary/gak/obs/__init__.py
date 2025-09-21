@@ -78,10 +78,11 @@ async def setup_healer_scene(
         "ffmpeg_source",
         scene=scene,
         local_file=f"{asset_prefix}{asset}_purple.webm",
-        lock=True,
         restart_on_activate=False,
         pause=True,
         hw_decode=True,
+        mute=True,
+        lock=True,
         tracks=[],
     )
     video_sources.append(source)
