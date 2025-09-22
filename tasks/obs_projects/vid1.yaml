@@ -3,14 +3,17 @@ includes:
   - base.yaml
 
 config:
-  source_projectors:
-    0: Healer Full
-    1: DPS Full
+  # for performances
+  # source_projectors:
+  #   0: Healer Full
+  #   1: DPS Full
 
   videos_subdir: &slug vid1
   asset_subdir: *slug
 
   startup_s: 21
+
+  music: main.wav
 
   intro_duration_s: 10
   intro_frames: 604
