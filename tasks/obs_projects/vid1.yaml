@@ -3,6 +3,10 @@ includes:
   - base.yaml
 
 config:
+  source_projectors:
+    0: Healer Full
+    1: DPS Full
+
   videos_subdir: &slug vid1
   asset_subdir: *slug
 

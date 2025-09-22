@@ -382,6 +382,14 @@ async def prod(
             ),
         ]
 
+        # Open source projectors (make this config-driven.)
+        index: int
+        for index, source in app.config_param("source_projectors", {}).items():
+            await film.conn.obs_request(
+                "OpenSourceProjector",
+                data={"sourceName": source, "monitorIndex": int(index)},
+            )
+
         if app.config_param("init_only", False):
             app.logger.info(
                 "Detected 'init_only' - running pre-record sequence."
@@ -433,10 +441,6 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                     asset_prefix,
                 )
             )
-
-        # build_request(
-        #     "OpenSourceProjector", {"sourceName": "Healer Full"}
-        # )[1],
 
         # Set scene order and create transitions.
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
