@@ -1,0 +1,15 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug vid1
+  asset_subdir: *slug
+
+  # startup_s: 19
+
+  # intro_scene: "Healer Full"
+  # outro_scene: "DPS Full"
+
+  # action_time_s: 123
+  actions: []
