@@ -6,13 +6,18 @@ config:
   videos_subdir: &slug vid1
   asset_subdir: *slug
 
-  # startup_s: 19
+  startup_s: 21
 
-  # intro_duration_s: 3
-  # intro_frames: xxx
+  intro_duration_s: 10
+  intro_frames: 604
 
-  # outro_duration_s: 4
-  # outro_frames: xxx
+  outro_duration_s: 8
+  outro_frames: 493
 
-  # action_time_s: 123
-  actions: []
+  action_time_s: 369
+  actions:
+    - "D/H"
+    # 10,000 frame sleep max
+    - 100
+    - 100
+    - 100

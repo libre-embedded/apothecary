@@ -408,6 +408,14 @@ async def prod(
             )
             film.conn.log_stats()
 
+    app.logger.info(
+        "(reminder) Used intro frames: %d (%.1fs), outro frames: %d (%.1fs).",
+        intro_frames,
+        intro_frames / fps,
+        outro_frames,
+        outro_frames / fps,
+    )
+
     return 0
 
 
