@@ -8,23 +8,16 @@ config:
 
   startup_s: 19
 
-  intro_variant: 16x9-circle
   intro_duration_s: 3
-  intro_linger_s: 0.05
   # must re-obtain frame count when changing ^
   intro_frames: 184
 
-  outro_variant: 16x9-circle-yellow
   outro_duration_s: 4
-  outro_linger_s: 0.2
   # must re-obtain frame count when changing ^
   outro_frames: 253
 
   music: main.wav
 
-  # "Healer Full", "DPS Full", "H/D", "D/H"
-  intro_scene: "Healer Full"
-  outro_scene: "DPS Full"
   action_time_s: 123
   actions:
     # show both pov for hunt

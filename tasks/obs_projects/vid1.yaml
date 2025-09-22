@@ -8,8 +8,11 @@ config:
 
   # startup_s: 19
 
-  # intro_scene: "Healer Full"
-  # outro_scene: "DPS Full"
+  # intro_duration_s: 3
+  # intro_frames: xxx
+
+  # outro_duration_s: 4
+  # outro_frames: xxx
 
   # action_time_s: 123
   actions: []
