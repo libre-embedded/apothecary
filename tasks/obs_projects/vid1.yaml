@@ -21,7 +21,7 @@ config:
   outro_duration_s: 8
   outro_frames: 493
 
-  # action_time_s: 369
+  action_time_s: 369
   overlay: true
   actions:
     - "D/H"

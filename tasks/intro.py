@@ -40,7 +40,7 @@ def overlay_frame_data_meta(
 
         size = 32
         x_pos = (width // 2) + (size // 2)
-        y_pos = (2 * height) // 3
+        y_pos = height // 3
 
         texts = []
         for item in [
