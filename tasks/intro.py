@@ -38,9 +38,9 @@ def overlay_frame_data_meta(
     def frame_data(time_s: float, percent: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
 
-        x_pos = width // 2
-        y_pos = height // 2
         size = 32
+        x_pos = (width // 2) + (size // 2)
+        y_pos = (2 * height) // 3
 
         texts = []
         for item in [
@@ -59,7 +59,7 @@ def overlay_frame_data_meta(
             )
             y_pos += size
 
-        return {"text": texts, "opacity": 0.8}
+        return {"text": texts, "opacity": 0.6}
 
     return frame_data
 

@@ -89,7 +89,7 @@ async def add_music_logo_sources(
         prefix = f"{asset_prefix}{base.name}"
 
         # might not be necessary
-        await film.switch_to_scene(name)
+        # await film.switch_to_scene(name)
 
         # Add music logos.
         source = f"{name} Music Logo"
@@ -328,15 +328,31 @@ async def prod(
             tracks=[],
         )
 
+        # Add overlay.
+        actions = []
+        overlay_sources = []
+        if app.config_param("overlay", False):
+            for name, method in SCENES.items():
+                source = f"{name} Overlay"
+                await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=name,
+                    local_file=f"{asset_prefix}overlay.{suffix}",
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    lock=True,
+                    tracks=[],
+                )
+                overlay_sources.append(source)
+                actions.append(build_media_input_action(PLAY, name=source)[1])
+
         # Pause and set cursor only when all sources are added.
         await film.pause_and_cursor(
-            fps, *sources, *intro_sources, outro_source
+            fps, *sources, *intro_sources, outro_source, *overlay_sources
         )
 
-        startup = round(app.config_param("startup_s", 0, strict=True) * fps)
-        inter = round(app.config_param("inter_s", 0, strict=True) * fps)
-
-        actions = []
         action_time = 0.0
         for action in app.config_param("actions", [0, ""], strict=True):
             if isinstance(action, str):
@@ -365,6 +381,7 @@ async def prod(
                     "Added %.1fs (%d) sleep to end of film.", remaining, frames
                 )
 
+        inter = round(app.config_param("inter_s", 0, strict=True) * fps)
         pre_record = [
             # disable preview
             # Set starting scene.
@@ -375,7 +392,9 @@ async def prod(
             *(build_media_input_action(PLAY, name=x)[1] for x in sources),
             # Startup delay then record + intro, transitions and stop
             # record.
-            sleep_frames(startup)[1],
+            sleep_frames(
+                round(app.config_param("startup_s", 0, strict=True) * fps)
+            )[1],
             *(
                 build_media_input_action(PLAY, name=x)[1]
                 for x in intro_sources
