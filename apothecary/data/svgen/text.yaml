@@ -1,0 +1,18 @@
+---
+theme: guild
+
+width: 1920
+height: 1080
+color: lime
+size: 64px
+
+variants:
+  - name: frame_info_overlay
+    data:
+      #   - text: Libre
+      #     x: 20
+      #     y: 185
+      #   - text: Embedded
+      #     x: 480
+      #     y: 185
+      text: []

@@ -5,6 +5,7 @@ A module implementing intro video generating interfaces.
 # built-in
 import asyncio
 from pathlib import Path
+from typing import Any
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
@@ -12,10 +13,12 @@ from runtimepy.net.arbiter.info import AppInfo
 # internal
 from apothecary.audio.sample import logo_graphic
 from apothecary.svgen.animations import (
+    FrameDataGenerator,
     intro_frame_data_meta,
     outro_frame_data_meta,
     time_percent,
 )
+from apothecary.svgen.animations.text import compose_text
 from apothecary.svgen.config import SvgenConfig
 
 
@@ -25,6 +28,67 @@ def app_videos_path(app: AppInfo) -> Path:
     return Path(app.config_param("asset_unix", "", strict=True)).joinpath(
         app.config_param("videos_subdir", "")
     )
+
+
+def overlay_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    def frame_data(time_s: float, percent: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+
+        x_pos = width // 2
+        y_pos = height // 2
+        size = 32
+
+        texts = []
+        for item in [
+            str(round(time_s * fps)),
+            f"{time_s:.3f}",
+            f"{percent:.2f}",
+        ]:
+            texts.append(
+                {
+                    "text": item,
+                    "x": x_pos,
+                    "y": y_pos,
+                    "color": "lime",
+                    "size": size,
+                }
+            )
+            y_pos += size
+
+        return {"text": texts, "opacity": 0.8}
+
+    return frame_data
+
+
+async def generate_overlay(app: AppInfo) -> int:
+    """A developmental application."""
+
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+    fps = app.config_param("fps", 0, strict=True)
+
+    base = app_videos_path(app)
+
+    await logo_graphic(
+        base.joinpath(f"overlay.{suffix}"),
+        SvgenConfig(project="text"),
+        "frame_info_overlay",
+        fps,
+        width,
+        height,
+        compose=compose_text,
+        frame_data=overlay_frame_data_meta,
+        raw=time_percent(
+            fps, app.config_param("overlay_duration_s", 0, strict=True)
+        ),
+    )
+
+    return 0
 
 
 async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
