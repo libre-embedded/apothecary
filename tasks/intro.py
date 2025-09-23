@@ -38,6 +38,9 @@ def overlay_frame_data_meta(
     def frame_data(time_s: float, percent: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
 
+        if time_s == 0:
+            return {}
+
         size = 32
         x_pos = (width // 2) + (size // 2)
         y_pos = height // 3
