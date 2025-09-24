@@ -49,6 +49,6 @@ config:
     - "Healer Full"
     - 60  # unexplored
     # 10,000 frame sleep max
-    # - 100
+    - 100
     # - 100
     # - 100

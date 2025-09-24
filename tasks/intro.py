@@ -48,8 +48,8 @@ def overlay_frame_data_meta(
         texts = []
         for item in [
             str(round(time_s * fps)),
-            f"{time_s:.3f}",
-            f"{percent:.2f}",
+            f"{time_s:.3f}s",
+            f"{100*percent:.3f}%",
         ]:
             texts.append(
                 {

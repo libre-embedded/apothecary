@@ -376,6 +376,7 @@ async def prod(
             )
             if remaining:
                 frames = round(remaining * fps)
+                assert frames < 10000, frames
                 actions.append(sleep_frames(frames)[1])
                 app.logger.info(
                     "Added %.1fs (%d) sleep to end of film.", remaining, frames
