@@ -7,8 +7,8 @@ blob/master/docs/generated/protocol.md#enums
 
 # built-in
 import asyncio
-from contextlib import AsyncExitStack, asynccontextmanager
-from typing import Any, AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
+from typing import Any, AsyncIterator, Iterator, NamedTuple
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
@@ -23,6 +23,7 @@ from apothecary.gak.obs import (
     setup_healer_scene,
 )
 from apothecary.obs import (
+    ObsActions,
     ObsWebsocketConnection,
     build_media_input_action,
     build_request,
@@ -31,13 +32,12 @@ from apothecary.obs import (
 )
 from apothecary.obs.film import PAUSE, PLAY, RESTART, AudioMonitorType, ObsFilm
 from apothecary.obs.time import ObsActionBuilder
-from apothecary.video import DEFAULT_FPS
 from tasks.intro import app_videos_path, generate_intro_outro
 
 
 @asynccontextmanager
 async def obs_film(
-    app: AppInfo,
+    app: AppInfo, init: bool = True
 ) -> AsyncIterator[tuple[ObsFilm, str]]:
     """Create an OBS film instance as a managed context."""
 
@@ -52,7 +52,8 @@ async def obs_film(
 
     async with AsyncExitStack() as stack:
         film = ObsFilm(stack, conn)
-        await film.init()
+        if init:
+            await film.init()
 
         yield film, asset_prefix
 
@@ -251,6 +252,99 @@ async def add_music_logo_sources(
     return intro_sources
 
 
+@contextmanager
+def recording_scope(actions: ObsActions) -> Iterator[None]:
+    """
+    Add a recording scope to the beginning and end of an OBS actions list.
+    """
+
+    actions.append(build_request("StartRecord")[1])
+    yield
+    actions.extend(
+        [
+            build_request("GetStats")[1],
+            build_request("GetRecordStatus")[1],
+            build_request("StopRecord")[1],
+        ]
+    )
+
+
+class WowFilmInfo(NamedTuple):
+    """Parameters required to produce WoW films."""
+
+    intro_frames: int
+    outro_scene: str
+    outro_source: str
+    outro_frames: int
+    action_time_s: int
+    do_intro: bool = True
+    do_transitions: bool = True
+    do_outro: bool = True
+
+    def actions(self, builder: ObsActionBuilder, actions: ObsActions) -> None:
+        """Build an action list."""
+
+        # Still need to sleep for timing, but do it outside of recording scope.
+        if not self.do_intro:
+            actions.append(sleep_frames(self.intro_frames)[1])
+
+        # Needed for outro timing (only use-case for this).
+        if not self.do_transitions and self.do_outro:
+            assert not self.do_intro
+            actions.extend(builder.build(pad_to_s=self.action_time_s))
+
+        with recording_scope(actions):
+            # Intro animation.
+            if self.do_intro:
+                actions.append(sleep_frames(self.intro_frames)[1])
+
+            # Transitions.
+            if self.do_transitions:
+                actions.extend(builder.build(pad_to_s=self.action_time_s))
+
+            # Outro animation.
+            if self.do_outro:
+                actions.extend(
+                    [
+                        set_scene(self.outro_scene)[1],
+                        build_media_input_action(PLAY, name=self.outro_source)[
+                            1
+                        ],
+                        sleep_frames(self.outro_frames)[1],
+                    ]
+                )
+
+
+async def quad(app: AppInfo) -> int:
+    """An application for producing OBS films."""
+
+    # Initialization caused OBS to crash.
+    async with obs_film(app, init=False) as (film, _):
+
+        fps = app.config_param("fps", 0, strict=True)
+
+        # Reset everything.
+        await film.pause_and_cursor(fps, *SCENES.keys())
+
+        actions: ObsActions = []
+        with recording_scope(actions):
+            # Un-pause everything.
+            actions.extend(
+                [build_media_input_action(PLAY, name=x)[1] for x in SCENES]
+            )
+
+            # Sleep.
+            actions.extend(
+                ObsActionBuilder(fps).build(
+                    pad_to_s=app.config_param("action_time_s", 0, strict=True)
+                )
+            )
+        await film.conn.batch(*actions)
+        film.conn.log_stats()
+
+    return 0
+
+
 # pylint: disable=too-many-locals,too-many-statements,too-many-branches
 async def prod(
     app: AppInfo,
@@ -330,7 +424,7 @@ async def prod(
         )
 
         # Add overlay.
-        actions = ObsActionBuilder(fps)
+        builder = ObsActionBuilder(fps)
         overlay_sources = []
         if app.config_param("overlay", False):
             for name, method in SCENES.items():
@@ -347,7 +441,7 @@ async def prod(
                     tracks=[],
                 )
                 overlay_sources.append(source)
-                actions.source_action(source)
+                builder.source_action(source)
 
         # Pause and set cursor only when all sources are added.
         await film.pause_and_cursor(
@@ -355,18 +449,18 @@ async def prod(
         )
 
         # Load all linear actions.
-        actions.linear(
+        builder.linear(
             *app.config_param(  # type: ignore
                 "actions",
                 [0, ""],
                 strict=True,
             )
         )
-        actions.transitions.update(app.config_param("frame_actions", {}))
+        builder.transitions.update(app.config_param("frame_actions", {}))
 
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
         pre_record = [
-            # disable preview
+            # disable preview (???)
             # Set starting scene.
             sleep_frames(inter)[1],
             set_scene(intro_scene)[1],
@@ -384,7 +478,7 @@ async def prod(
             ),
         ]
 
-        # Open source projectors (make this config-driven.)
+        # Open source projectors.
         index: int
         for index, source in app.config_param("source_projectors", {}).items():
             await film.conn.obs_request(
@@ -392,30 +486,29 @@ async def prod(
                 data={"sourceName": source, "monitorIndex": int(index)},
             )
 
+        all_actions = [*pre_record]
+
         if app.config_param("init_only", False):
             app.logger.info(
                 "Detected 'init_only' - running pre-record sequence."
             )
-            await film.conn.batch(*pre_record)
+            await film.conn.batch(*all_actions)
 
             app.logger.info("Waiting for cancel.")
             while not app.stop.is_set() and not film.conn.disabled:
                 await asyncio.gather(film.conn.poll(), asyncio.sleep(0.1))
         else:
-            await film.conn.batch(
-                *pre_record,
-                build_request("StartRecord")[1],
-                sleep_frames(intro_frames)[1],
-                *actions.build(pad_to_s=app.config_param("action_time_s", 0)),
-                # Outro then stop record.
-                set_scene(outro_scene)[1],
-                build_media_input_action(PLAY, name=outro_source)[1],
-                sleep_frames(outro_frames)[1],
-                build_request("GetStats")[1],
-                build_request("GetRecordStatus")[1],
-                build_request("StopRecord")[1],
-                sleep_frames(inter)[1],
-            )
+            WowFilmInfo(
+                intro_frames,
+                outro_scene,
+                outro_source,
+                outro_frames,
+                app.config_param("action_time_s", 0),
+                do_intro=app.config_param("do_intro", True),
+                do_transitions=app.config_param("do_transitions", True),
+                do_outro=app.config_param("do_outro", True),
+            ).actions(builder, all_actions)
+            await film.conn.batch(*all_actions, sleep_frames(inter)[1])
             film.conn.log_stats()
 
     app.logger.info(
@@ -447,7 +540,7 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
         # Set scene order and create transitions.
         scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
         transitions = []
-        fps = app.config_param("fps", DEFAULT_FPS)
+        fps = app.config_param("fps", 0, strict=True)
         for _ in range(2):
             for scene in scenes:
                 transitions.append(sleep_frames(12 * fps)[1])

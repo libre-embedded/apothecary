@@ -5,10 +5,23 @@ includes:
 
 app:
   # - update_protocol, obs_requests, dev, play_demo, setup_scenes, info
-  - tasks.obs.prod
+  # - tasks.obs.prod
+  - tasks.obs.quad
+  # need to split workflow up:
+  #   * record intro movie (ends exactly when intro ends)
+  #   * record transition segments (get all 4 scene movies)
+  #   * record outro movie
+  # transition workflow involves a new prerequisite step where healthbar
+  # overlays (using dps1 healer1 raw sources) are positioned between
+  # the two animated logos and with ~50-75% opacity
 
 config:
   init_only: false
+
+  # transitions only
+  # do_intro: false
+  # do_transitions: true
+  # do_outro: false
 
 clients:
   - factory: obs_websocket

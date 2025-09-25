@@ -33,11 +33,13 @@ from apothecary.generated.enums.request_status import RequestStatus
 from apothecary.generated.enums.web_socket_op_code import WebSocketOpCode
 
 DEFAULT_EXC = RequestBatchExecutionType.SERIALFRAME
+ObsAction = dict[str, Any]
+ObsActions = list[ObsAction]
 
 
 def build_request(
     kind: str, data: dict[str, Any] = None
-) -> tuple[str, dict[str, Any]]:
+) -> tuple[str, ObsAction]:
     """Build a request message payload."""
 
     msg: dict[str, Any] = {"requestType": kind}
@@ -49,19 +51,19 @@ def build_request(
     return ident, msg
 
 
-def sleep_frames(count: int = 1) -> tuple[str, dict[str, Any]]:
+def sleep_frames(count: int = 1) -> tuple[str, ObsAction]:
     """Build a request to sleep for some number of frames."""
     return build_request("Sleep", {"sleepFrames": count})
 
 
-def set_scene(name: str) -> tuple[str, dict[str, Any]]:
+def set_scene(name: str) -> tuple[str, ObsAction]:
     """Set the current scene."""
     return build_request("SetCurrentProgramScene", data={"sceneName": name})
 
 
 def build_media_input_action(
     action: ObsMediaInputAction, name: str = None, uuid: str = None
-) -> tuple[str, dict[str, Any]]:
+) -> tuple[str, ObsAction]:
     """Build a media input-action request."""
 
     data = {"mediaAction": action.name}

@@ -3,17 +3,17 @@ A module implementing interfaces for managing issuing OBS commands with
 frame-specific timings.
 """
 
-# built-in
-from typing import Any
-
 # internal
 from apothecary.generated.enums.obs_media_input_action import (
     ObsMediaInputAction,
 )
-from apothecary.obs import build_media_input_action, set_scene, sleep_frames
+from apothecary.obs import (
+    ObsActions,
+    build_media_input_action,
+    set_scene,
+    sleep_frames,
+)
 from apothecary.obs.film import PLAY
-
-ObsActions = list[dict[str, Any]]
 
 
 class ObsActionBuilder:
