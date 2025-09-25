@@ -4,7 +4,6 @@ theme: guild
 width: 1920
 height: 1080
 color: lime
-size: 64px
 
 variants:
   - name: frame_info_overlay
@@ -16,3 +15,16 @@ variants:
       #     x: 480
       #     y: 185
       text: []
+
+  - name: sample
+    data:
+      size: 256px
+      text:
+        - text: Libre
+          x: 20
+          y: 185
+          size: 64px
+        - text: Embedded
+          x: 480
+          y: 185
+          size: 64px

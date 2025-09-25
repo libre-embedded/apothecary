@@ -6,7 +6,3 @@ includes:
 app:
   # generate
   - tasks.intro.generate_overlay
-
-config:
-  # use action_time_s
-  overlay_duration_s: 369

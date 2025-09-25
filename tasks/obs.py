@@ -30,6 +30,7 @@ from apothecary.obs import (
     sleep_frames,
 )
 from apothecary.obs.film import PAUSE, PLAY, RESTART, AudioMonitorType, ObsFilm
+from apothecary.obs.time import ObsActionBuilder
 from apothecary.video import DEFAULT_FPS
 from tasks.intro import app_videos_path, generate_intro_outro
 
@@ -329,7 +330,7 @@ async def prod(
         )
 
         # Add overlay.
-        actions = []
+        actions = ObsActionBuilder(fps)
         overlay_sources = []
         if app.config_param("overlay", False):
             for name, method in SCENES.items():
@@ -346,41 +347,28 @@ async def prod(
                     tracks=[],
                 )
                 overlay_sources.append(source)
-                actions.append(build_media_input_action(PLAY, name=source)[1])
+                actions.source_action(name)
 
         # Pause and set cursor only when all sources are added.
         await film.pause_and_cursor(
             fps, *sources, *intro_sources, outro_source, *overlay_sources
         )
 
-        action_time = 0.0
-        for action in app.config_param("actions", [0, ""], strict=True):
-            if isinstance(action, str):
-                actions.append(set_scene(action)[1])
-            else:
-                action_time += action  # type: ignore
-                actions.append(
-                    sleep_frames(
-                        round(action * fps),  # type: ignore
-                    )[1]
-                )
+        actions.linear(
+            *app.config_param(  # type: ignore
+                "actions",
+                [0, ""],
+                strict=True,
+            )
+        )
 
         # Handle adding final sleep timing.
         expected_action_time = app.config_param("action_time_s", 0)
         if expected_action_time:
-            remaining = expected_action_time - action_time
-            assert remaining >= 0, (
-                remaining,
-                expected_action_time,
-                action_time,
+            app.logger.info(
+                "Added %.1fs sleep to end of film.",
+                actions.pad_to_s(expected_action_time),
             )
-            if remaining:
-                frames = round(remaining * fps)
-                assert frames < 10000, frames
-                actions.append(sleep_frames(frames)[1])
-                app.logger.info(
-                    "Added %.1fs (%d) sleep to end of film.", remaining, frames
-                )
 
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
         pre_record = [
@@ -424,7 +412,7 @@ async def prod(
                 *pre_record,
                 build_request("StartRecord")[1],
                 sleep_frames(intro_frames)[1],
-                *actions,
+                *actions.actions,
                 # Outro then stop record.
                 set_scene(outro_scene)[1],
                 build_media_input_action(PLAY, name=outro_source)[1],

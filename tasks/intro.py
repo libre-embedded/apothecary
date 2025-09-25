@@ -87,7 +87,7 @@ async def generate_overlay(app: AppInfo) -> int:
         compose=compose_text,
         frame_data=overlay_frame_data_meta,
         raw=time_percent(
-            fps, app.config_param("overlay_duration_s", 0, strict=True)
+            fps, app.config_param("action_time_s", 0, strict=True)
         ),
     )
 
