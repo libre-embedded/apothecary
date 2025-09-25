@@ -22,7 +22,13 @@ async def audio_extracted(
     with tempfile(suffix=suffix) as audio:
         assert (
             await run_command(
-                logger, "ffmpeg", "-i", str(video), "-vn", str(audio)
+                logger,
+                "ffmpeg",
+                "-nostdin",
+                "-i",
+                str(video),
+                "-vn",
+                str(audio),
             )
         ).proc.returncode == 0
         yield audio

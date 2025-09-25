@@ -34,7 +34,7 @@ class ObsActionBuilder:
     @property
     def time_s(self) -> float:
         """Get the current time."""
-        return self.fps * self.frame_index
+        return self.frame_index / self.fps
 
     def sleep(self, frames: int) -> None:
         """Add a sleep action."""
@@ -48,7 +48,7 @@ class ObsActionBuilder:
     def pad_to_s(self, time_s: float) -> float:
         """Pad to a specific duration."""
 
-        assert time_s >= self.time_s
+        assert time_s >= self.time_s, (time_s, self.time_s)
         to_pad = time_s - self.time_s
         self.sleep_s(to_pad)
         return to_pad

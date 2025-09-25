@@ -366,6 +366,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             await run_command(
                 logger,
                 "ffmpeg",
+                "-nostdin",
                 "-y",
                 "-framerate",
                 str(fps),
@@ -382,6 +383,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             await run_command(
                 logger,
                 "ffmpeg",
+                "-nostdin",
                 "-y",
                 "-i",
                 str(audio),
