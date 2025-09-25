@@ -23,6 +23,7 @@ config:
 
   action_time_s: 369
   overlay: true
+
   actions:
     - "D/H"
     - 4
@@ -46,5 +47,6 @@ config:
     - "H/D"
     - 6  # heals can see full game for a bit
     - "Healer Full"
-    ###########################################################################
-    - 4
+
+  frame_actions:
+    5858: "D/H"

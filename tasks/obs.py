@@ -347,13 +347,14 @@ async def prod(
                     tracks=[],
                 )
                 overlay_sources.append(source)
-                actions.source_action(name)
+                actions.source_action(source)
 
         # Pause and set cursor only when all sources are added.
         await film.pause_and_cursor(
             fps, *sources, *intro_sources, outro_source, *overlay_sources
         )
 
+        # Load all linear actions.
         actions.linear(
             *app.config_param(  # type: ignore
                 "actions",
@@ -361,14 +362,7 @@ async def prod(
                 strict=True,
             )
         )
-
-        # Handle adding final sleep timing.
-        expected_action_time = app.config_param("action_time_s", 0)
-        if expected_action_time:
-            app.logger.info(
-                "Added %.1fs sleep to end of film.",
-                actions.pad_to_s(expected_action_time),
-            )
+        actions.transitions.update(app.config_param("frame_actions", {}))
 
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
         pre_record = [
@@ -412,7 +406,7 @@ async def prod(
                 *pre_record,
                 build_request("StartRecord")[1],
                 sleep_frames(intro_frames)[1],
-                *actions.actions,
+                *actions.build(pad_to_s=app.config_param("action_time_s", 0)),
                 # Outro then stop record.
                 set_scene(outro_scene)[1],
                 build_media_input_action(PLAY, name=outro_source)[1],

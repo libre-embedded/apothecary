@@ -13,6 +13,8 @@ from apothecary.generated.enums.obs_media_input_action import (
 from apothecary.obs import build_media_input_action, set_scene, sleep_frames
 from apothecary.obs.film import PLAY
 
+ObsActions = list[dict[str, Any]]
+
 
 class ObsActionBuilder:
     """
@@ -23,13 +25,44 @@ class ObsActionBuilder:
     def __init__(self, fps: int) -> None:
         """Initialize this instance."""
 
-        self.actions: list[dict[str, Any]] = []
+        self._actions: ObsActions = []
         self.fps = fps
         self.frame_index: int = 0
 
-        # need an interface to accept transitions by time (frame number
-        # ideally), then construct exact sleep times algorithmically
         self.transitions: dict[int, str] = {}
+        self.source_actions: dict[
+            int, list[tuple[str, ObsMediaInputAction]]
+        ] = {}
+
+    def reset(self) -> None:
+        """Reset this instance."""
+
+        self._actions = []
+        self.frame_index = 0
+
+    def build(self, pad_to_s: float = None) -> ObsActions:
+        """Build OBS actions from timeline understanding."""
+
+        self.reset()
+
+        for idx in sorted(
+            set(self.transitions.keys()) | set(self.source_actions.keys())
+        ):
+            if idx > self.frame_index:
+                self.sleep(idx - self.frame_index)
+            assert idx == self.frame_index
+
+            if idx in self.source_actions:
+                for name, action in self.source_actions[idx]:
+                    self.source_action(name, action=action, track=False)
+
+            if idx in self.transitions:
+                self.scene(self.transitions[idx], track=False)
+
+        if pad_to_s:
+            self.pad_to_s(pad_to_s)
+
+        return self._actions
 
     @property
     def time_s(self) -> float:
@@ -41,7 +74,7 @@ class ObsActionBuilder:
 
         while frames > 0:
             iteration = min(frames, 10000)
-            self.actions.append(sleep_frames(frames)[1])
+            self._actions.append(sleep_frames(iteration)[1])
             frames -= iteration
             self.frame_index += iteration
 
@@ -58,22 +91,33 @@ class ObsActionBuilder:
 
         self.sleep(round(time_s * self.fps))
 
-    def scene(self, name: str) -> None:
+    def scene(self, name: str, track: bool = True) -> None:
         """Set the current scene."""
 
-        assert self.frame_index not in self.transitions, self.transitions[
-            self.frame_index
-        ]
-        self.actions.append(set_scene(name)[1])
-        self.transitions[self.frame_index] = name
+        if track:
+            assert self.frame_index not in self.transitions, self.transitions[
+                self.frame_index
+            ]
+            self.transitions[self.frame_index] = name
+
+        self._actions.append(set_scene(name)[1])
 
     def source_action(
-        self, *names: str, action: ObsMediaInputAction = PLAY
+        self,
+        *names: str,
+        action: ObsMediaInputAction = PLAY,
+        track: bool = True,
     ) -> None:
         """Perform actions on sources."""
 
+        self.source_actions.setdefault(self.frame_index, [])
+
         for name in names:
-            self.actions.append(build_media_input_action(action, name=name)[1])
+            self._actions.append(
+                build_media_input_action(action, name=name)[1]
+            )
+            if track:
+                self.source_actions[self.frame_index].append((name, action))
 
     def linear(self, *actions: str | float | int) -> None:
         """Handle linear actions."""
