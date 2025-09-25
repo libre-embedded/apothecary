@@ -18,6 +18,11 @@ includes:
 #   * music_outer_border - outer border based on music
 
 config:
+  # for performances
+  # source_projectors:
+  #   0: Healer Full
+  #   1: DPS Full
+
   # "Z:\\wow\\" perf garbage
   asset_prefix: "C:\\Users\\vaugh\\Videos\\"
   asset_unix: /mnt/c/Users/vaugh/Videos

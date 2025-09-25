@@ -1,52 +1,13 @@
 ---
 includes:
   - base.yaml
+  - vid1/actions.yaml
+  - vid1/config.yaml
 
-config:
-  # for performances
-  # source_projectors:
-  #   0: Healer Full
-  #   1: DPS Full
-
-  videos_subdir: &slug vid1
-  asset_subdir: *slug
-
-  startup_s: 21
-
-  music: main.wav
-
-  intro_duration_s: 10
-  intro_frames: 604
-
-  outro_duration_s: 8
-  outro_frames: 493
-
-  action_time_s: 369
-  overlay: true
-
-  actions:
-    - "D/H"
-    - 4
-    - "H/D"
-    - 6
-    - "Healer Full"
-    - 20
-    # on tree form
-    - "DPS Full"
-    - 8
-    - "H/D"
-    - 7
-    - "D/H"
-    - 9.5  # cross position on bear form
-    - "H/D"
-    - 9.5  # switch when push out in cat and cross
-    - "D/H"
-    - 6  # when retreat behind pillar
-    - "DPS Full"
-    - 15.5  # when push out for clone
-    - "H/D"
-    - 6  # heals can see full game for a bit
-    - "Healer Full"
-
-  frame_actions:
-    5858: "D/H"
+# make a movie that immediately switches to each available scene
+# config:
+#   actions:
+#     - "D/H"
+#     - "H/D"
+#     - "Healer Full"
+#     - "DPS Full"

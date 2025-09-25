@@ -1,0 +1,17 @@
+---
+config:
+  videos_subdir: &slug vid1
+  asset_subdir: *slug
+
+  startup_s: 21
+
+  music: main.wav
+
+  intro_duration_s: 10
+  intro_frames: 604
+
+  outro_duration_s: 8
+  outro_frames: 493
+
+  action_time_s: 369
+  overlay: true

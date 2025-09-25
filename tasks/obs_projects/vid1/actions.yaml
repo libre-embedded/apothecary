@@ -1,0 +1,28 @@
+---
+config:
+  actions:
+    - "D/H"
+    - 4
+    - "H/D"
+    - 6
+    - "Healer Full"
+    - 20
+    # on tree form
+    - "DPS Full"
+    - 8
+    - "H/D"
+    - 7
+    - "D/H"
+    - 9.5  # cross position on bear form
+    - "H/D"
+    - 9.5  # switch when push out in cat and cross
+    - "D/H"
+    - 6  # when retreat behind pillar
+    - "DPS Full"
+    - 15.5  # when push out for clone
+    - "H/D"
+    - 6  # heals can see full game for a bit
+    - "Healer Full"
+
+  frame_actions:
+    5858: "H/D"
