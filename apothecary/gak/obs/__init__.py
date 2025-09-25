@@ -2,6 +2,9 @@
 A module implementing project workflow OBS interactions.
 """
 
+# built-in
+from typing import Any
+
 # internal
 from apothecary.obs.film import AudioMonitorType, ObsFilm
 
@@ -171,6 +174,82 @@ async def setup_dps_scene(
     return video_sources
 
 
+CROP_KWARGS: dict[str, Any] = {
+    "cropLeft": 143,
+    "cropRight": 1552,
+    "cropTop": 871,
+    "cropBottom": 153,
+    "positionY": BORDER_PX,
+}
+X_OFFSET = 365
+OPACITY = 0.6
+
+
+async def healer_dps_healthbars(
+    film: ObsFilm,
+    scene: str,
+    asset_prefix: str,
+    healer: str = DEFAULT_HEALER,
+    dps: str = DEFAULT_DPS,
+) -> list[str]:
+    """Add health bar overlays for H/D scene."""
+
+    video_sources: list[str] = []
+
+    source = f"{scene} Healer Health Bar (Left)"
+    _, item_id = await film.create_input(
+        source,
+        "ffmpeg_source",
+        scene=scene,
+        local_file=f"{asset_prefix}{healer}.avi",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        tracks=[],
+        mute=True,
+    )
+    video_sources.append(source)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        lock=True,
+        positionX=X_OFFSET,
+        **CROP_KWARGS,
+    )
+    await film.create_source_filter(
+        "Opacity",
+        "color_filter_v2",
+        source=source,
+        opacity=OPACITY,
+    )
+
+    source = f"{scene} DPS Health Bar (Right)"
+    _, item_id = await film.create_input(
+        source,
+        "ffmpeg_source",
+        scene=scene,
+        local_file=f"{asset_prefix}{dps}.avi",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        tracks=[],
+        mute=True,
+    )
+    video_sources.append(source)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        lock=True,
+        positionX=X_OFFSET + 960,
+        **CROP_KWARGS,
+    )
+    await film.create_source_filter(
+        "Opacity", "color_filter_v2", source=source, opacity=OPACITY
+    )
+
+    return video_sources
+
+
 async def setup_healer_dps(
     film: ObsFilm,
     scene: str,
@@ -316,6 +395,73 @@ async def setup_healer_dps(
     )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
     video_sources.append(source)
+
+    video_sources.extend(
+        await healer_dps_healthbars(
+            film, scene, asset_prefix, healer=healer, dps=dps
+        )
+    )
+
+    return video_sources
+
+
+async def dps_healer_healthbars(
+    film: ObsFilm,
+    scene: str,
+    asset_prefix: str,
+    healer: str = DEFAULT_HEALER,
+    dps: str = DEFAULT_DPS,
+) -> list[str]:
+    """Add health bar overlays for D/H scene."""
+
+    video_sources: list[str] = []
+
+    source = f"{scene} DPS Health Bar (Left)"
+    _, item_id = await film.create_input(
+        source,
+        "ffmpeg_source",
+        scene=scene,
+        local_file=f"{asset_prefix}{dps}.avi",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        tracks=[],
+        mute=True,
+    )
+    video_sources.append(source)
+    await film.set_transform(
+        item_id, scene=scene, lock=True, positionX=X_OFFSET, **CROP_KWARGS
+    )
+    await film.create_source_filter(
+        "Opacity", "color_filter_v2", source=source, opacity=OPACITY
+    )
+
+    source = f"{scene} Healer Health Bar (Right)"
+    _, item_id = await film.create_input(
+        source,
+        "ffmpeg_source",
+        scene=scene,
+        local_file=f"{asset_prefix}{healer}.avi",
+        restart_on_activate=False,
+        pause=True,
+        hw_decode=True,
+        tracks=[],
+        mute=True,
+    )
+    video_sources.append(source)
+    await film.set_transform(
+        item_id,
+        scene=scene,
+        lock=True,
+        positionX=X_OFFSET + 960,
+        **CROP_KWARGS,
+    )
+    await film.create_source_filter(
+        "Opacity",
+        "color_filter_v2",
+        source=source,
+        opacity=OPACITY,
+    )
 
     return video_sources
 
@@ -465,5 +611,11 @@ async def setup_dps_healer(
     )
     await film.set_transform(item_id, scene=scene, positionX=960, lock=True)
     video_sources.append(source)
+
+    video_sources.extend(
+        await dps_healer_healthbars(
+            film, scene, asset_prefix, healer=healer, dps=dps
+        )
+    )
 
     return video_sources

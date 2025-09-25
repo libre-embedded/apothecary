@@ -72,6 +72,8 @@ async def info(app: AppInfo) -> int:
     async with obs_film(app) as (film, _):
         app.logger.info(film.input_kind_settings["ffmpeg_source"])
         app.logger.info("------------------------------------------------")
+        app.logger.info(film.source_filter_settings["color_filter_v2"])
+        app.logger.info("------------------------------------------------")
 
     return 0
 
@@ -322,6 +324,10 @@ async def quad(app: AppInfo) -> int:
     async with obs_film(app, init=False) as (film, _):
 
         fps = app.config_param("fps", 0, strict=True)
+
+        # scene setup not automated - configure the 4 scenes as a 4k quad
+        # (need to auto configure 4k canvas + ensure other productions get
+        # the 1080p canvas configured)
 
         # Reset everything.
         await film.pause_and_cursor(fps, *SCENES.keys())

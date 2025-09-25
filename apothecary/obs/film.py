@@ -199,15 +199,15 @@ class ObsFilm(LoggerMixin):
 
         assert kind in self.source_filter_kinds, kind
 
-        settings = self.source_filter_settings[kind].copy()
-        settings.update({**kwargs})
+        filter_settings = self.source_filter_settings[kind].copy()
+        filter_settings.update({**kwargs})
         if settings:
-            settings.update(settings)
+            filter_settings.update(settings)
 
         data = {
             "filterName": name,
             "filterKind": kind,
-            "filterSettings": settings,
+            "filterSettings": filter_settings,
         }
         if source:
             data["sourceName"] = source
