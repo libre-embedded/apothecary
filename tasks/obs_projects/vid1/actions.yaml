@@ -21,8 +21,29 @@ config:
     - "DPS Full"
     - 15.5  # when push out for clone
     - "H/D"
-    - 6  # heals can see full game for a bit
+    - 6  # heals can see full game for a bit (near 5527, 1:32)
     - "Healer Full"
 
   frame_actions:
     5858: "H/D"
+    6550: "Healer Full"
+    6837: "H/D"
+    7965: "D/H"
+    8813: "DPS Full"  # Freedom and damage from pal
+    10135: "D/H"  # kidney
+    10663: "H/D"  # freedom
+    11404: "D/H"  # pos swap
+    12386: "H/D"  #  swap
+    12700: "Healer Full"
+    12991: "DPS Full"  #  blind healer cc
+    13737: "H/D"
+    14597: "D/H"  # swap
+    15239: "DPS Full"  # good tree view
+    16982: "Healer Full"
+    17508: "DPS Full"  # pal bubble and md'd
+    17649: "D/H"
+    18129: "H/D"
+    19471: "Healer Full"
+    20223: "H/D"
+    12389: "D/H"
+    21850: "Healer Full"

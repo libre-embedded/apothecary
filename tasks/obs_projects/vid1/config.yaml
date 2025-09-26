@@ -14,4 +14,4 @@ config:
   outro_frames: 493
 
   action_time_s: 369
-  overlay: true
+  overlay: false
