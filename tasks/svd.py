@@ -5,6 +5,7 @@ files.
 
 # built-in
 from pathlib import Path
+import re
 from shutil import rmtree
 from string import digits
 from typing import Any
@@ -48,6 +49,51 @@ def struct_data(
     return data
 
 
+ENUM_FIXES = {
+    "busctrl": {"BUSCTRL_PERFSEL": r"BUSCTRL_PERFSEL\d_PERFSEL\d"},
+    "clocks": {
+        # Close but not quite.
+        # "CLOCKS_CLK_GPOUT_CTRL_AUXSRC": r"CLOCKS_CLK_GPOUT\d_CTRL_AUXSRC"
+    },
+    "dma": {
+        "DMA_CH_CTRL_TRIG_TREQ_SEL": r"DMA_CH\d+_CTRL_TRIG_TREQ_SEL",
+        "DMA_CH_CTRL_TRIG_DATA_SIZE": r"DMA_CH\d+_CTRL_TRIG_DATA_SIZE",
+        "DMA_CH_CTRL_TRIG_RING_SIZE": r"DMA_CH\d+_CTRL_TRIG_RING_SIZE",
+    },
+}
+
+
+def update_enums(structs: StructMap, curr: str, new: str) -> None:
+    """Update struct data from an enum name change."""
+
+    for data in structs.values():
+        for field in data.get("fields", []):
+            if field.get("type", "") == curr:
+                field["type"] = new
+
+            for bit_field in field.get("fields", []):
+                if bit_field.get("type", "") == curr:
+                    bit_field["type"] = new
+
+
+def validate_enum_sharing(curr: dict[str, Any], new: dict[str, Any]) -> None:
+    """Verify enum mapping integrity."""
+
+    cmp1 = {
+        k: v["value"]
+        for k, v in sorted(
+            curr["enum"].items(), key=lambda item: item[1]["value"]
+        )
+    }
+    cmp2 = {
+        k: v["value"]
+        for k, v in sorted(
+            new["enum"].items(), key=lambda item: item[1]["value"]
+        )
+    }
+    assert cmp1 == cmp2, (cmp1, cmp2)
+
+
 def handle_group(
     output_dir: Path,
     group: PeripheralGroup,
@@ -65,7 +111,25 @@ def handle_group(
         group, structs, enums, min_enum_members
     )
 
-    # Fix up enum data.
+    # Eliminate redundant enums.
+    to_add: EnumMap = {}
+    to_remove = set()
+    if output_dir.name in ENUM_FIXES:
+        for mapped, pattern in ENUM_FIXES[output_dir.name].items():
+            for name, data in enums.items():
+                if re.search(pattern, name):
+                    # Use first instance's data.
+                    if mapped not in to_add:
+                        to_add[mapped] = data
+                    else:
+                        validate_enum_sharing(to_add[mapped], data)
+                    to_remove.add(name)
+                    update_enums(structs, name, mapped)
+    enums.update(to_add)
+    for name in to_remove:
+        del enums[name]
+
+    # Fix up enum data (reserved words).
     for data in enums.values():
         to_add = {}
         for key, value in data["enum"].items():
