@@ -51,14 +51,25 @@ def struct_data(
 
 ENUM_FIXES = {
     "busctrl": {"BUSCTRL_PERFSEL": r"BUSCTRL_PERFSEL\d_PERFSEL\d"},
-    "clocks": {
-        # Close but not quite.
-        # "CLOCKS_CLK_GPOUT_CTRL_AUXSRC": r"CLOCKS_CLK_GPOUT\d_CTRL_AUXSRC"
-    },
     "dma": {
-        "DMA_CH_CTRL_TRIG_TREQ_SEL": r"DMA_CH\d+_CTRL_TRIG_TREQ_SEL",
-        "DMA_CH_CTRL_TRIG_DATA_SIZE": r"DMA_CH\d+_CTRL_TRIG_DATA_SIZE",
-        "DMA_CH_CTRL_TRIG_RING_SIZE": r"DMA_CH\d+_CTRL_TRIG_RING_SIZE",
+        "DMA_TREQ_SEL": r"DMA_CH\d+_CTRL_TRIG_TREQ_SEL",
+        "DMA_DATA_SIZE": r"DMA_CH\d+_CTRL_TRIG_DATA_SIZE",
+        "DMA_RING_SIZE": r"DMA_CH\d+_CTRL_TRIG_RING_SIZE",
+    },
+    "io_bank": {
+        "IO_BANK_OVER": r"IO_BANK_GPIO\d+_CTRL_(OUT|IN|IRQ)OVER",
+        "IO_BANK_OEOVER": r"IO_BANK_GPIO\d+_CTRL_OEOVER",
+    },
+    "io_qspi": {
+        "IO_QSPI_OEOVER": r"IO_QSPI_GPIO_QSPI_.*_CTRL_OEOVER",
+        "IO_QSPI_OVER": r"IO_QSPI_GPIO_QSPI_.*_CTRL_(OUT|IN|IRQ)OVER",
+    },
+    "pads_bank": {"PADS_BANK_DRIVE": r"PADS_BANK_.*_DRIVE"},
+    "pads_qspi": {"PADS_QSPI_DRIVE": r"PADS_QSPI_.*_DRIVE"},
+    "pwm": {"PWM_DIVMODE": r"PWM_.*_DIVMODE"},
+    "usbctrl_dpram": {
+        "USBCTRL_DPRAM_ENDPOINT_TYPE": r"USBCTRL_DPRAM_.*_ENDPOINT_TYPE",
+        "USBCTRL_DPRAM_ISO_OFFSET": r"USBCTRL_DPRAM_.*_ISO_OFFSET",
     },
 }
 
@@ -94,7 +105,7 @@ def validate_enum_sharing(curr: dict[str, Any], new: dict[str, Any]) -> None:
     assert cmp1 == cmp2, (cmp1, cmp2)
 
 
-def handle_group(
+def handle_group(  # pylint: disable=too-many-branches
     output_dir: Path,
     group: PeripheralGroup,
     includes: set[Path],
@@ -142,7 +153,14 @@ def handle_group(
             sorted(to_add.items(), key=lambda item: item[1]["value"])
         )
 
-    ARBITER.encode(output, {"structs": structs, "enums": enums})
+    if enums:
+        ARBITER.encode(
+            output_dir.joinpath("structs.yaml"), {"structs": structs}
+        )
+        ARBITER.encode(output_dir.joinpath("enums.yaml"), {"enums": enums})
+        ARBITER.encode(output, {"includes": ["structs.yaml", "enums.yaml"]})
+    else:
+        ARBITER.encode(output, {"structs": structs})
 
 
 async def dev(app: AppInfo) -> int:
@@ -154,12 +172,19 @@ async def dev(app: AppInfo) -> int:
     assert path is not None
 
     register_processors()
-    task = SvdProcessingTask.svd(path, 1)
+    # Ignore boolean (single-bit) enums.
+    task = SvdProcessingTask.svd(path, 2)
 
     # Generate outputs.
     # output = Path("build", "ifgen")
     output = Path("..", "hal-rp2040", "ifgen")
+
     rmtree(output, ignore_errors=True)
+    rmtree(output.joinpath("..", "src", "generated"), ignore_errors=True)
+    rmtree(
+        output.joinpath("..", "src", "apps", "generated"), ignore_errors=True
+    )
+
     output.mkdir(parents=True)
 
     # Organize peripherals into groups based on ones derived from others
