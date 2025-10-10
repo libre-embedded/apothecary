@@ -7,6 +7,7 @@ includes:
 # * When it is On Sight
 # * When they mask up... coming for your ice
 # * When they bare face...
+# * please categorize this as holystep
 
 app:
   # - update_protocol, obs_requests, dev, play_demo, setup_scenes, info
