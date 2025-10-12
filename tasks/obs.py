@@ -351,6 +351,15 @@ async def quad(app: AppInfo) -> int:
     return 0
 
 
+async def intro_outro(
+    app: AppInfo,
+) -> int:
+    """Generate intro and outro movies."""
+
+    await generate_intro_outro(app)
+    return 0
+
+
 # pylint: disable=too-many-locals,too-many-statements,too-many-branches
 async def prod(
     app: AppInfo,

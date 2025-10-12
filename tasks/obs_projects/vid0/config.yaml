@@ -1,0 +1,14 @@
+---
+config:
+  videos_subdir: &slug vid0
+  asset_subdir: *slug
+
+  startup_s: 19
+
+  music: main.wav
+
+  intro_duration_s: 3
+  intro_frames: 184
+
+  outro_duration_s: 4
+  outro_frames: 253
