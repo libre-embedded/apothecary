@@ -344,7 +344,7 @@ async def record_song(app: AppInfo) -> int:
                 restart_on_activate=False,
                 pause=True,
                 hw_decode=True,
-                tracks=[1],
+                tracks=[1, 3],
                 volume=volumes.get(track, 1.0),
                 monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
             )

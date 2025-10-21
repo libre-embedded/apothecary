@@ -8,7 +8,9 @@ config:
 
   volume:
     bass: 0.75
+    keys: 0.40
 
   tracks:
     - drums
     - bass
+    - keys
