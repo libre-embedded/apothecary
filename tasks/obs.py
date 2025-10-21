@@ -11,10 +11,12 @@ from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from typing import Any, AsyncIterator, Iterator, NamedTuple
 
 # third-party
+from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.io import ARBITER
 
 # internal
+from apothecary.audio import stereo_chunks
 from apothecary.gak.obs import (
     BORDER_PX,
     setup_dps_healer,
@@ -317,34 +319,68 @@ class WowFilmInfo(NamedTuple):
                 )
 
 
-async def quad(app: AppInfo) -> int:
-    """An application for producing OBS films."""
+async def record_song(app: AppInfo) -> int:
+    """A routine for recording songs."""
 
-    # Initialization caused OBS to crash.
     async with obs_film(app, init=False) as (film, _):
 
         fps = app.config_param("fps", 0, strict=True)
 
-        # scene setup not automated - configure the 4 scenes as a 4k quad
-        # (need to auto configure 4k canvas + ensure other productions get
-        # the 1080p canvas configured)
-
-        # Reset everything.
-        await film.pause_and_cursor(fps, *SCENES.keys())
+        # Reset tracks.
+        tracks: list[str] = app.config_param("tracks", [], strict=True)
+        await film.pause_and_cursor(fps, *tracks)
 
         actions: ObsActions = []
         with recording_scope(actions):
             # Un-pause everything.
             actions.extend(
-                [build_media_input_action(PLAY, name=x)[1] for x in SCENES]
+                [build_media_input_action(PLAY, name=x)[1] for x in tracks]
             )
 
-            # Sleep.
-            actions.extend(
-                ObsActionBuilder(fps).build(
-                    pad_to_s=app.config_param("action_time_s", 0, strict=True)
+            # Sleep (for as long as the first track is).
+            with WaveReader.from_path(
+                app_videos_path(app).joinpath(f"{tracks[0]}.wav")
+            ) as reader:
+                actions.extend(
+                    ObsActionBuilder(fps).build(
+                        pad_to_s=len(list(stereo_chunks(reader, fps))) / fps
+                    )
                 )
+
+        await film.conn.batch(*actions)
+        film.conn.log_stats()
+
+    return 0
+
+
+async def quad(app: AppInfo) -> int:
+    """An application for producing OBS films."""
+
+    async with obs_film(app, init=False) as (film, _):
+
+        fps = app.config_param("fps", 0, strict=True)
+
+        # Reset tracks.
+        tracks: list[str] = app.config_param("tracks", [], strict=True)
+        await film.pause_and_cursor(fps, *tracks)
+
+        actions: ObsActions = []
+        with recording_scope(actions):
+            # Un-pause everything.
+            actions.extend(
+                [build_media_input_action(PLAY, name=x)[1] for x in tracks]
             )
+
+            # Sleep (for as long as the first track is).
+            with WaveReader.from_path(
+                app_videos_path(app).joinpath(f"{tracks[0]}.wav")
+            ) as reader:
+                actions.extend(
+                    ObsActionBuilder(fps).build(
+                        pad_to_s=len(list(stereo_chunks(reader, fps)))
+                    )
+                )
+
         await film.conn.batch(*actions)
         film.conn.log_stats()
 

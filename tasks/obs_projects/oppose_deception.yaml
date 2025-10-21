@@ -1,0 +1,10 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug oppose_deception
+  asset_subdir: *slug
+
+  tracks:
+    - drums
