@@ -277,6 +277,7 @@ class ObsFilm(LoggerMixin):
         stop: bool = False,
         mute: bool = False,
         balance: float = None,
+        volume: float = None,
         tracks: Iterable[int] = None,
         monitor: AudioMonitorType = AudioMonitorType.NONE,
         **kwargs,
@@ -328,6 +329,12 @@ class ObsFilm(LoggerMixin):
             await self.conn.obs_request(
                 "SetInputAudioBalance",
                 data={"inputName": name, "inputAudioBalance": balance},
+            )
+
+        if volume is not None:
+            await self.conn.obs_request(
+                "SetInputVolume",
+                data={"inputName": name, "inputVolumeMul": volume},
             )
 
         if monitor != AudioMonitorType.NONE:

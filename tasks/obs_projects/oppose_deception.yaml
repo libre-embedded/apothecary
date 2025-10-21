@@ -6,5 +6,9 @@ config:
   videos_subdir: &slug oppose_deception
   asset_subdir: *slug
 
+  volume:
+    bass: 0.75
+
   tracks:
     - drums
+    - bass

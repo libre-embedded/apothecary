@@ -322,12 +322,33 @@ class WowFilmInfo(NamedTuple):
 async def record_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app, init=False) as (film, _):
+    async with obs_film(app) as (film, asset_prefix):
 
         fps = app.config_param("fps", 0, strict=True)
 
         # Reset tracks.
         tracks: list[str] = app.config_param("tracks", [], strict=True)
+        volumes: dict[str, float] = app.config_param("volume", {}, strict=True)
+
+        scene_name = "record_song"
+        await film.add_scene(scene_name, switch=True)
+
+        # add the sources
+        for track in tracks:
+            await film.create_input(
+                track,
+                "ffmpeg_source",
+                scene=scene_name,
+                local_file=f"{asset_prefix}{track}.wav",
+                lock=True,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[1],
+                volume=volumes.get(track, 1.0),
+                monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+            )
+
         await film.pause_and_cursor(fps, *tracks)
 
         actions: ObsActions = []
