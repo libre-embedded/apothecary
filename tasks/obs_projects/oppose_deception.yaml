@@ -7,10 +7,12 @@ config:
   asset_subdir: *slug
 
   volume:
-    bass: 0.75
-    keys: 0.40
+    bass: 0.85
+    keys: 0.60
 
   tracks:
     - drums
     - bass
     - keys
+    - vocals
+    # - instrumental

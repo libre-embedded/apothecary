@@ -327,7 +327,16 @@ async def record_song(app: AppInfo) -> int:
         fps = app.config_param("fps", 0, strict=True)
 
         # Reset tracks.
-        tracks: list[str] = app.config_param("tracks", [], strict=True)
+        base = app_videos_path(app)
+        suffix = "wav"
+        tracks: list[str] = [
+            x
+            for x in app.config_param("tracks", [""], strict=True)
+            if base.joinpath(f"{x}.{suffix}").is_file()
+        ]
+        assert tracks
+        app.logger.info("Found files for tracks: %s.", tracks)
+
         volumes: dict[str, float] = app.config_param("volume", {}, strict=True)
 
         scene_name = "record_song"
@@ -360,7 +369,7 @@ async def record_song(app: AppInfo) -> int:
 
             # Sleep (for as long as the first track is).
             with WaveReader.from_path(
-                app_videos_path(app).joinpath(f"{tracks[0]}.wav")
+                base.joinpath(f"{tracks[0]}.{suffix}")
             ) as reader:
                 actions.extend(
                     ObsActionBuilder(fps).build(
