@@ -47,7 +47,7 @@ def background_frame_data_meta(
         radius = 0.75 + ((volume - 0.5) / 8)
 
         return {
-            "lightness_bias": volume,
+            "lightness_bias": volume * 2 / 3,
             "r": f"{round(radius * 100)}%",
             "fx": f"{round((balance + 0.5) * 100)}%",
             "fy": f"{round((0.25 + (1.0 - volume)/2) * 100)}%",
@@ -93,21 +93,18 @@ async def music_video_backgrounds(app: AppInfo) -> int:
     instrumental = base.joinpath("instrumental.wav")
     assert instrumental.is_file()
 
-    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
+    filter_depth = 5 * app.config_param(
+        "animation_filter_depth", 0, strict=True
+    )
     fps = app.config_param("fps", 0, strict=True)
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
 
     tasks = []
-    variants = ["white", "black"]
-    # variants = ["white"]
-    # vocals = base.joinpath("vocals.wav")
-    # if vocals.is_file():
-    #     variants.append("black")
 
     # Background videos.
-    for variant in variants:
+    for variant in ["white", "black"]:
         output = base.joinpath(f"background-{variant}.{suffix}")
         if not output.is_file():
             tasks.append(
@@ -124,7 +121,7 @@ async def music_video_backgrounds(app: AppInfo) -> int:
                     add_audio=True,  # use pre-mixed audio
                     # need to get other animations in place (no opacity to
                     # background) and re-assess
-                    filter_depth=4 * filter_depth,  # can be a bit flashy
+                    filter_depth=filter_depth,  # can be a bit flashy
                 )
             )
 
@@ -160,11 +157,11 @@ async def music_video_backgrounds(app: AppInfo) -> int:
         if not center.is_file():
             center_length = width - (2 * corner_length)
 
-            # swap in vocal track
-            # if variant == "black":
-            #     pass
-            # else:
-            #     pass
+            # Use vocals for white mask variant if present.
+            audio = instrumental
+            vocals = base.joinpath("vocals.wav")
+            if vocals.is_file() and variant == "white":
+                audio = vocals
 
             tasks.append(
                 logo_graphic(
@@ -175,7 +172,7 @@ async def music_video_backgrounds(app: AppInfo) -> int:
                     center_length,
                     center_length,
                     frame_data=corner_frame_data_meta,
-                    audio=instrumental,
+                    audio=audio,
                     filter_depth=filter_depth,
                 )
             )
