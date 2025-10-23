@@ -13,6 +13,13 @@ variants:
     data:
       color: &yellow logo.yellow
 
+  - name: black
+    data:
+      color: black
+  - name: white
+    data:
+      color: white
+
   - name: bg
     data:
       scale: &scale 0.9

@@ -56,6 +56,36 @@ def background_frame_data_meta(
     return frame_data
 
 
+def corner_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    # this is only implemented for square aspect ratio
+    assert width == height
+    del fps
+
+    def frame_data(balance: float, volume: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+
+        dx = ((balance - 0.5) / 4) + (1 / 8)
+        dy = -((volume - 0.5) / 4)
+
+        return {
+            "offset": 180 * balance,
+            "scale": 0.5 + (volume / 2),
+            "opacity": (2 / 3) + (volume / 3),
+            "gradient_magnitude": volume,
+            "translation": {
+                # this assumes canvas width and aspect ratio
+                "dx": dx * 32.0,
+                "dy": dy * 32.0,
+            },
+        }
+
+    return frame_data
+
+
 async def music_video_backgrounds(app: AppInfo) -> int:
     """Generate a background video for music videos."""
 
@@ -69,26 +99,88 @@ async def music_video_backgrounds(app: AppInfo) -> int:
     height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
 
-    await asyncio.gather(
-        *(
-            logo_graphic(
-                base.joinpath(f"background-{variant}.{suffix}"),
-                SvgenConfig(project="guild_background"),
-                variant,
-                fps,
-                width,
-                height,
-                compose=animated_background_config,
-                frame_data=background_frame_data_meta,
-                audio=instrumental,
-                add_audio=True,  # use pre-mixed audio
-                # need to get other animations in place (no opacity to
-                # background) and re-assess
-                filter_depth=4 * filter_depth,  # can be a bit flashy
+    tasks = []
+    variants = ["white", "black"]
+    # variants = ["white"]
+    # vocals = base.joinpath("vocals.wav")
+    # if vocals.is_file():
+    #     variants.append("black")
+
+    # Background videos.
+    for variant in variants:
+        output = base.joinpath(f"background-{variant}.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                logo_graphic(
+                    base.joinpath(f"background-{variant}.{suffix}"),
+                    SvgenConfig(project="guild_background"),
+                    variant,
+                    fps,
+                    width,
+                    height,
+                    compose=animated_background_config,
+                    frame_data=background_frame_data_meta,
+                    audio=instrumental,
+                    add_audio=True,  # use pre-mixed audio
+                    # need to get other animations in place (no opacity to
+                    # background) and re-assess
+                    filter_depth=4 * filter_depth,  # can be a bit flashy
+                )
             )
-            for variant in ["black", "white"]
-        )
-    )
+
+        corner_length = 512  # could move to config
+
+        # Animate these tracks the same.
+        for name in ["bass", "keys"]:
+            audio = base.joinpath(f"{name}.wav")
+            output = base.joinpath(f"{name}-{variant}.{suffix}")
+            if not output.is_file() and audio.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        SvgenConfig(project="guild"),
+                        variant,
+                        fps,
+                        corner_length,
+                        corner_length,
+                        frame_data=corner_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                    )
+                )
+
+        # Mono for bottom corners.
+        name = "drums"
+        audio = base.joinpath(f"{name}.wav")
+        output = base.joinpath(f"{name}-{variant}.{suffix}")
+        if not output.is_file() and audio.is_file():
+            pass
+
+        center = base.joinpath(f"center-{variant}.{suffix}")
+        if not center.is_file():
+            center_length = width - (2 * corner_length)
+
+            # swap in vocal track
+            # if variant == "black":
+            #     pass
+            # else:
+            #     pass
+
+            tasks.append(
+                logo_graphic(
+                    center,
+                    SvgenConfig(project="guild"),
+                    variant,
+                    fps,
+                    center_length,
+                    center_length,
+                    frame_data=corner_frame_data_meta,
+                    audio=instrumental,
+                    filter_depth=filter_depth,
+                )
+            )
+
+    await asyncio.gather(*tasks)
 
     return 0
 
