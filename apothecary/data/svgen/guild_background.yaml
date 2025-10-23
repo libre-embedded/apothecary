@@ -1,0 +1,18 @@
+---
+theme: guild
+
+width: 1920
+height: 1080
+
+start_color: white  # for static images
+stop_color: black
+r: "75%"
+
+variants:
+  - name: black
+    data:
+      start_color: black  # lightness-powered animation
+  - name: white
+    data:
+      stop_color: white
+      lightness_sign: -1  # make dark instead of light

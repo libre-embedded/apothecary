@@ -5,17 +5,92 @@ A module implementing music-related interfaces.
 # built-in
 import asyncio
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
+from svgen.attribute.viewbox import ViewBox
+from svgen.element import Element
 
 # internal
 from apothecary.audio.sample import FrameDataStrategy, logo_graphic
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.config import SvgenConfig
+from apothecary.svgen.symbols.background import gradient_background
 from tasks.audio import get_videos_dir
+from tasks.intro import app_videos_path
 from tasks.svg import animated_border_config
+
+
+def animated_background_config(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create logo elements."""
+
+    defs, children = gradient_background(viewbox, config)
+    yield Element(tag="defs", children=defs)
+    yield from children
+
+
+def background_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    del width
+    del height
+    del fps
+
+    def frame_data(balance: float, volume: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+
+        radius = 0.75 + ((volume - 0.5) / 8)
+
+        return {
+            "lightness_bias": volume,
+            "r": f"{round(radius * 100)}%",
+            "fx": f"{round((balance + 0.5) * 100)}%",
+            "fy": f"{round((0.25 + (1.0 - volume)/2) * 100)}%",
+        }
+
+    return frame_data
+
+
+async def music_video_backgrounds(app: AppInfo) -> int:
+    """Generate a background video for music videos."""
+
+    base = app_videos_path(app)
+    instrumental = base.joinpath("instrumental.wav")
+    assert instrumental.is_file()
+
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
+    fps = app.config_param("fps", 0, strict=True)
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+
+    await asyncio.gather(
+        *(
+            logo_graphic(
+                base.joinpath(f"background-{variant}.{suffix}"),
+                SvgenConfig(project="guild_background"),
+                variant,
+                fps,
+                width,
+                height,
+                compose=animated_background_config,
+                frame_data=background_frame_data_meta,
+                audio=instrumental,
+                add_audio=True,  # use pre-mixed audio
+                # need to get other animations in place (no opacity to
+                # background) and re-assess
+                filter_depth=4 * filter_depth,  # can be a bit flashy
+            )
+            for variant in ["black", "white"]
+        )
+    )
+
+    return 0
 
 
 def border_frame_data_meta(
