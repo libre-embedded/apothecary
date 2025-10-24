@@ -8,13 +8,23 @@ from pathlib import Path
 from typing import Any, Iterator
 
 # third-party
+from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
 from svgen.attribute.viewbox import ViewBox
 from svgen.element import Element
 
 # internal
+from apothecary.audio import normalized_left_right_balance
 from apothecary.audio.sample import FrameDataStrategy, logo_graphic
 from apothecary.svgen.animations import FrameDataGenerator
+from apothecary.svgen.animations.logo import (
+    background_frame_data_meta,
+    border_frame_data_meta,
+    corner_frame_data_meta,
+    left_frame_data_meta,
+    music_frame_data_meta,
+    right_frame_data_meta,
+)
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import gradient_background
 from tasks.audio import get_videos_dir
@@ -32,70 +42,90 @@ def animated_background_config(
     yield from children
 
 
-def background_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
+async def math_dev(app: AppInfo) -> int:
+    """Generate a background video for music videos."""
 
-    del width
-    del height
+    path = app_videos_path(app).joinpath("bass.wav")
+
+    # was used to implement centered-mean normalization
+
+    with WaveReader.from_path(path) as reader:
+        data = normalized_left_right_balance(reader, 60)
+        print(data)
+
+    return 0
+
+
+def music_video_mono_logo_data(
+    param: float, fps: int, flip_dx: bool = False
+) -> dict[str, Any]:
+    """Derive a frame's animation data for a mono logo animation."""
+
+    # need to track iteration number to do a rotational velocity
     del fps
 
-    def frame_data(balance: float, volume: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
+    # need to tune / check these
+    dx = (-1 if flip_dx else 1) * (param - 0.5) / 4
+    dy = -((param - 0.5) / 4)
 
-        radius = 0.75 + ((volume - 0.5) / 8)
+    return {
+        "scale": 0.5 + (param / 2),
+        "opacity": (2 / 3) + (param / 3),
+        "gradient_magnitude": param,
+        "translation": {
+            # this assumes canvas width and aspect ratio
+            "dx": dx * 32.0,
+            "dy": dy * 32.0,
+        },
+    }
 
-        return {
-            "lightness_bias": volume * 2 / 3,
-            "r": f"{round(radius * 100)}%",
-            "fx": f"{round((balance + 0.5) * 100)}%",
-            "fy": f"{round((0.25 + (1.0 - volume)/2) * 100)}%",
-        }
 
-    return frame_data
-
-
-def corner_frame_data_meta(
+def music_video_left_frame_data_meta(
     width: int, height: int, fps: int
 ) -> FrameDataGenerator:
     """Create a frame-config data generator method."""
 
     # this is only implemented for square aspect ratio
     assert width == height
-    del fps
 
-    def frame_data(balance: float, volume: float) -> dict[str, Any]:
+    def frame_data(param: float, _: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
 
-        dx = ((balance - 0.5) / 4) + (1 / 8)
-        dy = -((volume - 0.5) / 4)
-
-        return {
-            "offset": 180 * balance,
-            "scale": 0.5 + (volume / 2),
-            "opacity": (2 / 3) + (volume / 3),
-            "gradient_magnitude": volume,
-            "translation": {
-                # this assumes canvas width and aspect ratio
-                "dx": dx * 32.0,
-                "dy": dy * 32.0,
-            },
-        }
+        data = music_video_mono_logo_data(param, fps)
+        data["offset"] = (90 * param) - 45
+        return data
 
     return frame_data
 
 
-async def music_video_backgrounds(app: AppInfo) -> int:
+def music_video_right_frame_data_meta(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    # this is only implemented for square aspect ratio
+    assert width == height
+
+    def frame_data(_: float, param: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+
+        data = music_video_mono_logo_data(param, fps, flip_dx=True)
+        data["offset"] = (-90 * param) + 45
+        return data
+
+    return frame_data
+
+
+async def music_video_backgrounds(  # pylint: disable=too-many-locals
+    app: AppInfo,
+) -> int:
     """Generate a background video for music videos."""
 
     base = app_videos_path(app)
     instrumental = base.joinpath("instrumental.wav")
     assert instrumental.is_file()
 
-    filter_depth = 5 * app.config_param(
-        "animation_filter_depth", 0, strict=True
-    )
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
     fps = app.config_param("fps", 0, strict=True)
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
@@ -118,14 +148,15 @@ async def music_video_backgrounds(app: AppInfo) -> int:
                     compose=animated_background_config,
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
-                    add_audio=True,  # use pre-mixed audio
                     # need to get other animations in place (no opacity to
                     # background) and re-assess
-                    filter_depth=filter_depth,  # can be a bit flashy
+                    filter_depth=4 * filter_depth,  # can be a bit flashy
                 )
             )
 
         corner_length = 512  # could move to config
+
+        guild_proj = SvgenConfig(project="guild")
 
         # Animate these tracks the same.
         for name in ["bass", "keys"]:
@@ -135,23 +166,53 @@ async def music_video_backgrounds(app: AppInfo) -> int:
                 tasks.append(
                     logo_graphic(
                         output,
-                        SvgenConfig(project="guild"),
+                        guild_proj,
                         variant,
                         fps,
                         corner_length,
                         corner_length,
                         frame_data=corner_frame_data_meta,
                         audio=audio,
-                        filter_depth=filter_depth,
+                        filter_depth=6 * filter_depth,
                     )
                 )
 
         # Mono for bottom corners.
         name = "drums"
         audio = base.joinpath(f"{name}.wav")
-        output = base.joinpath(f"{name}-{variant}.{suffix}")
-        if not output.is_file() and audio.is_file():
-            pass
+        if audio.is_file():
+            output = base.joinpath(f"{name}-left-{variant}.{suffix}")
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        guild_proj,
+                        variant,
+                        fps,
+                        corner_length,
+                        corner_length,
+                        frame_data=music_video_left_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                        strategy=FrameDataStrategy.LEFT_RIGHT,
+                    )
+                )
+            output = base.joinpath(f"{name}-right-{variant}.{suffix}")
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        guild_proj,
+                        variant,
+                        fps,
+                        corner_length,
+                        corner_length,
+                        frame_data=music_video_right_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                        strategy=FrameDataStrategy.LEFT_RIGHT,
+                    )
+                )
 
         center = base.joinpath(f"center-{variant}.{suffix}")
         if not center.is_file():
@@ -166,73 +227,20 @@ async def music_video_backgrounds(app: AppInfo) -> int:
             tasks.append(
                 logo_graphic(
                     center,
-                    SvgenConfig(project="guild"),
+                    guild_proj,
                     variant,
                     fps,
                     center_length,
                     center_length,
                     frame_data=corner_frame_data_meta,
                     audio=audio,
-                    filter_depth=filter_depth,
+                    filter_depth=3 * filter_depth,
                 )
             )
 
     await asyncio.gather(*tasks)
 
     return 0
-
-
-def border_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
-
-    del width
-    del height
-    del fps
-
-    def frame_data(balance: float, volume: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
-
-        return {
-            "opacity": volume,
-            "gradient_magnitude": balance / 2,
-        }
-
-    return frame_data
-
-
-def music_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
-
-    # this is only implemented for square aspect ratio
-    assert width == height
-    del fps
-
-    def frame_data(balance: float, volume: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
-
-        volume_scalar = ((volume - 0.5) / 2) + 0.5
-
-        dx = ((balance - 0.5) / 4) + (1 / 8)
-        dy = -((volume - 0.5) / 4)
-
-        return {
-            "offset": 180 * balance,
-            "scale": volume_scalar,
-            "opacity": volume_scalar,
-            # only change from default
-            "gradient_magnitude": volume,
-            "translation": {
-                # this assumes canvas width and aspect ratio
-                "dx": dx * 100.0,
-                "dy": dy * 100.0,
-            },
-        }
-
-    return frame_data
 
 
 # could hoist to config
@@ -268,67 +276,6 @@ async def logo_dev(app: AppInfo) -> int:
     )
 
     return 0
-
-
-def mono_logo_data(
-    param: float, fps: int, flip_dx: bool = False
-) -> dict[str, Any]:
-    """Derive a frame's animation data for a mono logo animation."""
-
-    # need to track iteration number to do a rotational velocity
-    del fps
-
-    # match stereo
-    scalar = ((param - 0.5) / 2) + 0.5
-    dx = (-1 if flip_dx else 1) * (param - 0.5) / 4
-    dy = -((param - 0.5) / 4)
-
-    return {
-        "scale": scalar,
-        "opacity": scalar,
-        "gradient_magnitude": param,
-        "translation": {
-            # this assumes canvas width and aspect ratio
-            "dx": dx * 100.0,
-            "dy": dy * 100.0,
-        },
-    }
-
-
-def left_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
-
-    # this is only implemented for square aspect ratio
-    assert width == height
-
-    def frame_data(param: float, _: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
-
-        data = mono_logo_data(param, fps, flip_dx=True)
-        data["offset"] = (-90 * param) + 45
-        return data
-
-    return frame_data
-
-
-def right_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
-
-    # this is only implemented for square aspect ratio
-    assert width == height
-
-    def frame_data(_: float, param: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
-
-        data = mono_logo_data(param, fps)
-        data["offset"] = (90 * param) - 45
-        return data
-
-    return frame_data
 
 
 async def logo_mono(app: AppInfo) -> int:

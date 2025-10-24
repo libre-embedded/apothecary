@@ -2,7 +2,7 @@
 max-parents=14
 max-args=15
 max-attributes=13
-max-locals=16
+max-locals=17
 max-positional-arguments=15
 
 [MESSAGES CONTROL]

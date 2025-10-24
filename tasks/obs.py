@@ -319,6 +319,49 @@ class WowFilmInfo(NamedTuple):
                 )
 
 
+async def record_manual(app: AppInfo) -> int:
+    """A routine for recording songs."""
+
+    async with obs_film(app) as (film, _):
+
+        fps = app.config_param("fps", 0, strict=True)
+        base = app_videos_path(app)
+
+        tracks = [
+            "vocal mix",
+            "white center",
+            "white drums left",
+            "white drums right",
+            "white keys",
+            "white bass",
+            "black background",
+        ]
+
+        await film.pause_and_cursor(fps, *tracks)
+
+        actions: ObsActions = []
+        with recording_scope(actions):
+            # Un-pause everything.
+            actions.extend(
+                [build_media_input_action(PLAY, name=x)[1] for x in tracks]
+            )
+
+            # Sleep (for as long as the first track is).
+            with WaveReader.from_path(
+                base.joinpath("vocal_mix.wav")
+            ) as reader:
+                actions.extend(
+                    ObsActionBuilder(fps).build(
+                        pad_to_s=len(list(stereo_chunks(reader, fps))) / fps
+                    )
+                )
+
+        await film.conn.batch(*actions)
+        film.conn.log_stats()
+
+    return 0
+
+
 async def record_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 

@@ -85,7 +85,10 @@ def one_half_centered_normalize(raw: list[float]) -> list[float]:
 
 
 def normalized_left_right_balance_chunks(
-    data: Iterable[StereoChunk], filter_depth: int = 0, normalize: bool = True
+    data: Iterable[StereoChunk],
+    filter_depth: int = 0,
+    normalize: bool = True,
+    center: bool = True,
 ) -> list[float]:
     """Get left/right balance scalar data from frame chunks."""
 
@@ -110,10 +113,28 @@ def normalized_left_right_balance_chunks(
     if normalize:
         animation_param = one_half_centered_normalize(animation_param)
 
+    if center:
+        mean = sum(animation_param) / len(animation_param)
+
+        # ratio of desired max to new max
+        positive_scalar = 0.5 / (0.5 - mean)
+        negative_scalar = -0.5 / (-0.5 - mean)
+
+        final = []
+        for point in [x - mean for x in animation_param]:
+            if point > 0:
+                final.append(positive_scalar * point)
+            elif point < 0:
+                final.append(negative_scalar * point)
+            else:
+                final.append(point)
+
+        animation_param = final
+
     return animation_param
 
 
-def normalized_left_right_balance(  # pylint: disable=too-many-locals
+def normalized_left_right_balance(
     reader: WaveReader, fps: int, filter_depth: int = 0
 ) -> list[float]:
     """
