@@ -281,9 +281,10 @@ async def logo_dev(app: AppInfo) -> int:
 async def logo_mono(app: AppInfo) -> int:
     """Generate an outer-border animation from an audio track."""
 
-    base = get_videos_dir(app)
-
-    audio = base.joinpath(app.config_param("music", "", strict=True))
+    audio = get_videos_dir(app).joinpath(
+        app.config_param("music", "", strict=True)
+    )
+    assert audio.is_file(), audio
     base = audio.with_suffix("")
 
     fps = app.config_param("fps", 0, strict=True)
@@ -337,9 +338,11 @@ async def logo_mono(app: AppInfo) -> int:
 async def logo(app: AppInfo) -> int:
     """Generate logo animations."""
 
-    base = get_videos_dir(app)
+    audio = get_videos_dir(app).joinpath(
+        app.config_param("music", "", strict=True)
+    )
+    assert audio.is_file(), audio
 
-    audio = base.joinpath(app.config_param("music", "", strict=True))
     base = audio.with_suffix("")
 
     fps = app.config_param("fps", 0, strict=True)
@@ -376,34 +379,62 @@ async def logo(app: AppInfo) -> int:
 async def outer_border(app: AppInfo) -> int:
     """Generate an outer-border animation from an audio track."""
 
-    base = get_videos_dir(app)
+    audio = get_videos_dir(app).joinpath(
+        app.config_param("music", "", strict=True)
+    )
+    assert audio.is_file(), audio
 
-    audio = base.joinpath(app.config_param("music", "", strict=True))
     base = audio.with_suffix("")
 
     fps = app.config_param("fps", 0, strict=True)
 
     suffix = app.config_param("animation_suffix", "", strict=True)
-
-    # Generate border.
-    await logo_graphic(
-        base.with_suffix(f".{suffix}"),
-        SvgenConfig(
-            project=app.config_param("border_project", "", strict=True)
-        ),
-        app.config_param("border_variant", "", strict=True),
-        fps,
-        app.config_param("canvas_width", 0, strict=True),
-        app.config_param("canvas_height", 0, strict=True),
-        filter_depth=app.config_param(
-            "animation_filter_depth", 0, strict=True
-        ),
-        audio=audio,
-        logger=app.logger,
-        compose=animated_border_config,
-        frame_data=border_frame_data_meta,
-        # can't get any lossless codec into webm, need to keep separate
-        # add_audio=True,
+    project = SvgenConfig(
+        project=app.config_param("border_project", "", strict=True)
     )
+    variant = app.config_param("border_variant", "", strict=True)
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
+
+    tasks = []
+    output = base.with_suffix(f".{suffix}")
+    if not output.is_file():
+        tasks.append(
+            logo_graphic(
+                output,
+                project,
+                variant,
+                fps,
+                width,
+                height,
+                filter_depth=filter_depth,
+                audio=audio,
+                logger=app.logger,
+                compose=animated_border_config,
+                frame_data=border_frame_data_meta,
+            )
+        )
+
+    output = base.with_name(f"{base.name}-half.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            logo_graphic(
+                output,
+                project,
+                variant,
+                fps,
+                width // 2,  # for shorts
+                height,
+                filter_depth=filter_depth,
+                audio=audio,
+                logger=app.logger,
+                compose=animated_border_config,
+                frame_data=border_frame_data_meta,
+            )
+        )
+
+    # Generate borders.
+    await asyncio.gather(*tasks)
 
     return 0

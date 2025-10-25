@@ -5,4 +5,5 @@ includes:
 
 app:
   # generate
-  - tasks.intro.generate_overlay
+  # - tasks.intro.generate_overlay
+  - tasks.intro.generate

@@ -9,5 +9,5 @@ app:
   # outer_border - outer border animation for all views
   # - tasks.music.logo
   # - tasks.music.logo_mono
-  # - tasks.music.outer_border
-  - tasks.music.music_video_backgrounds
+  - tasks.music.outer_border
+  # - tasks.music.music_video_backgrounds

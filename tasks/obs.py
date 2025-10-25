@@ -519,11 +519,12 @@ async def prod(
             )
 
         source = "Intro Animation"
+        intro_variant = app.config_param("intro_variant", "", strict=True)
         await film.create_input(
             source,
             "ffmpeg_source",
             scene=intro_scene,
-            local_file=f"{asset_prefix}intro.{suffix}",
+            local_file=f"{asset_prefix}intro-{intro_variant}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -538,7 +539,10 @@ async def prod(
             outro_source,
             "ffmpeg_source",
             scene=outro_scene,
-            local_file=f"{asset_prefix}outro.{suffix}",
+            local_file=(
+                f"{asset_prefix}outro-"
+                f"{app.config_param('outro_variant', intro_variant)}.{suffix}"
+            ),
             restart_on_activate=False,
             pause=True,
             hw_decode=True,

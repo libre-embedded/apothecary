@@ -1,3 +1,7 @@
 ---
 includes:
-  - obs_projects/oppose_deception.yaml
+  # oppose_deception - still needs shorts
+  # vid0 - needs shorts
+  # vid1 - needs shorts
+  # vid2 - needs shorts
+  - obs_projects/vid0.yaml
