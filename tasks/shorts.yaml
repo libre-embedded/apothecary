@@ -2,6 +2,7 @@
 includes:
   - factories.yaml
   - current_project.yaml
+  - obs_websocket.yaml
 
 app:
   # instrumental_short, vocals_short, dps_short

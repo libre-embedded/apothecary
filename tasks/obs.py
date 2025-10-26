@@ -33,13 +33,14 @@ from apothecary.obs import (
     sleep_frames,
 )
 from apothecary.obs.film import PAUSE, PLAY, RESTART, AudioMonitorType, ObsFilm
+from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from tasks.intro import app_videos_path, generate_intro_outro
 
 
 @asynccontextmanager
 async def obs_film(
-    app: AppInfo, init: bool = True
+    app: AppInfo, init: bool = True, kind: VideoType = None
 ) -> AsyncIterator[tuple[ObsFilm, str]]:
     """Create an OBS film instance as a managed context."""
 
@@ -50,12 +51,14 @@ async def obs_film(
     if subdir:
         asset_prefix += f"{subdir}\\"
 
-    # fps = app.config_param("fps", DEFAULT_FPS)
-
     async with AsyncExitStack() as stack:
         film = ObsFilm(stack, conn)
         if init:
             await film.init()
+
+        if kind is not None:
+            assert init
+            await kind.apply(app, film)
 
         yield film, asset_prefix
 
@@ -322,7 +325,7 @@ class WowFilmInfo(NamedTuple):
 async def record_manual(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app) as (film, _):
+    async with obs_film(app, kind=VideoType.STANDARD) as (film, _):
 
         fps = app.config_param("fps", 0, strict=True)
         base = app_videos_path(app)
@@ -365,7 +368,7 @@ async def record_manual(app: AppInfo) -> int:
 async def record_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app) as (film, asset_prefix):
+    async with obs_film(app, kind=VideoType.MINI) as (film, asset_prefix):
 
         fps = app.config_param("fps", 0, strict=True)
 
@@ -429,7 +432,7 @@ async def record_song(app: AppInfo) -> int:
 async def quad(app: AppInfo) -> int:
     """An application for producing OBS films."""
 
-    async with obs_film(app, init=False) as (film, _):
+    async with obs_film(app, kind=VideoType.FOURK) as (film, _):
 
         fps = app.config_param("fps", 0, strict=True)
 
@@ -491,7 +494,7 @@ async def prod(
         outro_frames / fps,
     )
 
-    async with obs_film(app) as (film, asset_prefix):
+    async with obs_film(app, kind=VideoType.STANDARD) as (film, asset_prefix):
         # Set up scenes and sources.
         sources = []
         for name, method in SCENES.items():

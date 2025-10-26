@@ -61,15 +61,20 @@ class ObsFilm(LoggerMixin):
         self.output_settings: dict[str, Any] = {}
         self.transition_kinds: list[str] = []
 
-    async def init(self) -> None:
-        """Async initialization."""
-
-        # could coerce video settings at some point
+    async def get_video_settings(self, log: bool = True) -> dict[str, Any]:
+        """Query for latest video settings information."""
 
         self.video_settings.update(
             await self.conn.obs_request("GetVideoSettings")
         )
-        self.logger.info("Video settings: %s.", self.video_settings)
+        if log:
+            self.logger.info("Video settings: %s.", self.video_settings)
+        return self.video_settings
+
+    async def init(self) -> None:
+        """Async initialization."""
+
+        await self.get_video_settings()
 
         for output in (await self.conn.obs_request("GetOutputList"))[
             "outputs"
