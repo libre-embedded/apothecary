@@ -1,8 +1,8 @@
 ---
 theme: guild
 
-width: 1920
-height: 1080
+width: &width 1920
+height: &height 1080
 
 start_color: white  # for static images
 stop_color: black
@@ -16,3 +16,15 @@ variants:
     data:
       stop_color: white
       lightness_sign: -1  # make dark instead of light
+
+  - name: black-vertical
+    data:
+      start_color: black  # lightness-powered animation
+      width: *height
+      height: *width
+  - name: white-vertical
+    data:
+      stop_color: white
+      lightness_sign: -1  # make dark instead of light
+      width: *height
+      height: *width

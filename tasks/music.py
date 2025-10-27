@@ -139,7 +139,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
         if not output.is_file():
             tasks.append(
                 logo_graphic(
-                    base.joinpath(f"background-{variant}.{suffix}"),
+                    output,
                     SvgenConfig(project="guild_background"),
                     variant,
                     fps,
@@ -148,8 +148,24 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     compose=animated_background_config,
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
-                    # need to get other animations in place (no opacity to
-                    # background) and re-assess
+                    filter_depth=4 * filter_depth,  # can be a bit flashy
+                )
+            )
+
+        # For shorts.
+        output = base.joinpath(f"background-{variant}-vertical.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                logo_graphic(
+                    output,
+                    SvgenConfig(project="guild_background"),
+                    variant + "-vertical",
+                    fps,
+                    height,
+                    width,
+                    compose=animated_background_config,
+                    frame_data=background_frame_data_meta,
+                    audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
                 )
             )

@@ -12,6 +12,7 @@ from runtimepy.net.arbiter.info import AppInfo
 from apothecary.gak.obs import (
     BORDER_PX,
     CROP_KWARGS,
+    DEFAULT_DPS,
     DEFAULT_HEALER,
     OPACITY,
     X_OFFSET,
@@ -24,6 +25,22 @@ from apothecary.obs.settings import VideoType
 MAX_SHORT_S = 180
 
 # pylint: disable=too-many-statements, too-many-locals
+
+
+async def instrumental_short(app: AppInfo) -> int:
+    """Record a YouTube short with OBS."""
+
+    del app
+
+    return 0
+
+
+async def vocals_short(app: AppInfo) -> int:
+    """Record a YouTube short with OBS."""
+
+    del app
+
+    return 0
 
 
 def fsleep(count: int) -> Iterator[ObsAction]:
@@ -269,32 +286,238 @@ async def healer_short(
 
         await film.conn.batch(*actions, sleep_frames(fps)[1])
 
-        # record then auto-scale to 4k with ffmpeg
-
     return 0
 
 
 async def dps_short(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
 
-    del app
+    async with obs_film(app, kind=VideoType.HALF_SHORT) as (
+        film,
+        asset_prefix,
+    ):
+        scene = "DPS Short"
+        await film.add_scene(scene, switch=True)
 
-    # intro/outro (16x9-circle-yellow)
+        main_sources = []
+        intro_sources: list[str] = []
 
-    return 0
+        # Main video.
+        source = f"{scene} Main"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{DEFAULT_DPS}.avi",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],
+        )
+        await film.set_transform(
+            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
+        )
+        main_sources.append(source)
 
+        # Border from game audio.
+        source = f"{scene} Game Border"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{DEFAULT_DPS}_yellow-half.webm",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        main_sources.append(source)
 
-async def instrumental_short(app: AppInfo) -> int:
-    """Record a YouTube short with OBS."""
+        music = app_videos_path(app).joinpath(
+            app.config_param("music", "", strict=True)
+        )
+        assert music.is_file(), music
+        prefix = f"{asset_prefix}{music.with_suffix('').name}"
 
-    del app
+        # Border from music.
+        source = f"{scene} Music Border"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{prefix}-half.webm",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+        )
+        intro_sources.append(source)
 
-    return 0
+        source = f"{scene} Audio Logo"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{DEFAULT_DPS}_circle-yellow.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        main_sources.append(source)
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            lock=True,
+            positionX=(1920 // 2) - (256 + BORDER_PX),
+            positionY=BORDER_PX,
+        )
 
+        source = f"{scene} Music Logo"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{prefix}-logo-circle-black.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionX=BORDER_PX,
+            positionY=BORDER_PX,
+            lock=True,
+        )
+        intro_sources.append(source)
 
-async def vocals_short(app: AppInfo) -> int:
-    """Record a YouTube short with OBS."""
+        # Music itself.
+        source = f"{scene} Music"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{music.name}",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],
+        )
+        intro_sources.append(source)
 
-    del app
+        # Health bar.
+        source = f"{scene} Health Bar"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{DEFAULT_DPS}.avi",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        main_sources.append(source)
+        await film.set_transform(
+            item_id, scene=scene, lock=True, positionX=X_OFFSET, **CROP_KWARGS
+        )
+        await film.create_source_filter(
+            "Opacity",
+            "color_filter_v2",
+            source=source,
+            opacity=OPACITY,
+        )
+
+        # Intro movie.
+        intro_source = "Intro Animation"
+        _, item_id = await film.create_input(
+            intro_source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}intro-16x9-circle-yellow.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
+        )
+
+        # Outro movie.
+        outro_source = "Outro Animation"
+        _, item_id = await film.create_input(
+            outro_source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}outro-16x9-circle-yellow.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
+        )
+
+        fps = app.config_param("fps", 0, strict=True)
+
+        # Pause and reset everything.
+        await film.pause_and_cursor(
+            fps, *main_sources, *intro_sources, outro_source, intro_source
+        )
+
+        # Load timings.
+        startup_frames = round(
+            app.config_param("startup_s", 0, strict=True) * fps
+        )
+        action_frames = app.config_param(
+            "intro_frames", 0, strict=True
+        ) + round(app.config_param("action_time_s", 0, strict=True) * fps)
+        outro_frames = app.config_param("outro_frames", 0, strict=True)
+
+        # Reduce action time and increase startup time until movie is within
+        # limit.
+        extra_startup_frames = 0
+        while action_frames + outro_frames > MAX_SHORT_S * fps:
+            extra_startup_frames += 1
+            action_frames -= 1
+
+        actions = [
+            sleep_frames(fps)[1],
+            # Play main sources (tied to game).
+            *(build_media_input_action(PLAY, name=x)[1] for x in main_sources),
+            # Start intro sources (music assets and intro movie).
+            *list(fsleep(startup_frames)),
+            *(
+                build_media_input_action(PLAY, name=x)[1]
+                for x in intro_sources
+            ),
+        ]
+
+        actions.extend(list(fsleep(extra_startup_frames)))
+        actions.append(build_media_input_action(PLAY, name=intro_source)[1])
+
+        with recording_scope(actions):
+            # Wait for full intro and main body.
+            actions.extend(list(fsleep(action_frames)))
+
+            # Play outro last.
+            actions.append(
+                build_media_input_action(PLAY, name=outro_source)[1]
+            )
+            actions.extend(list(fsleep(outro_frames)))
+
+        await film.conn.batch(*actions, sleep_frames(fps)[1])
 
     return 0
