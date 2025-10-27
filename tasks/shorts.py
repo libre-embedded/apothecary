@@ -6,9 +6,11 @@ A module implementing interfaces for recording YouTube shorts.
 from typing import Iterator
 
 # third-party
+from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
 
 # internal
+from apothecary.audio import stereo_chunks
 from apothecary.gak.obs import (
     BORDER_PX,
     CROP_KWARGS,
@@ -17,10 +19,16 @@ from apothecary.gak.obs import (
     OPACITY,
     X_OFFSET,
 )
-from apothecary.obs import ObsAction, build_media_input_action, sleep_frames
+from apothecary.obs import (
+    ObsAction,
+    ObsActions,
+    build_media_input_action,
+    sleep_frames,
+)
 from apothecary.obs.context import app_videos_path, obs_film, recording_scope
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
+from apothecary.obs.time import ObsActionBuilder
 
 MAX_SHORT_S = 180
 
@@ -30,7 +38,176 @@ MAX_SHORT_S = 180
 async def instrumental_short(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
 
-    del app
+    async with obs_film(app, kind=VideoType.FULL_SHORT) as (
+        film,
+        asset_prefix,
+    ):
+        scene = "Instrumental Short"
+        await film.add_scene(scene, switch=True)
+
+        sources = []
+
+        # Background.
+        source = f"{scene} Background"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}background-white-vertical.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
+            tracks=[],
+        )
+        sources.append(source)
+
+        corner_length = 512
+        canvas_height = 1920
+        canvas_width = 1080
+        color = "black"
+
+        # Drums (bottom).
+        source = f"{scene} Drums Left"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}drums-left-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=canvas_height - corner_length,
+            lock=True,
+        )
+        sources.append(source)
+        source = f"{scene} Drums Right"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}drums-right-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=canvas_height - corner_length,
+            positionX=canvas_width - corner_length,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Bass (upper-left).
+        source = f"{scene} Bass"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}bass-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
+            tracks=[],
+        )
+        sources.append(source)
+
+        # Treble (upper-right).
+        source = f"{scene} Keys"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}keys-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionX=canvas_width - corner_length,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Center.
+        source = f"{scene} Center"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}center-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=corner_length,
+            positionX=92,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Music.
+        track = "instrumental.wav"
+        source = f"{scene} Music"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{track}",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],
+        )
+        sources.append(source)
+
+        # Pause and reset everything.
+        fps = app.config_param("fps", 0, strict=True)
+        await film.pause_and_cursor(fps, *sources)
+
+        actions: ObsActions = []
+        with recording_scope(actions):
+            actions.extend(
+                [build_media_input_action(PLAY, name=x)[1] for x in sources]
+            )
+
+            # Sleep (for as long as the first track is).
+            with WaveReader.from_path(
+                app_videos_path(app).joinpath(track)
+            ) as reader:
+                actions.extend(
+                    ObsActionBuilder(fps).build(
+                        pad_to_s=len(list(stereo_chunks(reader, fps))) / fps
+                    )
+                )
+
+        # Record movie.
+        await film.conn.batch(
+            sleep_frames(fps)[1], *actions, sleep_frames(fps)[1]
+        )
 
     return 0
 
@@ -38,7 +215,176 @@ async def instrumental_short(app: AppInfo) -> int:
 async def vocals_short(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
 
-    del app
+    async with obs_film(app, kind=VideoType.FULL_SHORT) as (
+        film,
+        asset_prefix,
+    ):
+        scene = "Vocal Short"
+        await film.add_scene(scene, switch=True)
+
+        sources = []
+
+        # Background.
+        source = f"{scene} Background"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}background-black-vertical.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
+            tracks=[],
+        )
+        sources.append(source)
+
+        corner_length = 512
+        canvas_height = 1920
+        canvas_width = 1080
+        color = "white"
+
+        # Drums (bottom).
+        source = f"{scene} Drums Left"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}drums-left-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=canvas_height - corner_length,
+            lock=True,
+        )
+        sources.append(source)
+        source = f"{scene} Drums Right"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}drums-right-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=canvas_height - corner_length,
+            positionX=canvas_width - corner_length,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Bass (upper-left).
+        source = f"{scene} Bass"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}bass-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            lock=True,
+            tracks=[],
+        )
+        sources.append(source)
+
+        # Treble (upper-right).
+        source = f"{scene} Keys"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}keys-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionX=canvas_width - corner_length,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Center.
+        source = f"{scene} Center"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}center-{color}.webm",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=corner_length,
+            positionX=92,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Music.
+        track = "vocal_mix.wav"
+        source = f"{scene} Music"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}{track}",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],
+        )
+        sources.append(source)
+
+        # Pause and reset everything.
+        fps = app.config_param("fps", 0, strict=True)
+        await film.pause_and_cursor(fps, *sources)
+
+        actions: ObsActions = []
+        with recording_scope(actions):
+            actions.extend(
+                [build_media_input_action(PLAY, name=x)[1] for x in sources]
+            )
+
+            # Sleep (for as long as the first track is).
+            with WaveReader.from_path(
+                app_videos_path(app).joinpath(track)
+            ) as reader:
+                actions.extend(
+                    ObsActionBuilder(fps).build(
+                        pad_to_s=len(list(stereo_chunks(reader, fps))) / fps
+                    )
+                )
+
+        # Record movie.
+        await film.conn.batch(
+            sleep_frames(fps)[1], *actions, sleep_frames(fps)[1]
+        )
 
     return 0
 

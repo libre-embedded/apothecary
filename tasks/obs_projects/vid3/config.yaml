@@ -1,0 +1,4 @@
+---
+config:
+  videos_subdir: &slug vid3
+  asset_subdir: *slug

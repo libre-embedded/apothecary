@@ -1,0 +1,5 @@
+---
+includes:
+  - base.yaml
+  - vid3/actions.yaml
+  - vid3/config.yaml

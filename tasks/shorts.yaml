@@ -5,5 +5,5 @@ includes:
   - obs_websocket.yaml
 
 app:
-  # dps_short, vocals_short, healer_short
-  - tasks.shorts.instrumental_short
+  # dps_short, instrumental_short, healer_short
+  - tasks.shorts.vocals_short
