@@ -1,0 +1,83 @@
+"""
+A module implementing an OBS film interface as a managed context for
+runtimepy applications.
+"""
+
+# built-in
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
+from pathlib import Path
+from typing import AsyncIterator, Iterator
+
+# third-party
+from runtimepy.net.arbiter.info import AppInfo
+
+# internal
+from apothecary.obs import ObsActions, ObsWebsocketConnection, build_request
+from apothecary.obs.film import ObsFilm
+from apothecary.obs.settings import VideoType
+
+
+def app_videos_path(app: AppInfo) -> Path:
+    """Get path to videos."""
+
+    return Path(app.config_param("asset_unix", "", strict=True)).joinpath(
+        app.config_param("videos_subdir", "")
+    )
+
+
+@asynccontextmanager
+async def obs_film(
+    app: AppInfo, init: bool = True, kind: VideoType = None
+) -> AsyncIterator[tuple[ObsFilm, str]]:
+    """Create an OBS film instance as a managed context."""
+
+    conn = app.single(kind=ObsWebsocketConnection)
+
+    asset_prefix = app.config_param("asset_prefix", "", strict=True)
+    subdir = app.config_param("asset_subdir", "")
+    if subdir:
+        asset_prefix += f"{subdir}\\"
+
+    # Create recordings directory.
+    app_videos_path(app).joinpath("recordings").mkdir(
+        parents=True, exist_ok=True
+    )
+
+    async with AsyncExitStack() as stack:
+        film = ObsFilm(stack, conn)
+        if init:
+            await film.init()
+
+        if kind is not None:
+            assert init
+            await kind.apply(app, film)
+
+        # Set recording directory.
+        record_dir = (await film.conn.obs_request("GetRecordDirectory"))[
+            "recordDirectory"
+        ]
+        expected = asset_prefix + "recordings"
+        if record_dir != expected:
+            await film.conn.obs_request(
+                "SetRecordDirectory", data={"recordDirectory": expected}
+            )
+            app.logger.info("Set recording directory to '%s'.", expected)
+
+        yield film, asset_prefix
+
+
+@contextmanager
+def recording_scope(actions: ObsActions) -> Iterator[None]:
+    """
+    Add a recording scope to the beginning and end of an OBS actions list.
+    """
+
+    actions.append(build_request("StartRecord")[1])
+    yield
+    actions.extend(
+        [
+            build_request("GetStats")[1],
+            build_request("GetRecordStatus")[1],
+            build_request("StopRecord")[1],
+        ]
+    )

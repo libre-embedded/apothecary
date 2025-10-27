@@ -28,3 +28,9 @@ variants:
     data:
       stroke_width: 8
       color: gray
+
+  - name: gray-half
+    data:
+      width: *half
+      stroke_width: 8
+      color: gray

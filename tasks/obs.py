@@ -7,8 +7,8 @@ blob/master/docs/generated/protocol.md#enums
 
 # built-in
 import asyncio
-from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
-from typing import Any, AsyncIterator, Iterator, NamedTuple
+from contextlib import AsyncExitStack
+from typing import Any, NamedTuple
 
 # third-party
 from quasimoto.wave.reader import WaveReader
@@ -32,36 +32,11 @@ from apothecary.obs import (
     set_scene,
     sleep_frames,
 )
+from apothecary.obs.context import app_videos_path, obs_film, recording_scope
 from apothecary.obs.film import PAUSE, PLAY, RESTART, AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
-from tasks.intro import app_videos_path, generate_intro_outro
-
-
-@asynccontextmanager
-async def obs_film(
-    app: AppInfo, init: bool = True, kind: VideoType = None
-) -> AsyncIterator[tuple[ObsFilm, str]]:
-    """Create an OBS film instance as a managed context."""
-
-    conn = app.single(kind=ObsWebsocketConnection)
-
-    asset_prefix = app.config_param("asset_prefix", "", strict=True)
-    subdir = app.config_param("asset_subdir", "")
-    if subdir:
-        asset_prefix += f"{subdir}\\"
-
-    async with AsyncExitStack() as stack:
-        film = ObsFilm(stack, conn)
-        if init:
-            await film.init()
-
-        if kind is not None:
-            assert init
-            await kind.apply(app, film)
-
-        yield film, asset_prefix
-
+from tasks.intro import generate_intro_outro
 
 SCENES = {
     "Healer Full": setup_healer_scene,
@@ -257,23 +232,6 @@ async def add_music_logo_sources(
             )
 
     return intro_sources
-
-
-@contextmanager
-def recording_scope(actions: ObsActions) -> Iterator[None]:
-    """
-    Add a recording scope to the beginning and end of an OBS actions list.
-    """
-
-    actions.append(build_request("StartRecord")[1])
-    yield
-    actions.extend(
-        [
-            build_request("GetStats")[1],
-            build_request("GetRecordStatus")[1],
-            build_request("StopRecord")[1],
-        ]
-    )
 
 
 class WowFilmInfo(NamedTuple):

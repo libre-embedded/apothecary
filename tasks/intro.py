@@ -12,6 +12,7 @@ from runtimepy.net.arbiter.info import AppInfo
 
 # internal
 from apothecary.audio.sample import logo_graphic
+from apothecary.obs.context import app_videos_path
 from apothecary.svgen.animations import (
     FrameDataGenerator,
     intro_frame_data_meta,
@@ -20,14 +21,6 @@ from apothecary.svgen.animations import (
 )
 from apothecary.svgen.animations.text import compose_text
 from apothecary.svgen.config import SvgenConfig
-
-
-def app_videos_path(app: AppInfo) -> Path:
-    """Get path to videos."""
-
-    return Path(app.config_param("asset_unix", "", strict=True)).joinpath(
-        app.config_param("videos_subdir", "")
-    )
 
 
 def overlay_frame_data_meta(
