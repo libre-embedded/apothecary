@@ -3,6 +3,7 @@ includes:
   - base.yaml
   - vid2/actions.yaml
   - vid2/config.yaml
+  - healer_intro.yaml
 
 # make a movie that immediately switches to each available scene
 # config:

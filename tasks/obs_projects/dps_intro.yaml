@@ -1,0 +1,6 @@
+---
+config:
+  intro_scene: "DPS Full"
+  intro_variant: 16x9-circle-yellow
+  outro_scene: "Healer Full"
+  outro_variant: 16x9-circle

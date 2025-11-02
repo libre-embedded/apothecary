@@ -3,3 +3,4 @@ includes:
   - base.yaml
   - vid0/actions.yaml
   - vid0/config.yaml
+  - healer_intro.yaml

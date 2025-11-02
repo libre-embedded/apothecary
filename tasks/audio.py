@@ -71,6 +71,13 @@ SOURCES: dict[str, dict[str, VideoSource]] = {
             cosmic_logo_config,
             default_frame_data_meta,
         ),
+        "logo-alt": (
+            "guild",
+            "circle-yellow",
+            (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
+            cosmic_logo_config,
+            default_frame_data_meta,
+        ),
         "border-full": (
             "guild_animated_borders",
             "purple",
@@ -90,6 +97,13 @@ SOURCES: dict[str, dict[str, VideoSource]] = {
         "logo": (
             "guild",
             "circle-yellow",
+            (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
+            cosmic_logo_config,
+            default_frame_data_meta,
+        ),
+        "logo-alt": (
+            "guild",
+            "circle",
             (DEFAULT_LOGO_WIDTH, DEFAULT_LOGO_WIDTH),
             cosmic_logo_config,
             default_frame_data_meta,

@@ -8,5 +8,6 @@ app:
 
 config:
   sources:
+    # logo-alt - no use-case yet
     healer1: [logo]
     dps1: [logo]
