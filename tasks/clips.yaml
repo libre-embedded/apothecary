@@ -2,24 +2,13 @@
 includes:
   - common.yaml
   - obs_websocket.yaml
-  - current_project.yaml
+  - obs_projects/base.yaml  # doesn't currently use project workflow
 
 app:
   - tasks.clips.process
 
-structs:
-  - name: clips
-    factory: obs_clips
-
 config:
   clips:
-    # need a workflow that uses common overlay to do clip encapsulation
-    # (explicit frame numbers for these configs)
-    #
-    # need a way to watch the videos with the overlay up (just use obs)
-    #
-    # use 2nd touch screen for runtimepy gui for pause etc (need to re-wire
-    # ethernet on desk for this other pi)
     "2025-10-28_18-25-13":
       - "todo-todo"  # sniper clip at beginning (start at climb up)
       - "todo-todo"  # shotgun clip at end (start at cap point)
@@ -31,3 +20,15 @@ config:
       - "11:15-13:42"  # 2nd play of round
     "2025-10-28_20-29-44":
       - "todo-1:35"  # end when killstreak rocket hits
+
+structs:
+  - name: clips
+    factory: obs_clips
+    config:
+      buttons:
+        - key: app
+          icon: x-octagon
+          text: Exit
+          variant: danger
+          payload:
+            exit: true
