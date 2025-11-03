@@ -5,59 +5,45 @@ A module implementing intro video generating interfaces.
 # built-in
 import asyncio
 from pathlib import Path
-from typing import Any
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
 
 # internal
 from apothecary.audio.sample import logo_graphic
-from apothecary.obs.context import app_videos_path
+from apothecary.obs.context import app_common_path, app_videos_path
 from apothecary.svgen.animations import (
-    FrameDataGenerator,
     intro_frame_data_meta,
     outro_frame_data_meta,
     time_percent,
 )
-from apothecary.svgen.animations.text import compose_text
+from apothecary.svgen.animations.text import (
+    compose_text,
+    overlay_frame_data_meta,
+    overlay_frame_data_meta_no_percent,
+)
 from apothecary.svgen.config import SvgenConfig
 
 
-def overlay_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
+async def generate_common_overlay(app: AppInfo) -> int:
+    """Generate an overlay for generic video use."""
 
-    def frame_data(time_s: float, percent: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
+    suffix = app.config_param("animation_suffix", "", strict=True)
+    fps = app.config_param("fps", 0, strict=True)
 
-        if time_s == 0:
-            return {}
+    await logo_graphic(
+        app_common_path(app).joinpath(f"overlay.{suffix}"),
+        SvgenConfig(project="text"),
+        "frame_info_overlay",
+        fps,
+        app.config_param("canvas_width", 0, strict=True),
+        app.config_param("canvas_height", 0, strict=True),
+        compose=compose_text,
+        frame_data=overlay_frame_data_meta_no_percent,
+        raw=time_percent(fps, 60 * 10),  # 10 minutes
+    )
 
-        size = 32
-        x_pos = (width // 2) + (size // 2)
-        y_pos = height // 3
-
-        texts = []
-        for item in [
-            str(round(time_s * fps)),
-            f"{time_s:.3f}s",
-            f"{100*percent:.3f}%",
-        ]:
-            texts.append(
-                {
-                    "text": item,
-                    "x": x_pos,
-                    "y": y_pos,
-                    "color": "lime",
-                    "size": size,
-                }
-            )
-            y_pos += size
-
-        return {"text": texts, "opacity": 0.6}
-
-    return frame_data
+    return 0
 
 
 async def generate_overlay(app: AppInfo) -> int:

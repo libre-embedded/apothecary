@@ -1,0 +1,6 @@
+---
+includes:
+  - base.yaml
+  - vid6/actions.yaml
+  - vid6/config.yaml
+  - healer_intro.yaml

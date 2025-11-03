@@ -17,6 +17,14 @@ from apothecary.obs.film import ObsFilm
 from apothecary.obs.settings import VideoType
 
 
+def app_common_path(app: AppInfo) -> Path:
+    """Get path to shared video assets."""
+
+    path = Path(app.config_param("asset_unix", "", strict=True), "common")
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def app_videos_path(app: AppInfo) -> Path:
     """Get path to videos."""
 

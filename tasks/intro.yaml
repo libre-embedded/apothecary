@@ -4,6 +4,5 @@ includes:
   - current_project.yaml
 
 app:
-  # generate
-  # - tasks.intro.generate_overlay
-  - tasks.intro.generate
+  # generate_overlay, generate
+  - tasks.intro.generate_common_overlay
