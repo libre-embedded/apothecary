@@ -39,7 +39,7 @@ async def generate_common_overlay(app: AppInfo) -> int:
         app.config_param("canvas_height", 0, strict=True),
         compose=compose_text,
         frame_data=overlay_frame_data_meta_no_percent,
-        raw=time_percent(fps, 60 * 20),  # 20 minutes
+        raw=time_percent(fps, 60 * 30),  # 30 minutes
     )
 
     return 0
