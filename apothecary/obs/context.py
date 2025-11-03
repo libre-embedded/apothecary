@@ -17,20 +17,46 @@ from apothecary.obs.film import ObsFilm
 from apothecary.obs.settings import VideoType
 
 
-def app_common_path(app: AppInfo) -> Path:
+def app_common_path(app: AppInfo, *parts: str) -> Path:
     """Get path to shared video assets."""
 
     path = Path(app.config_param("asset_unix", "", strict=True), "common")
     path.mkdir(parents=True, exist_ok=True)
-    return path
+    return path.joinpath(*parts)
+
+
+def common_overlay_path(app: AppInfo) -> Path:
+    """Get the path to the shared overlay video."""
+    suffix = app.config_param("animation_suffix", "webm")
+    return app_common_path(app, f"overlay.{suffix}")
+
+
+def obs_asset_path(app: AppInfo, *parts: str) -> Path:
+    """Should be a local-disk path (not a network share)."""
+
+    return Path(app.config_param("asset_unix", "", strict=True)).joinpath(
+        *parts
+    )
 
 
 def app_videos_path(app: AppInfo) -> Path:
     """Get path to videos."""
 
-    return Path(app.config_param("asset_unix", "", strict=True)).joinpath(
-        app.config_param("videos_subdir", "")
-    )
+    return obs_asset_path(app, app.config_param("videos_subdir", ""))
+
+
+def app_windows_prefix(app: AppInfo, *parts: str) -> str:
+    """Get a Windows path string for OBS."""
+
+    asset_prefix = app.config_param("asset_prefix", "", strict=True)
+    subdir = app.config_param("asset_subdir", "")
+    if subdir:
+        asset_prefix += f"{subdir}\\"
+
+    for part in parts:
+        asset_prefix += f"{part}\\"
+
+    return asset_prefix
 
 
 @asynccontextmanager
@@ -40,11 +66,6 @@ async def obs_film(
     """Create an OBS film instance as a managed context."""
 
     conn = app.single(kind=ObsWebsocketConnection)
-
-    asset_prefix = app.config_param("asset_prefix", "", strict=True)
-    subdir = app.config_param("asset_subdir", "")
-    if subdir:
-        asset_prefix += f"{subdir}\\"
 
     # Create recordings directory.
     app_videos_path(app).joinpath("recordings").mkdir(
@@ -64,6 +85,7 @@ async def obs_film(
         record_dir = (await film.conn.obs_request("GetRecordDirectory"))[
             "recordDirectory"
         ]
+        asset_prefix = app_windows_prefix(app)
         expected = asset_prefix + "recordings"
         if record_dir != expected:
             await film.conn.obs_request(

@@ -11,7 +11,7 @@ from runtimepy.net.arbiter.info import AppInfo
 
 # internal
 from apothecary.audio.sample import logo_graphic
-from apothecary.obs.context import app_common_path, app_videos_path
+from apothecary.obs.context import app_videos_path, common_overlay_path
 from apothecary.svgen.animations import (
     intro_frame_data_meta,
     outro_frame_data_meta,
@@ -28,11 +28,10 @@ from apothecary.svgen.config import SvgenConfig
 async def generate_common_overlay(app: AppInfo) -> int:
     """Generate an overlay for generic video use."""
 
-    suffix = app.config_param("animation_suffix", "", strict=True)
     fps = app.config_param("fps", 0, strict=True)
 
     await logo_graphic(
-        app_common_path(app).joinpath(f"overlay.{suffix}"),
+        common_overlay_path(app),
         SvgenConfig(project="text"),
         "frame_info_overlay",
         fps,
