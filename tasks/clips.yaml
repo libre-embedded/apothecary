@@ -25,6 +25,8 @@ structs:
   - name: clips
     factory: obs_clips
     config:
+      # additional buttons to add:
+      #  - toggle (pause/play)
       buttons:
         - key: app
           icon: x-octagon

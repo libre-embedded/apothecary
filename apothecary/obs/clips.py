@@ -142,6 +142,14 @@ class ObsClips(RuntimeStruct):
 
         self._setup_async_commands(do_exit, play, pause, cursor, toggle)
 
+        async def clips_handler(payload: GenericStrDict) -> None:
+            """Handle a bus message."""
+
+            # handle button presses
+            del payload
+
+        BUS.register_ro("clips", clips_handler)
+
         self.cursor = Uint32()
         self.env.int_channel(
             "cursor", self.cursor, commandable=True, default=0
