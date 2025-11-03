@@ -8,3 +8,4 @@ factories:
   - {name: apothecary.obs.task.Obs}
   - {name: apothecary.gak.GakUi}
   - {name: apothecary.gamepad.Gamepad}
+  - {name: apothecary.obs.clips.ObsClips}

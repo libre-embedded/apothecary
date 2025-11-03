@@ -7,6 +7,10 @@ includes:
 app:
   - tasks.clips.process
 
+structs:
+  - name: clips
+    factory: obs_clips
+
 config:
   clips:
     # need a workflow that uses common overlay to do clip encapsulation
