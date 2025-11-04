@@ -10,6 +10,7 @@ from typing import Optional
 
 # third-party
 from runtimepy.channel.environment.base import FieldOrChannel
+from runtimepy.channel.environment.command.parser import ChannelCommand
 from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
 from runtimepy.primitives import Uint32
 from vcorelib.dict import GenericStrDict
@@ -42,6 +43,8 @@ class ClipCollector:
         )
 
         self.sources: dict[str, tuple[Path, str]] = {}
+        self.sources_list: list[str] = []
+        self.source_idx: int = 0
 
         # Process sources.
         for item in sorted(self.assets.iterdir()):
@@ -50,11 +53,40 @@ class ClipCollector:
                 item,
                 self.assets_windows + item.name,
             )
+            self.sources_list.append(key)
             if not hasattr(self, "current"):
                 self.current = key
 
         app.logger.info("%d video sources found.", len(self.sources))
         app.logger.info("Current source: %s.", self.current)
+
+    def next_source(self) -> bool:
+        """Go to the next source."""
+
+        result = False
+
+        new_idx = self.source_idx + 1
+        result = new_idx < len(self.sources_list)
+        if result:
+            self.source_idx = new_idx
+            self.current = self.sources_list[self.source_idx]
+            assert self.current in self.sources
+
+        return result
+
+    def prev_source(self) -> bool:
+        """Go to the next source."""
+
+        result = False
+
+        new_idx = self.source_idx - 1
+        result = new_idx >= 0
+        if result:
+            self.source_idx = new_idx
+            self.current = self.sources_list[self.source_idx]
+            assert self.current in self.sources
+
+        return result
 
     @property
     def current_windows(self) -> str:
@@ -73,6 +105,10 @@ def register_app_exit(event: asyncio.Event) -> None:
     BUS.register_ro("app", exit_handler)
 
 
+CURSOR_ERROR_MAX_MS = 50
+CURSOR_INCR_AMOUNT = 2150  # ~128 frame minimum it seems
+
+
 class ObsClips(RuntimeStruct):
     """A struct implementing garbage-collection interfaces."""
 
@@ -83,6 +119,34 @@ class ObsClips(RuntimeStruct):
     cursor: Uint32
     sources: list[str]
     playing: bool
+
+    async def pause(self) -> None:
+        """Pause media."""
+
+        await self.film.conn.batch(
+            *(build_media_input_action(PAUSE, name=x)[1] for x in self.sources)
+        )
+        self.playing = False
+
+        await self.update_cursor_info()
+
+    async def play(self) -> None:
+        """Resume playing of media."""
+
+        await self.update_cursor_info()
+
+        await self.film.conn.batch(
+            *(build_media_input_action(PLAY, name=x)[1] for x in self.sources)
+        )
+        self.playing = True
+
+    async def toggle(self) -> None:
+        """Toggle media playing state."""
+
+        if self.playing:
+            await self.pause()
+        else:
+            await self.play()
 
     def init_env(self) -> None:
         """Initialize this sample environment."""
@@ -104,49 +168,55 @@ class ObsClips(RuntimeStruct):
 
         async def play(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the exit signal."""
-
-            await self.update_cursor_info()
-
-            await self.film.conn.batch(
-                *(
-                    build_media_input_action(PLAY, name=x)[1]
-                    for x in self.sources
-                )
-            )
-            self.playing = True
+            await self.play()
 
         async def pause(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the exit signal."""
-
-            await self.film.conn.batch(
-                *(
-                    build_media_input_action(PAUSE, name=x)[1]
-                    for x in self.sources
-                )
-            )
-            self.playing = False
-
-            await self.update_cursor_info()
+            await self.pause()
 
         async def toggle(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the exit signal."""
-
-            if self.playing:
-                await pause(_, __)
-            else:
-                await play(_, __)
+            await self.toggle()
 
         async def cursor(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the cursor position."""
+
             await self.set_cursor()
+
+            error: int = self.env.value("overlay_cursor")  # type: ignore
+            cursor: int = self.env.value("cursor")  # type: ignore
+            error -= cursor
+
+            # Adjust cursor if necessary.
+            if abs(error) > CURSOR_ERROR_MAX_MS:
+                self.cursor.increment(error)
 
         self._setup_async_commands(do_exit, play, pause, cursor, toggle)
 
         async def clips_handler(payload: GenericStrDict) -> None:
             """Handle a bus message."""
 
-            # handle button presses
-            del payload
+            amount = CURSOR_INCR_AMOUNT  # could make this a command channel
+            current: int = self.env.value("clip_cursor")  # type: ignore
+
+            if payload.get("toggle"):
+                await self.toggle()
+
+            if payload.get("decrement"):
+                self.cursor.value = max(current - amount, 0)
+            elif payload.get("increment"):
+                self.cursor.value = current + amount
+
+            if payload.get("previous"):
+                if self.collector.prev_source():
+                    payload["reset"] = True
+            elif payload.get("next"):
+                if self.collector.next_source():
+                    payload["reset"] = True
+
+            if payload.get("reset"):
+                self.cursor.value = 0
+                await self.refresh_sources()
 
         BUS.register_ro("clips", clips_handler)
 
@@ -154,7 +224,30 @@ class ObsClips(RuntimeStruct):
         self.env.int_channel(
             "cursor", self.cursor, commandable=True, default=0
         )
+
+        def cursor_update(_: int, __: int) -> None:
+            """Run cursor command when the cursor primitive changes."""
+
+            # The async command processing mixin should have a method for doing
+            # this at some point.
+            self.outgoing_commands.put_nowait(
+                (
+                    Namespace(
+                        command=ChannelCommand.CUSTOM,
+                        force=False,
+                        remote=False,
+                        env="default",
+                        channel="cursor",
+                        extra=[],
+                    ),
+                    None,
+                )
+            )
+
+        self.cursor.register_callback(cursor_update)
+
         self.env.int_channel("clip_cursor", Uint32())
+        self.env.int_channel("clip_duration", Uint32())
         self.env.int_channel("overlay_cursor", Uint32())
 
     async def async_init_env(self) -> None:
@@ -162,6 +255,19 @@ class ObsClips(RuntimeStruct):
 
         await self.film.init()
         await self.film.add_scene("clips", switch=True)
+        await self.refresh_sources()
+
+    async def refresh_sources(self) -> None:
+        """Add video sources to the scene based on the current clip."""
+
+        # Remove possible existing inputs.
+        for source in [*self.sources, "text"]:
+            await self.film.conn.obs_request(
+                "RemoveInput", data={"inputName": source}
+            )
+
+        # Avoid race.
+        await asyncio.sleep(0.5)
 
         await self.film.create_input(
             "clip",
@@ -187,6 +293,25 @@ class ObsClips(RuntimeStruct):
             tracks=[],
             lock=True,
         )
+        _, item_id = await self.film.create_input(
+            "text",
+            "text_gdiplus_v3",
+            scene="clips",
+            mute=True,
+            tracks=[],
+            color=4278255360,
+            font={
+                "face": "Cascadia Code",
+                "flags": 0,
+                "size": 48,
+                "style": "Regular",
+            },
+            opacity=60,
+            text=self.collector.current,
+        )
+        await self.film.set_transform(
+            item_id, scene="clips", positionX=32, positionY=32, lock=True
+        )
 
         await self.set_cursor()
 
@@ -197,6 +322,8 @@ class ObsClips(RuntimeStruct):
             "GetMediaInputStatus", data={"inputName": "clip"}
         )
         self.env.set("clip_cursor", data["mediaCursor"])
+        self.env.set("clip_duration", data["mediaDuration"])
+
         data = await self.film.conn.obs_request(
             "GetMediaInputStatus", data={"inputName": "overlay"}
         )
@@ -206,10 +333,11 @@ class ObsClips(RuntimeStruct):
         """Set the cursor position."""
 
         # Try to always seek forward.
-        await self.film.pause_and_cursor(0, *self.sources)
+        await self.film.pause_and_cursor(1, *self.sources)
+        self.playing = False
         val = self.cursor.value  # pylint: disable=no-member
         if val > 0:
-            await self.film.pause_and_cursor(0, *self.sources, cursor=val)
+            await self.film.pause_and_cursor(1, *self.sources, cursor=val)
 
         await self.update_cursor_info()
 

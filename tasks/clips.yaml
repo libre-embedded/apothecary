@@ -4,9 +4,6 @@ includes:
   - obs_websocket.yaml
   - obs_projects/base.yaml  # doesn't currently use project workflow
 
-app:
-  - tasks.clips.process
-
 config:
   clips:
     "2025-10-28_18-25-13":
@@ -21,13 +18,54 @@ config:
     "2025-10-28_20-29-44":
       - "todo-1:35"  # end when killstreak rocket hits
 
+app:
+  - tasks.clips.viewer
 structs:
   - name: clips
     factory: obs_clips
     config:
-      # additional buttons to add:
-      #  - toggle (pause/play)
+      markdown: |
+        # Clip Viewer
+
+        For workflows that require gathering sub clips.
       buttons:
+        - key: clips
+          icon: play
+          text: Toggle
+          variant: success
+          payload:
+            toggle: true
+        - key: clips
+          icon: rewind
+          text: Decrement
+          variant: primary
+          payload:
+            decrement: true
+        - key: clips
+          icon: fast-forward
+          text: Increment
+          variant: primary
+          payload:
+            increment: true
+        - key: clips
+          icon: skip-backward
+          text: Previous
+          variant: secondary
+          payload:
+            previous: true
+        - key: clips
+          icon: skip-forward
+          text: Next
+          variant: secondary
+          payload:
+            next: true
+        - key: clips
+          icon: arrow-repeat
+          text: Reset
+          variant: warning
+          payload:
+            reset: true
+
         - key: app
           icon: x-octagon
           text: Exit
