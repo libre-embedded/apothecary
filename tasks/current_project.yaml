@@ -7,12 +7,12 @@
 #  - vid4: intro/outro + encapsulation
 #  - vid5: intro/outro + encapsulation
 #  - vid6: intro/outro + encapsulation
-#  - vid7: base animations
-#  - vid8: base animations
-#  - vid9: base animations
-#  - vid10: base animations
-#  - vid11: base animations
+#  - vid7: intro/outro + encapsulation
+#  - vid8: intro/outro + encapsulation
+#  - vid9: intro/outro + encapsulation
+#  - vid10: intro/outro + encapsulation
+#  - vid11: intro/outro + encapsulation
 #
 # cod: need to parse into clips
 includes:
-  - obs_projects/vid7.yaml
+  - obs_projects/vid3.yaml
