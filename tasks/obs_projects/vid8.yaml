@@ -1,0 +1,6 @@
+---
+includes:
+  - base.yaml
+  - vid8/actions.yaml
+  - vid8/config.yaml
+  - healer_intro.yaml
