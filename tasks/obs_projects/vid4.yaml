@@ -1,4 +1,5 @@
 ---
+# needs transition configs + music
 includes:
   - base.yaml
   - vid4/actions.yaml
