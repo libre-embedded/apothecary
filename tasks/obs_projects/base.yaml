@@ -40,5 +40,5 @@ config:
   intro_project: &project guild
   logo_project: *project
 
-  intro_linger_s: &linger 0.05  # 3 frames?
-  outro_linger_s: *linger
+  intro_linger_s: 0.05
+  outro_linger_s: 0.2

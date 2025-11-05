@@ -12,8 +12,8 @@ includes:
 
 app:
   # - update_protocol, obs_requests, dev, play_demo, setup_scenes, info
-  # - tasks.obs.prod  # info
-  - tasks.obs.record_manual  # record_song
+  - tasks.obs.prod  # info
+  # - tasks.obs.record_manual  # record_song
   # - tasks.obs.quad
   # need to split workflow up:
   #   * record intro movie (ends exactly when intro ends)
