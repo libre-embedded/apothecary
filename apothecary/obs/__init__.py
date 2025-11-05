@@ -51,8 +51,12 @@ def build_request(
     return ident, msg
 
 
+MAX_SLEEP_FRAMES = 10000
+
+
 def sleep_frames(count: int = 1) -> tuple[str, ObsAction]:
     """Build a request to sleep for some number of frames."""
+    assert count <= MAX_SLEEP_FRAMES, count
     return build_request("Sleep", {"sleepFrames": count})
 
 

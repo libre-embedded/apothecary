@@ -25,6 +25,7 @@ from apothecary.gak.obs import (
     setup_healer_scene,
 )
 from apothecary.obs import (
+    MAX_SLEEP_FRAMES,
     ObsActions,
     ObsWebsocketConnection,
     build_media_input_action,
@@ -430,20 +431,184 @@ async def intro_outro(
     return 0
 
 
+# pylint: disable=too-many-locals,too-many-statements,too-many-branches
 async def build_quad(app: AppInfo) -> int:
     """Build multi-view movie for transition workflow."""
 
+    scenes = ["Healer Full", "H/D", "DPS Full", "D/H"]
+
     # Create quadrant movies.
-    for scene in ["Healer Full", "H/D", "DPS Full", "D/H"]:
+    for scene in scenes:
         assert await prod_base(app, [scene], True, False, True, False) == 0
         await asyncio.sleep(0.5)
 
-    # configure for 4k
+    recordings_dir = app_videos_path(app).joinpath("recordings")
+
+    async with obs_film(app, kind=VideoType.FOURK) as (film, asset_prefix):
+        scene = "build_quad"
+        await film.add_scene(scene, switch=True)
+
+        # Get latest 4 recordings.
+        recordings = list(sorted(recordings_dir.iterdir()))[-4:]
+
+        text_kwargs = {
+            "color": 4278255360,
+            "opacity": 80,
+            "mute": True,
+            "tracks": [],
+            "font": {
+                "face": "Cascadia Code",
+                "flags": 0,
+                "size": 48,
+                "style": "Regular",
+            },
+            "scene": scene,
+        }
+        text_x = 16 + 512 + 64
+        text_y = 16
+
+        # Add sources.
+        idx = 0
+        await film.create_input(
+            scenes[idx],
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}recordings\\{recordings[idx].name}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            lock=True,
+            tracks=[],
+            mute=True,
+        )
+        _, item_id = await film.create_input(
+            f"{scenes[idx]} text",
+            "text_gdiplus_v3",
+            text=scenes[idx],
+            **text_kwargs,  # type: ignore
+        )
+        await film.set_transform(
+            item_id, scene=scene, positionX=text_x, positionY=text_y, lock=True
+        )
+        idx = 1
+        _, item_id = await film.create_input(
+            scenes[idx],
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}recordings\\{recordings[idx].name}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],  # use this audio
+        )
+        await film.set_transform(
+            item_id, scene=scene, positionX=0, positionY=1080, lock=True
+        )
+        _, item_id = await film.create_input(
+            f"{scenes[idx]} text",
+            "text_gdiplus_v3",
+            text=scenes[idx],
+            **text_kwargs,  # type: ignore
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionX=text_x,
+            positionY=text_y + 1080,
+            lock=True,
+        )
+        idx = 2
+        _, item_id = await film.create_input(
+            scenes[idx],
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}recordings\\{recordings[idx].name}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        await film.set_transform(
+            item_id, scene=scene, positionX=1920, positionY=1080, lock=True
+        )
+        _, item_id = await film.create_input(
+            f"{scenes[idx]} text",
+            "text_gdiplus_v3",
+            text=scenes[idx],
+            **text_kwargs,  # type: ignore
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionX=text_x + 1920,
+            positionY=text_y + 1080,
+            lock=True,
+        )
+        idx = 3
+        _, item_id = await film.create_input(
+            scenes[idx],
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}recordings\\{recordings[idx].name}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        await film.set_transform(
+            item_id, scene=scene, positionX=1920, positionY=0, lock=True
+        )
+        _, item_id = await film.create_input(
+            f"{scenes[idx]} text",
+            "text_gdiplus_v3",
+            text=scenes[idx],
+            **text_kwargs,  # type: ignore
+        )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionX=text_x + 1920,
+            positionY=text_y,
+            lock=True,
+        )
+
+        # Pause and reset everything.
+        fps = app.config_param("fps", 0, strict=True)
+        await film.pause_and_cursor(fps, *scenes)
+
+        actions: ObsActions = []
+        with recording_scope(actions):
+            # Un-pause everything.
+            actions.extend(
+                [build_media_input_action(PLAY, name=x)[1] for x in scenes]
+            )
+
+            # Sleep for action duration.
+            sleep_count = int(
+                app.config_param("action_time_s", 0, strict=True) * fps
+            )
+            while sleep_count > 0:
+                iteration = min(sleep_count, MAX_SLEEP_FRAMES)
+                actions.append(sleep_frames(iteration)[1])
+                sleep_count -= iteration
+
+        await film.conn.batch(*actions)
+        film.conn.log_stats()
+
+        # Remove intermediates.
+        for path in recordings:
+            path.unlink()
+        await asyncio.sleep(0.1)
+
+        # Move quad view file to base directory.
+        final = list(sorted(recordings_dir.iterdir()))[-1]
+        final.rename(final.joinpath("..", f"quad_view{final.suffix}"))
 
     return 0
 
 
-# pylint: disable=too-many-locals,too-many-statements,too-many-branches
 async def prod_base(
     app: AppInfo,
     linear_actions: list[str | float | int],

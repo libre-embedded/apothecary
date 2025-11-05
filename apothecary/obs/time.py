@@ -8,6 +8,7 @@ from apothecary.generated.enums.obs_media_input_action import (
     ObsMediaInputAction,
 )
 from apothecary.obs import (
+    MAX_SLEEP_FRAMES,
     ObsActions,
     build_media_input_action,
     set_scene,
@@ -73,7 +74,7 @@ class ObsActionBuilder:
         """Add a sleep action."""
 
         while frames > 0:
-            iteration = min(frames, 10000)
+            iteration = min(frames, MAX_SLEEP_FRAMES)
             self._actions.append(sleep_frames(iteration)[1])
             frames -= iteration
             self.frame_index += iteration
