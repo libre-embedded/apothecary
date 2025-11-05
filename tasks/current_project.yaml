@@ -3,7 +3,7 @@
 #  - need to generate a single common 10-minute 1920x1080 overlay
 #
 # wow:
-#  - vid3: intro/outro + encapsulation
+#  - vid3: needs quad view for transition workflow
 #  - vid4: intro/outro + encapsulation
 #  - vid5: intro/outro + encapsulation
 #  - vid6: intro/outro + encapsulation
