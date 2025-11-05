@@ -1,7 +1,6 @@
 ---
 config:
   action_time_s: 369
-  overlay: false
   actions:
     - "D/H"
     - 4

@@ -430,11 +430,29 @@ async def intro_outro(
     return 0
 
 
+async def build_quad(app: AppInfo) -> int:
+    """Build multi-view movie for transition workflow."""
+
+    # Create quadrant movies.
+    for scene in ["Healer Full", "H/D", "DPS Full", "D/H"]:
+        assert await prod_base(app, [scene], True, False, True, False) == 0
+        await asyncio.sleep(0.5)
+
+    # configure for 4k
+
+    return 0
+
+
 # pylint: disable=too-many-locals,too-many-statements,too-many-branches
-async def prod(
+async def prod_base(
     app: AppInfo,
+    linear_actions: list[str | float | int],
+    overlay: bool,
+    do_intro: bool,
+    do_transitions: bool,
+    do_outro: bool,
 ) -> int:
-    """An application for producing OBS films."""
+    """Base interface for production recording tasks."""
 
     intro_frames = app.config_param("intro_frames", 0)
     outro_frames = app.config_param("outro_frames", 0)
@@ -515,14 +533,14 @@ async def prod(
         # Add overlay.
         builder = ObsActionBuilder(fps)
         overlay_sources = []
-        if app.config_param("overlay", False):
+        if overlay:
             for name, method in SCENES.items():
                 source = f"{name} Overlay"
                 await film.create_input(
                     source,
                     "ffmpeg_source",
                     scene=name,
-                    local_file=f"{asset_prefix}overlay.{suffix}",
+                    local_file=f"{asset_prefix}..\\common\\overlay.{suffix}",
                     restart_on_activate=False,
                     pause=True,
                     hw_decode=True,
@@ -538,13 +556,7 @@ async def prod(
         )
 
         # Load all linear actions.
-        builder.linear(
-            *app.config_param(  # type: ignore
-                "actions",
-                [0, ""],
-                strict=True,
-            )
-        )
+        builder.linear(*linear_actions)
         builder.transitions.update(app.config_param("frame_actions", {}))
 
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
@@ -593,9 +605,9 @@ async def prod(
                 outro_source,
                 outro_frames,
                 app.config_param("action_time_s", 0),
-                do_intro=app.config_param("do_intro", True),
-                do_transitions=app.config_param("do_transitions", True),
-                do_outro=app.config_param("do_outro", True),
+                do_intro=do_intro,
+                do_transitions=do_transitions,
+                do_outro=do_outro,
             ).actions(builder, all_actions)
             await film.conn.batch(*all_actions, sleep_frames(inter)[1])
             film.conn.log_stats()
@@ -609,6 +621,19 @@ async def prod(
     )
 
     return 0
+
+
+async def prod(app: AppInfo) -> int:
+    """An application for producing OBS films."""
+
+    return await prod_base(
+        app,
+        app.config_param("actions", [0, ""], strict=True),
+        False,  # should never use overlay here
+        app.config_param("do_intro", True),
+        app.config_param("do_transitions", True),
+        app.config_param("do_outro", True),
+    )
 
 
 async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals

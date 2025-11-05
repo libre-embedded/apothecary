@@ -305,7 +305,8 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         self, kind: str, handler: Callable[[str, dict[str, Any]], None]
     ) -> None:
         """Register an event handler."""
-        assert kind not in self.event_handlers, kind
+
+        # assert kind not in self.event_handlers, kind
         self.event_handlers[kind] = handler
 
     def handle_event(self, kind: str, data: dict[str, Any]) -> None:

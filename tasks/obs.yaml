@@ -5,14 +5,13 @@ includes:
   - obs_websocket.yaml
 
 # video name ideas:
-# * When it is On Sight
 # * When they mask up... coming for your ice
 # * When they bare face...
-# * please categorize this as holystep
 
 app:
   # - update_protocol, obs_requests, dev, play_demo, setup_scenes, info
-  - tasks.obs.prod  # info
+  - tasks.obs.build_quad
+  # - tasks.obs.prod  # info
   # - tasks.obs.record_manual  # record_song
   # - tasks.obs.quad
   # need to split workflow up:
@@ -24,10 +23,4 @@ app:
   # the two animated logos and with ~50-75% opacity
 
 config:
-  # getting D/H and H/D cropped + opaque healthbars done
   init_only: false
-
-  # transitions only
-  # do_intro: false
-  # do_transitions: true
-  # do_outro: false

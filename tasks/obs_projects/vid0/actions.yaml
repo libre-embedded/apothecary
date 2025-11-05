@@ -1,7 +1,6 @@
 ---
 config:
   action_time_s: 123
-  overlay: false
   actions:
     # show both pov for hunt
     - "D/H"

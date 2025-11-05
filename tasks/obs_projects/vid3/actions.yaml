@@ -1,7 +1,5 @@
 ---
 config:
   action_time_s: 130
-  # overlay: false
-  actions:
-    - "D/H"  # sets initial scene after intro
+  actions: ["D/H"]  # sets initial scene after intro
   frame_actions: {}
