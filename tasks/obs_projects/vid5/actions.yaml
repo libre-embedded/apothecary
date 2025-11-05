@@ -1,6 +1,5 @@
 ---
 config:
-  # action_time_s: 180
-  actions:
-    - "D/H"  # sets initial scene after intro
+  action_time_s: 270
+  actions: ["D/H"]  # sets initial scene after intro
   frame_actions: {}

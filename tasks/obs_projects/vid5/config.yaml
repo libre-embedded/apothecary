@@ -3,11 +3,14 @@ config:
   videos_subdir: &slug vid5
   asset_subdir: *slug
 
-  # startup_s: 2
-  # intro_duration_s: 8
-  # intro_frames: 484
+  # do_intro: false
+  # do_transitions: false
+  # do_outro: false
 
-  # outro_duration_s: 6
-  # outro_frames: 373
+  startup_s: 15
+  intro_duration_s: 4
+  intro_frames: 244
+  outro_duration_s: 14
+  outro_frames: 853
 
   # music: vid2.wav
