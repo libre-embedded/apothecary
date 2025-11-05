@@ -440,7 +440,7 @@ async def build_quad(app: AppInfo) -> int:
     # Create quadrant movies.
     for scene in scenes:
         assert await prod_base(app, [scene], True, False, True, False) == 0
-        await asyncio.sleep(0.5)
+        await asyncio.sleep(1.0)
 
     recordings_dir = app_videos_path(app).joinpath("recordings")
 
