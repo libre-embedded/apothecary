@@ -598,13 +598,12 @@ async def build_quad(app: AppInfo) -> int:
         film.conn.log_stats()
 
         # Remove intermediates.
-        for path in recordings:
-            path.unlink()
-        await asyncio.sleep(0.1)
-
+        # for path in recordings:
+        #     path.unlink()
+        # await asyncio.sleep(0.1)
         # Move quad view file to base directory.
-        final = list(sorted(recordings_dir.iterdir()))[-1]
-        final.rename(final.joinpath("..", f"quad_view{final.suffix}"))
+        # final = list(sorted(recordings_dir.iterdir()))[-1]
+        # final.rename(final.joinpath("..", f"quad_view{final.suffix}"))
 
     return 0
 
