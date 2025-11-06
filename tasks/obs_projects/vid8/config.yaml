@@ -6,7 +6,7 @@ config:
   startup_s: 21
   intro_duration_s: 7
   intro_frames: 424
-  outro_duration_s: 23
-  outro_frames: 1213
+  outro_duration_s: 21
+  outro_frames: 1273
 
   # music: vid2.wav
