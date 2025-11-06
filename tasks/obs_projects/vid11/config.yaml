@@ -3,11 +3,10 @@ config:
   videos_subdir: &slug vid11
   asset_subdir: *slug
 
-  # startup_s: 2
-  # intro_duration_s: 8
-  # intro_frames: 484
-
-  # outro_duration_s: 6
-  # outro_frames: 373
+  startup_s: 19
+  intro_duration_s: 18
+  intro_frames: 1084
+  outro_duration_s: 12
+  outro_frames: 733
 
   # music: vid2.wav
