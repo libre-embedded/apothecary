@@ -3,8 +3,8 @@
 #  - need to generate a single common 10-minute 1920x1080 overlay
 #
 # wow:
-#  - vid3: ready for transitions
-#  - vid4: ready for transitions
+#  - vid3: ready for music
+#  - vid4: ready for music
 #  - vid5: ready for transitions
 #  - vid6: ready for transitions
 #  - vid7: ready for transitions
@@ -15,4 +15,4 @@
 #
 # cod: need to parse into clips
 includes:
-  - obs_projects/vid3.yaml
+  - obs_projects/vid5.yaml

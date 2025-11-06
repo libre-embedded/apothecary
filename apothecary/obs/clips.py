@@ -24,6 +24,7 @@ from apothecary.obs.context import (
     obs_asset_path,
 )
 from apothecary.obs.film import PAUSE, PLAY, AudioMonitorType, ObsFilm
+from apothecary.obs.settings import VideoType
 
 
 class ClipCollector:
@@ -159,6 +160,7 @@ class ObsClips(RuntimeStruct):
         self.film = ObsFilm(
             self.app.stack, self.app.single(kind=ObsWebsocketConnection)
         )
+
         self.fps = self.app.config_param("fps", 0, strict=True)
         self.playing = False
 
@@ -256,6 +258,11 @@ class ObsClips(RuntimeStruct):
         """Initialize this environment."""
 
         await self.film.init()
+
+        # make this config driven
+        kind = VideoType.FOURK
+        await kind.apply(self.app, self.film)
+
         await self.film.add_scene("clips", switch=True)
         await self.refresh_sources()
 
