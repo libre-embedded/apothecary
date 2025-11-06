@@ -9,10 +9,10 @@
 #  - vid6: ready for music
 #  - vid7: ready for music
 #  - vid8: ready for music
-#  - vid9: ready for transitions
+#  - vid9: ready for music
 #  - vid10: ready for transitions
 #  - vid11: ready for transitions
 #
 # cod: need to parse into clips
 includes:
-  - obs_projects/vid9.yaml
+  - obs_projects/vid10.yaml
