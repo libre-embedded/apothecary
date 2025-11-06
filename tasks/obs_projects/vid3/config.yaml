@@ -3,7 +3,7 @@ config:
   videos_subdir: &slug vid3
   asset_subdir: *slug
 
-  # music: vid2.wav
+  music: vid03.wav
 
   startup_s: 15
   intro_duration_s: 8
