@@ -151,7 +151,9 @@ class ObsClips(RuntimeStruct):
     def init_env(self) -> None:
         """Initialize this sample environment."""
 
-        self.collector = ClipCollector(self.app, "cod", "raw")
+        self.collector = ClipCollector(
+            self.app, *self.config.get("path", ["cod", "raw"])  # type: ignore
+        )
         self.exit = asyncio.Event()
         register_app_exit(self.exit)
         self.film = ObsFilm(

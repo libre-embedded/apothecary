@@ -24,6 +24,7 @@ structs:
   - name: clips
     factory: obs_clips
     config:
+      path: [wow, quads]
       markdown: |
         # Clip Viewer
 
