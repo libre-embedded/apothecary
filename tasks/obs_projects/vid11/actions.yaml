@@ -1,5 +1,33 @@
 ---
 config:
   action_time_s: 262
-  actions: ["D/H"]  # sets initial scene after intro
-  frame_actions: {}
+  actions: ["DPS Full"]  # sets initial scene after intro
+  frame_actions:
+    346: "D/H"
+    510: "H/D"
+    712: "Healer Full"
+    1140: "DPS Full"
+    1680: "H/D"
+    1844: "D/H"
+    2286: "Healer Full"
+    3103: "D/H"
+    3936: "Healer Full"
+    4551: "DPS Full"
+    5060: "Healer Full"
+    5263: "D/H"
+    5876: "H/D"
+    6458: "DPS Full"
+    6975: "Healer Full"
+    7290: "H/D"
+    8066: "Healer Full"
+    8730: "DPS Full"
+    9079: "H/D"
+    9728: "Healer Full"
+    10486: "DPS Full"
+    11784: "H/D"
+    12003: "Healer Full"
+    13024: "DPS Full"
+    13708: "D/H"
+    13937: "H/D"
+    14673: "Healer Full"
+    15092: "DPS Full"
