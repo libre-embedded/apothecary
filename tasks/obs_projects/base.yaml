@@ -24,8 +24,8 @@ config:
   #   1: DPS Full
 
   # "Z:\\wow\\" perf garbage
-  asset_prefix: "C:\\Users\\vaugh\\Videos\\"
-  asset_unix: /mnt/c/Users/vaugh/Videos
+  asset_prefix: "B:\\Videos\\"
+  asset_unix: /mnt/b/Videos
 
   fps: 60
   canvas_width: 1920
