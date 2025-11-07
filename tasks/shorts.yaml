@@ -6,5 +6,6 @@ includes:
 
 app:
   # dps_short, instrumental_short, healer_short, vocals_short
-  - tasks.shorts.dps_short
+  # need to add a sleep between
+  # - tasks.shorts.dps_short
   - tasks.shorts.healer_short
