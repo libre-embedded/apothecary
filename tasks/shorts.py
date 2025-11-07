@@ -2,9 +2,6 @@
 A module implementing interfaces for recording YouTube shorts.
 """
 
-# built-in
-from typing import Iterator
-
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
@@ -20,9 +17,9 @@ from apothecary.gak.obs import (
     X_OFFSET,
 )
 from apothecary.obs import (
-    ObsAction,
     ObsActions,
     build_media_input_action,
+    fsleep,
     sleep_frames,
 )
 from apothecary.obs.context import app_videos_path, obs_film, recording_scope
@@ -387,16 +384,6 @@ async def vocals_short(app: AppInfo) -> int:
         )
 
     return 0
-
-
-def fsleep(count: int) -> Iterator[ObsAction]:
-    """Add sleep actions."""
-
-    if count:
-        while count:
-            actual = min(count, 10000)
-            yield sleep_frames(actual)[1]
-            count -= actual
 
 
 async def healer_short(

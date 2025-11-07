@@ -9,7 +9,7 @@ from argparse import Namespace
 import asyncio
 from json import dumps, loads
 import logging
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterator, Optional
 from uuid import uuid4
 
 # third-party
@@ -58,6 +58,16 @@ def sleep_frames(count: int = 1) -> tuple[str, ObsAction]:
     """Build a request to sleep for some number of frames."""
     assert count <= MAX_SLEEP_FRAMES, count
     return build_request("Sleep", {"sleepFrames": count})
+
+
+def fsleep(count: int) -> Iterator[ObsAction]:
+    """Add sleep actions."""
+
+    if count:
+        while count:
+            actual = min(count, 10000)
+            yield sleep_frames(actual)[1]
+            count -= actual
 
 
 def set_scene(name: str) -> tuple[str, ObsAction]:
