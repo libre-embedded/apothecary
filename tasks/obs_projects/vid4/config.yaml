@@ -9,4 +9,5 @@ config:
   outro_duration_s: 4
   outro_frames: 253
 
-  # music: vid2.wav
+  # has 'drums' and 'keys' separate as well
+  music: main.wav
