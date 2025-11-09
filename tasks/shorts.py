@@ -32,14 +32,14 @@ MAX_SHORT_S = 180
 # pylint: disable=too-many-statements, too-many-locals
 
 
-async def instrumental_short(app: AppInfo) -> int:
+async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
     """Record a YouTube short with OBS."""
 
-    async with obs_film(app, kind=VideoType.FULL_SHORT) as (
-        film,
-        asset_prefix,
-    ):
-        scene = "Instrumental Short"
+    async with obs_film(app, kind=kind) as (film, asset_prefix):
+        canvas_width, canvas_height = kind.width_height(app)
+        is_portrait = canvas_height > canvas_width
+
+        scene = f"Instrumental {'Short' if is_portrait else 'Video'}"
         await film.add_scene(scene, switch=True)
 
         sources = []
@@ -50,7 +50,8 @@ async def instrumental_short(app: AppInfo) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}background-white-vertical.webm",
+            local_file=f"{asset_prefix}background-white"
+            f"{'-vertical' if is_portrait else ''}.webm",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -61,8 +62,7 @@ async def instrumental_short(app: AppInfo) -> int:
         sources.append(source)
 
         corner_length = 512
-        canvas_height = 1920
-        canvas_width = 1080
+        center_length = max(canvas_height, canvas_width) - (2 * corner_length)
         color = "black"
 
         # Drums (bottom).
@@ -159,8 +159,16 @@ async def instrumental_short(app: AppInfo) -> int:
         await film.set_transform(
             item_id,
             scene=scene,
-            positionY=corner_length,
-            positionX=92,
+            positionY=(
+                corner_length
+                if is_portrait
+                else (canvas_height - center_length) // 2
+            ),
+            positionX=(
+                (canvas_width - center_length) // 2
+                if is_portrait
+                else corner_length
+            ),
             lock=True,
         )
         sources.append(source)
@@ -195,10 +203,10 @@ async def instrumental_short(app: AppInfo) -> int:
             with WaveReader.from_path(
                 app_videos_path(app).joinpath(track)
             ) as reader:
+                duration_s = len(list(stereo_chunks(reader, fps))) / fps
+                assert not is_portrait or duration_s <= MAX_SHORT_S
                 actions.extend(
-                    ObsActionBuilder(fps).build(
-                        pad_to_s=len(list(stereo_chunks(reader, fps))) / fps
-                    )
+                    ObsActionBuilder(fps).build(pad_to_s=duration_s)
                 )
 
         # Record movie.
@@ -209,14 +217,24 @@ async def instrumental_short(app: AppInfo) -> int:
     return 0
 
 
-async def vocals_short(app: AppInfo) -> int:
+async def instrumental_short(app: AppInfo) -> int:
+    """Record a YouTube short with OBS."""
+    return await instrumental_base(app, VideoType.FULL_SHORT)
+
+
+async def instrumental_full(app: AppInfo) -> int:
+    """Record a YouTube short with OBS."""
+    return await instrumental_base(app, VideoType.STANDARD)
+
+
+async def vocals_base(app: AppInfo, kind: VideoType) -> int:
     """Record a YouTube short with OBS."""
 
-    async with obs_film(app, kind=VideoType.FULL_SHORT) as (
-        film,
-        asset_prefix,
-    ):
-        scene = "Vocal Short"
+    async with obs_film(app, kind=kind) as (film, asset_prefix):
+        canvas_width, canvas_height = kind.width_height(app)
+        is_portrait = canvas_height > canvas_width
+
+        scene = f"Vocal {'Short' if is_portrait else 'Video'}"
         await film.add_scene(scene, switch=True)
 
         sources = []
@@ -227,7 +245,8 @@ async def vocals_short(app: AppInfo) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}background-black-vertical.webm",
+            local_file=f"{asset_prefix}background-black"
+            f"{'-vertical' if is_portrait else ''}.webm",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -238,8 +257,7 @@ async def vocals_short(app: AppInfo) -> int:
         sources.append(source)
 
         corner_length = 512
-        canvas_height = 1920
-        canvas_width = 1080
+        center_length = max(canvas_height, canvas_width) - (2 * corner_length)
         color = "white"
 
         # Drums (bottom).
@@ -336,8 +354,16 @@ async def vocals_short(app: AppInfo) -> int:
         await film.set_transform(
             item_id,
             scene=scene,
-            positionY=corner_length,
-            positionX=92,
+            positionY=(
+                corner_length
+                if is_portrait
+                else (canvas_height - center_length) // 2
+            ),
+            positionX=(
+                (canvas_width - center_length) // 2
+                if is_portrait
+                else corner_length
+            ),
             lock=True,
         )
         sources.append(source)
@@ -384,6 +410,16 @@ async def vocals_short(app: AppInfo) -> int:
         )
 
     return 0
+
+
+async def vocals_short(app: AppInfo) -> int:
+    """Record a YouTube short with OBS."""
+    return await vocals_base(app, VideoType.FULL_SHORT)
+
+
+async def vocals_full(app: AppInfo) -> int:
+    """Record a YouTube short with OBS."""
+    return await vocals_base(app, VideoType.STANDARD)
 
 
 async def healer_short(

@@ -324,6 +324,15 @@ async def record_manual(app: AppInfo) -> int:
     return 0
 
 
+async def setup_song(app: AppInfo) -> int:
+    """A routine for recording songs."""
+
+    async with obs_film(app, kind=VideoType.MINI) as (_, __):
+        pass
+
+    return 0
+
+
 async def record_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 

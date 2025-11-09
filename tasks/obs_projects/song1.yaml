@@ -1,0 +1,18 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug song1
+  asset_subdir: *slug
+
+  volume:
+    drums: 0.9
+    bass: 0.9
+    keys: 0.9
+
+  tracks:
+    # - drums
+    # - bass
+    # - keys
+    - instrumental

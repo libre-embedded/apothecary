@@ -26,29 +26,31 @@ class VideoType(Enum):
     # Audio recording.
     MINI = auto()
 
+    def width_height(self, app: AppInfo) -> tuple[int, int]:
+        """Get video settings based on video type."""
+
+        width = app.config_param("canvas_width", 0, strict=True)
+        height = app.config_param("canvas_height", 0, strict=True)
+        match self:
+            case VideoType.FOURK:
+                height *= 2
+                width *= 2
+            case VideoType.HALF_SHORT:
+                width //= 2
+            case VideoType.FULL_SHORT:
+                height, width = width, height
+            case VideoType.MINI:
+                width //= 2
+                height //= 2
+        return width, height
+
     def video_settings(self, app: AppInfo) -> dict[str, Any]:
         """Get video settings based on video type."""
 
         base = {"fpsDenominator": 1}  # always integer fps
         base["fpsNumerator"] = app.config_param("fps", 0, strict=True)
 
-        # Standard as base.
-        base["baseWidth"] = app.config_param("canvas_width", 0, strict=True)
-        base["baseHeight"] = app.config_param("canvas_height", 0, strict=True)
-        match self:
-            case VideoType.FOURK:
-                base["baseHeight"] *= 2
-                base["baseWidth"] *= 2
-            case VideoType.HALF_SHORT:
-                base["baseWidth"] //= 2
-            case VideoType.FULL_SHORT:
-                tmp = base["baseHeight"]
-                base["baseHeight"] = base["baseWidth"]
-                base["baseWidth"] = tmp
-            case VideoType.MINI:
-                base["baseWidth"] //= 2
-                base["baseHeight"] //= 2
-
+        base["baseWidth"], base["baseHeight"] = self.width_height(app)
         # Never scale canvas.
         base["outputHeight"] = base["baseHeight"]
         base["outputWidth"] = base["baseWidth"]
