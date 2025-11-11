@@ -2,6 +2,9 @@
 A module implementing interfaces for recording YouTube shorts.
 """
 
+# built-in
+import asyncio
+
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
@@ -44,13 +47,17 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
         sources = []
 
+        has_vocals = app.config_param("has_vocals", True)
+        color = "black" if has_vocals else "white"
+        background_color = "white" if has_vocals else "black"
+
         # Background.
         source = f"{scene} Background"
         await film.create_input(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}background-white"
+            local_file=f"{asset_prefix}background-{background_color}"
             f"{'-vertical' if is_portrait else ''}.webm",
             restart_on_activate=False,
             pause=True,
@@ -63,7 +70,6 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
-        color = "black"
 
         # Drums (bottom).
         source = f"{scene} Drums Left"
@@ -219,11 +225,13 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
 async def instrumental_short(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
+    await asyncio.sleep(1.0)
     return await instrumental_base(app, VideoType.FULL_SHORT)
 
 
 async def instrumental_full(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
+    await asyncio.sleep(1.0)
     return await instrumental_base(app, VideoType.STANDARD)
 
 

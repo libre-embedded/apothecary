@@ -7,7 +7,7 @@ includes:
 config:
   clips:
     "2025-10-28_18-25-13":
-      - "todo-todo"  # sniper clip at beginning (start at climb up)
+      - [295, 3746]  # sniper clip at beginning (start at climb up)
       - "todo-todo"  # shotgun clip at end (start at cap point)
     "2025-10-28_19-22-32":
       - "todo-todo"  # shotty slide clip / mini kill streak early in game
@@ -24,7 +24,8 @@ structs:
   - name: clips
     factory: obs_clips
     config:
-      path: [wow, quads]
+      # path: [wow, quads]
+      path: [cod, raw]
       markdown: |
         # Clip Viewer
 

@@ -193,6 +193,7 @@ class ObsClips(RuntimeStruct):
 
             # Adjust cursor if necessary.
             if abs(error) > CURSOR_ERROR_MAX_MS:
+                self.logger.info("Adjusting cursor by %d ms.", error)
                 self.cursor.increment(error)
 
         self._setup_async_commands(do_exit, play, pause, cursor, toggle)
@@ -200,7 +201,9 @@ class ObsClips(RuntimeStruct):
         async def clips_handler(payload: GenericStrDict) -> None:
             """Handle a bus message."""
 
+            # make this an int enum
             amount = CURSOR_INCR_AMOUNT  # could make this a command channel
+
             current: int = self.env.value("clip_cursor")  # type: ignore
 
             if payload.get("toggle"):
@@ -260,7 +263,8 @@ class ObsClips(RuntimeStruct):
         await self.film.init()
 
         # make this config driven
-        kind = VideoType.FOURK
+        # kind = VideoType.FOURK
+        kind = VideoType.STANDARD
         await kind.apply(self.app, self.film)
 
         await self.film.add_scene("clips", switch=True)
@@ -327,27 +331,32 @@ class ObsClips(RuntimeStruct):
     async def update_cursor_info(self) -> None:
         """Update current cursor information."""
 
-        data = await self.film.conn.obs_request(
-            "GetMediaInputStatus", data={"inputName": "clip"}
-        )
+        data = {}
+        while "mediaCursor" not in data and "mediaDuration" not in data:
+            data = await self.film.conn.obs_request(
+                "GetMediaInputStatus", data={"inputName": "clip"}
+            )
+            await asyncio.sleep(0.1)
         self.env.set("clip_cursor", data["mediaCursor"])
         self.env.set("clip_duration", data["mediaDuration"])
 
-        data = await self.film.conn.obs_request(
-            "GetMediaInputStatus", data={"inputName": "overlay"}
-        )
+        data = {}
+        while "mediaCursor" not in data:
+            data = await self.film.conn.obs_request(
+                "GetMediaInputStatus", data={"inputName": "overlay"}
+            )
+            await asyncio.sleep(0.1)
         self.env.set("overlay_cursor", data["mediaCursor"])
 
     async def set_cursor(self) -> None:
         """Set the cursor position."""
 
-        # Try to always seek forward.
-        await self.film.pause_and_cursor(1, *self.sources)
-        self.playing = False
-        val = self.cursor.value  # pylint: disable=no-member
-        if val > 0:
-            await self.film.pause_and_cursor(1, *self.sources, cursor=val)
-
+        await self.film.pause_and_cursor(
+            1,
+            *self.sources,
+            cursor=self.cursor.value,  # pylint: disable=no-member
+        )
+        await asyncio.sleep(0.1)
         await self.update_cursor_info()
 
     def poll(self) -> None:

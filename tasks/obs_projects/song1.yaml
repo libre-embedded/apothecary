@@ -11,8 +11,19 @@ config:
     bass: 0.9
     keys: 0.9
 
+  # no room
+  has_vocals: false
+
   tracks:
     # - drums
     # - bass
     # - keys
     - instrumental
+
+  init_only: false
+
+# use 'proj' target
+app:
+  # create videos
+  - tasks.shorts.instrumental_short
+  - tasks.shorts.instrumental_full
