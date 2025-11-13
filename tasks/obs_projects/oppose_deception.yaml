@@ -6,13 +6,22 @@ config:
   videos_subdir: &slug oppose_deception
   asset_subdir: *slug
 
+  sync:
+    drums: 33  # recorded drums before mixer sync
   volume:
     bass: 0.85
     keys: 0.60
 
   tracks:
-    # - drums
-    # - bass
-    # - keys
-    - instrumental
-    - vocals
+    - drums
+    - bass
+    - keys
+    # - instrumental
+    # - vocals
+
+# use 'proj' target
+app:
+  # create videos
+  - tasks.obs.record_song
+  # - tasks.shorts.instrumental_short
+  # - tasks.shorts.instrumental_full

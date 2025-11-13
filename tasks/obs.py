@@ -351,7 +351,8 @@ async def record_song(app: AppInfo) -> int:
         assert tracks
         app.logger.info("Found files for tracks: %s.", tracks)
 
-        volumes: dict[str, float] = app.config_param("volume", {}, strict=True)
+        volumes: dict[str, float] = app.config_param("volume", {})
+        syncs: dict[str, int] = app.config_param("sync", {})
 
         scene_name = "record_song"
         await film.add_scene(scene_name, switch=True)
@@ -369,6 +370,7 @@ async def record_song(app: AppInfo) -> int:
                 hw_decode=True,
                 tracks=[1, 3],
                 volume=volumes.get(track, 1.0),
+                sync_offset_ms=syncs.get(track),
                 monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
             )
 

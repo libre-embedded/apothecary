@@ -284,6 +284,7 @@ class ObsFilm(LoggerMixin):
         balance: float = None,
         volume: float = None,
         tracks: Iterable[int] = None,
+        sync_offset_ms: int = None,
         monitor: AudioMonitorType = AudioMonitorType.NONE,
         **kwargs,
     ) -> tuple[str, int]:
@@ -346,6 +347,15 @@ class ObsFilm(LoggerMixin):
             await self.conn.obs_request(
                 "SetInputAudioMonitorType",
                 data={"inputName": name, "monitorType": str(monitor)},
+            )
+
+        if sync_offset_ms is not None:
+            await self.conn.obs_request(
+                "SetInputAudioSyncOffset",
+                data={
+                    "inputName": name,
+                    "inputAudioSyncOffset": sync_offset_ms,
+                },
             )
 
         if lock:
