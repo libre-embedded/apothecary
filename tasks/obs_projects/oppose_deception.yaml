@@ -11,17 +11,20 @@ config:
   volume:
     bass: 0.85
     keys: 0.60
+    # instrumental: 0.9  # for vocal mix
 
   tracks:
-    - drums
-    - bass
-    - keys
+    # - drums
+    # - bass
+    # - keys
     # - instrumental
-    # - vocals
+    - vocal_mix
 
 # use 'proj' target
 app:
-  # create videos
-  - tasks.obs.record_song
+  # - tasks.obs.record_song
+  # - tasks.music.music_video_backgrounds
   # - tasks.shorts.instrumental_short
   # - tasks.shorts.instrumental_full
+  - tasks.shorts.vocals_short
+  - tasks.shorts.vocals_full

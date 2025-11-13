@@ -1,5 +1,6 @@
 ---
 includes:
-  - common.yaml
+  # - common.yaml
+  - factories.yaml
   - current_project.yaml
   - obs_websocket.yaml

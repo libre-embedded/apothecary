@@ -4,6 +4,7 @@ runtimepy applications.
 """
 
 # built-in
+import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import AsyncIterator, Iterator
@@ -73,6 +74,7 @@ async def obs_film(
     )
 
     async with AsyncExitStack() as stack:
+        await asyncio.sleep(2.0)  # prevent OBS crash
         film = ObsFilm(stack, conn)
         if init:
             await film.init()

@@ -1,0 +1,10 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug rise
+  asset_subdir: *slug
+
+  sync:
+    drums_vid4: 33  # recorded drums before mixer sync

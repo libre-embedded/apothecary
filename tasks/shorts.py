@@ -225,13 +225,11 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
 async def instrumental_short(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
-    await asyncio.sleep(1.0)
     return await instrumental_base(app, VideoType.FULL_SHORT)
 
 
 async def instrumental_full(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
-    await asyncio.sleep(1.0)
     return await instrumental_base(app, VideoType.STANDARD)
 
 

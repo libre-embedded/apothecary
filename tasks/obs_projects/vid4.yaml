@@ -5,3 +5,11 @@ includes:
   - vid4/actions.yaml
   - vid4/config.yaml
   - dps_intro.yaml
+
+# use 'proj' target
+app:
+  # music assets
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
