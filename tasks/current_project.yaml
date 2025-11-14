@@ -12,5 +12,4 @@
 #
 # cod: need to parse into clips
 includes:
-  # song1, oppose_deception
-  - obs_projects/vid4.yaml
+  - obs_projects/song1.yaml

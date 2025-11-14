@@ -14,3 +14,7 @@ config:
     vid04: 9497
     vid02: 11652
     vid05: 17293
+
+# use 'proj' target
+app:
+  - tasks.mix.prod

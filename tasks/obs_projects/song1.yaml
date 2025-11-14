@@ -17,10 +17,10 @@ config:
   has_vocals: false
 
   tracks:
-    - drums
-    - bass
-    - keys
-    # - instrumental
+    # - drums
+    # - bass
+    # - keys
+    - instrumental
 
   init_only: false
 
@@ -28,5 +28,6 @@ config:
 app:
   # create videos
   - tasks.obs.record_song
+  # - tasks.music.music_video_backgrounds
   # - tasks.shorts.instrumental_short
   # - tasks.shorts.instrumental_full
