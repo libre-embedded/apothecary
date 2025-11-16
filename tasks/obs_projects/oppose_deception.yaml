@@ -24,9 +24,9 @@ config:
 
 # use 'proj' target
 app:
-  - tasks.music.music_video_backgrounds
+  # - tasks.music.music_video_backgrounds
   # - tasks.obs.record_song
-  # - tasks.shorts.instrumental_short
-  # - tasks.shorts.instrumental_full
+  - tasks.shorts.instrumental_short
+  - tasks.shorts.instrumental_full
   # - tasks.shorts.vocals_short
   # - tasks.shorts.vocals_full

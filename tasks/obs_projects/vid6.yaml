@@ -4,3 +4,11 @@ includes:
   - vid6/actions.yaml
   - vid6/config.yaml
   - healer_intro.yaml
+
+# use 'proj' target
+app:
+  # music assets
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
