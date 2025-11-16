@@ -89,7 +89,9 @@ def cosmic_logo_config(
 ) -> Iterator[Element]:
     """Create logo elements."""
 
-    magnitude = config.get("gradient_magnitude", 0)
+    magnitude = config.get("gradient_magnitude", 0) * config.get(
+        "gradient_scalar", 1
+    )
 
     color = config.get("color", "logo.purple")
     color_kwargs = config.get("color_kwargs", {})

@@ -21,6 +21,28 @@ variants:
       circle:
         color: black
 
+  - name: black-music-thumbnail
+    data:
+      gradient_magnitude: 1.0
+      width: *width
+      height: *height
+      color: white
+      background:
+        color: black
+      circle:
+        color: black
+
+  - name: white-music-thumbnail
+    data:
+      gradient_magnitude: -1.0
+      width: *width
+      height: *height
+      color: black
+      background:
+        color: white
+      circle:
+        color: white
+
   - name: 16x9-yellow
     data:
       width: *width

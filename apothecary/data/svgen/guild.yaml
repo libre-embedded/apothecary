@@ -16,6 +16,7 @@ variants:
   - name: black
     data:
       color: black
+      gradient_scalar: -1
   - name: white
     data:
       color: white
