@@ -9,6 +9,7 @@ config:
   sync: {}
   volume:
     bass: 0.6
+    drums: 0.7
 
   # no room
   has_vocals: false
@@ -16,10 +17,15 @@ config:
   tracks:
     # - keys
     # - bass
-    - bass_keys_mix  # bass at 0.6
+    # - bass_keys_mix  # bass at 0.6
+    # - drums
+    - instrumental
 
   init_only: false
 
 # use 'proj' target
 app:
-  - tasks.obs.record_song
+  # - tasks.obs.record_song
+  - tasks.music.music_video_backgrounds
+  - tasks.shorts.instrumental_short
+  - tasks.shorts.instrumental_full
