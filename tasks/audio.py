@@ -51,10 +51,9 @@ async def synth(app: AppInfo) -> int:
 def get_videos_dir(app: AppInfo) -> Path:
     """Get videos directory."""
 
-    # "/mnt/c/Users/vaugh/Videos"
     result = Path(
         app.config_param(
-            "videos_dir", Path.home().joinpath("mnt", "cosmic_nas", "wow")
+            "asset_unix", Path.home().joinpath("mnt", "cosmic_nas", "wow")
         )
     ).joinpath(app.config_param("videos_subdir", ""))
 

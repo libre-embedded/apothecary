@@ -4,3 +4,18 @@ includes:
   - vid7/actions.yaml
   - vid7/config.yaml
   - dps_intro.yaml
+
+config:
+  # source_projectors:
+  #   2: DPS Full
+  music_volume: 0.9
+  music: vid7.wav
+
+# use 'proj' target
+app:
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube

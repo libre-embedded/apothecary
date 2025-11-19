@@ -60,7 +60,12 @@ async def info(app: AppInfo) -> int:
 
 
 async def add_music_logo_sources(
-    film: ObsFilm, app: AppInfo, music: str, asset_prefix: str, suffix: str
+    film: ObsFilm,
+    app: AppInfo,
+    music: str,
+    asset_prefix: str,
+    suffix: str,
+    music_volume: float = None,
 ) -> list[str]:
     """Add sources for animated music logos."""
 
@@ -206,6 +211,7 @@ async def add_music_logo_sources(
             pause=True,
             hw_decode=True,
             tracks=[1, 2],
+            volume=music_volume,
             monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
         )
         intro_sources.append(source)
@@ -668,7 +674,12 @@ async def prod_base(
         if music:
             intro_sources.extend(
                 await add_music_logo_sources(
-                    film, app, music, asset_prefix, suffix
+                    film,
+                    app,
+                    music,
+                    asset_prefix,
+                    suffix,
+                    music_volume=app.config_param("music_volume", None),
                 )
             )
 
