@@ -84,7 +84,7 @@ def one_half_centered_normalize(raw: list[float]) -> list[float]:
     return [scalar * (x + offset) for x in raw]
 
 
-def normalized_left_right_balance_chunks(
+def normalized_left_right_balance_chunks(  # pylint: disable=too-many-locals
     data: Iterable[StereoChunk],
     filter_depth: int = 0,
     normalize: bool = True,
@@ -94,15 +94,22 @@ def normalized_left_right_balance_chunks(
 
     animation_param = []
 
+    left_sums = []
+    right_sums = []
     for left, right in data:
-        left_sum = sum(abs(x) for x in left)
-        right_sum = sum(abs(x) for x in right)
+        left_sums.append(sum(abs(x) for x in left))
+        right_sums.append(sum(abs(x) for x in right))
+
+    max_total = max(x + y for x, y in zip(left_sums, right_sums))
+
+    for left_sum, right_sum in zip(left_sums, right_sums):
         total = left_sum + right_sum
 
         if total == 0:
             result = 0.0
         else:
             result = (right_sum / total) - 0.5
+            result *= total / max_total
 
         animation_param.append(result)
 
