@@ -3,7 +3,6 @@
 #  - need to generate a single common 10-minute 1920x1080 overlay
 #
 # wow:
-#  - vid6: ready for music
 #  - vid7: ready for music
 #  - vid8: ready for music
 #  - vid9: ready for music
@@ -12,4 +11,4 @@
 #
 # cod: need to parse into clips
 includes:
-  - obs_projects/jackb.yaml
+  - obs_projects/vid7.yaml

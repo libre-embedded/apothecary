@@ -1,0 +1,30 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug jackb
+  asset_subdir: *slug
+
+  sync: {}
+  volume:
+    keys: 0.25
+    bass: 0.75
+
+  has_vocals: false
+
+  tracks:
+    # - drums
+    # - keys
+    # - drums_guitar_mix
+    # - bass
+    - instrumental
+
+  init_only: false
+
+# use 'proj' target
+app:
+  # - tasks.obs.record_song
+  - tasks.music.music_video_backgrounds
+  - tasks.shorts.instrumental_short
+  - tasks.shorts.instrumental_full

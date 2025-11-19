@@ -9,4 +9,4 @@ config:
   outro_duration_s: 21
   outro_frames: 1273
 
-  # music: piano_120bpm_click.wav
+  music: vid6.wav
