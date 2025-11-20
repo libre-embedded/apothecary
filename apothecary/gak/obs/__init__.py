@@ -19,6 +19,7 @@ async def setup_healer_scene(
     asset_prefix: str,
     asset: str = DEFAULT_HEALER,
     transition_duration: int = None,
+    game_volume: float = None,
 ) -> list[str]:
     """Set up the fullscreen healer scene."""
 
@@ -52,6 +53,7 @@ async def setup_healer_scene(
         hw_decode=True,
         tracks=[1],
         monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+        volume=game_volume,
     )
     video_sources.append(source)
 
@@ -100,6 +102,7 @@ async def setup_dps_scene(
     asset_prefix: str,
     asset: str = DEFAULT_DPS,
     transition_duration: int = None,
+    game_volume: float = None,
 ) -> list[str]:
     """Set up the fullscreen healer scene."""
 
@@ -132,6 +135,7 @@ async def setup_dps_scene(
         hw_decode=True,
         tracks=[1],
         monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+        volume=game_volume,
     )
     video_sources.append(source)
 
@@ -257,6 +261,7 @@ async def setup_healer_dps(
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
     transition_duration: int = None,
+    game_volume: float = None,
 ) -> list[str]:
     """Set up healer/dps scene."""
 
@@ -295,6 +300,7 @@ async def setup_healer_dps(
         balance=0.0,
         tracks=[1],
         monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+        volume=game_volume,
     )
     video_sources.append(source)
     await film.set_transform(
@@ -334,6 +340,7 @@ async def setup_healer_dps(
         balance=1.0,
         tracks=[1],
         monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+        volume=game_volume,
     )
     video_sources.append(source)
     await film.set_transform(
@@ -473,6 +480,7 @@ async def setup_dps_healer(
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
     transition_duration: int = None,
+    game_volume: float = None,
 ) -> list[str]:
     """Create dps/healer scene."""
 
@@ -511,6 +519,7 @@ async def setup_dps_healer(
         balance=0.0,
         tracks=[1],
         monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+        volume=game_volume,
     )
     video_sources.append(source)
     await film.set_transform(
@@ -550,6 +559,7 @@ async def setup_dps_healer(
         balance=1.0,
         tracks=[1],
         monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+        volume=game_volume,
     )
     video_sources.append(source)
     await film.set_transform(

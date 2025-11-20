@@ -7,9 +7,10 @@ includes:
 
 config:
   # music_volume: 0.9
-  # music: vid7.wav
-  source_projectors:
-    2: DPS Full
+  music: vid8_drums.wav
+  game_volume: 0.75
+  # source_projectors:
+  #   2: DPS Full
 
 # use 'proj' target
 app:
