@@ -102,6 +102,7 @@ def normalized_left_right_balance_chunks(  # pylint: disable=too-many-locals
 
     max_total = max(x + y for x, y in zip(left_sums, right_sums))
 
+    scalars = []
     for left_sum, right_sum in zip(left_sums, right_sums):
         total = left_sum + right_sum
 
@@ -109,7 +110,7 @@ def normalized_left_right_balance_chunks(  # pylint: disable=too-many-locals
             result = 0.0
         else:
             result = (right_sum / total) - 0.5
-            result *= total / max_total
+            scalars.append(total / max_total)
 
         animation_param.append(result)
 
@@ -138,7 +139,8 @@ def normalized_left_right_balance_chunks(  # pylint: disable=too-many-locals
 
         animation_param = final
 
-    return animation_param
+    # Apply weights last.
+    return [x * y for x, y in zip(animation_param, scalars)]
 
 
 def normalized_left_right_balance(
