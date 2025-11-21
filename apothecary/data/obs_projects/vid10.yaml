@@ -11,6 +11,11 @@ config:
   # music_volume: 0.9
   # source_projectors:
   #   2: DPS Full
+  youtube_name: todo
+  urls:
+    main: todo
+    purple: todo
+    yellow: todo
 
 # use 'proj' target
 app:

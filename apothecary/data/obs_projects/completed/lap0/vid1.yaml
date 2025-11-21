@@ -1,0 +1,13 @@
+---
+includes:
+  - base.yaml
+  - vid1/actions.yaml
+  - vid1/config.yaml
+  - healer_intro.yaml
+
+config:
+  youtube_name: When it is On Sight
+  urls:
+    main: https://youtu.be/4QdwlUHgzd8
+    purple: https://youtube.com/shorts/KgD6it0g_1Q
+    yellow: https://youtube.com/shorts/RVeV1Z2Xc2U

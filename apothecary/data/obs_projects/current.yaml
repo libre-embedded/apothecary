@@ -1,0 +1,10 @@
+---
+# wow:
+#  - vid10: ready for music
+#  - vid11: ready for music
+#  - remaster mix0 https://github.com/libre-embedded/apothecary/issues/34
+#    ...could remaster all animations for those 6 for fun (might as well..)
+#
+# cod: need to parse into clips
+includes:
+  - vid10.yaml

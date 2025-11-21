@@ -6,6 +6,13 @@ includes:
   - vid4/config.yaml
   - dps_intro.yaml
 
+config:
+  youtube_name: Old Folks Home Bass Drone
+  urls:
+    main: https://youtu.be/BZD07IszXO8
+    purple: https://youtube.com/shorts/5grULmEef1M
+    yellow: https://youtube.com/shorts/GipWg-JolXw
+
 # use 'proj' target
 app:
   # music assets

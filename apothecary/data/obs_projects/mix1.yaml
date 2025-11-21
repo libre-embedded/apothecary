@@ -1,0 +1,16 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug mix1
+  asset_subdir: *slug
+  youtube_name: Cosmic Combat Collation - todo
+  urls:
+    main: todo
+
+  videos: [vid06, vid07, vid08, vid09, vid10, vid11]
+
+# use 'proj' target
+app:
+  - tasks.mix.prod

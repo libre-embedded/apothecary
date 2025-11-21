@@ -3,22 +3,25 @@ includes:
   - base.yaml
 
 config:
-  videos_subdir: &slug amber1
+  videos_subdir: &slug jackb
   asset_subdir: *slug
+  youtube_name: Strength
+  urls:
+    main: https://youtu.be/1gyL-VCDI00
+    vertical: https://youtube.com/shorts/0tB2N5imNLw
 
   sync: {}
   volume:
-    bass: 0.6
-    drums: 0.7
+    keys: 0.25
+    bass: 0.75
 
-  # no room
   has_vocals: false
 
   tracks:
-    # - keys
-    # - bass
-    # - bass_keys_mix  # bass at 0.6
     # - drums
+    # - keys
+    # - drums_guitar_mix
+    # - bass
     - instrumental
 
   init_only: false

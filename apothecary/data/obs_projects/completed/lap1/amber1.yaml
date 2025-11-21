@@ -3,21 +3,26 @@ includes:
   - base.yaml
 
 config:
-  videos_subdir: &slug jackb
+  videos_subdir: &slug amber1
   asset_subdir: *slug
+  youtube_name: Honor
+  urls:
+    main: https://youtu.be/mn3zITlxS4Q
+    vertical: https://youtube.com/shorts/3CiGfo4LXLk
 
   sync: {}
   volume:
-    keys: 0.25
-    bass: 0.75
+    bass: 0.6
+    drums: 0.7
 
+  # no room
   has_vocals: false
 
   tracks:
-    # - drums
     # - keys
-    # - drums_guitar_mix
     # - bass
+    # - bass_keys_mix  # bass at 0.6
+    # - drums
     - instrumental
 
   init_only: false

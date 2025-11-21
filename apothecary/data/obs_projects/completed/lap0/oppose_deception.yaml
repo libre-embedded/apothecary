@@ -2,9 +2,15 @@
 includes:
   - base.yaml
 
+# could get animation remaster at some point
+
 config:
   videos_subdir: &slug oppose_deception
   asset_subdir: *slug
+  youtube_name: We OPpose DECEPTION
+  urls:
+    main: https://youtu.be/xBFpmOHkz88
+    vertical: https://youtube.com/shorts/Tz0MzirzECE
 
   sync:
     drums: 33  # recorded drums before mixer sync

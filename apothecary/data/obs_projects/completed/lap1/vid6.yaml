@@ -5,6 +5,13 @@ includes:
   - vid6/config.yaml
   - healer_intro.yaml
 
+config:
+  youtube_name: Straight Out the Gate
+  urls:
+    main: https://youtu.be/P_6oxy51WLM
+    purple: https://youtube.com/shorts/xRlG6Syh0Ag
+    yellow: https://youtube.com/shorts/cNns37mC_Ck
+
 # config:
 #   source_projectors:
 #     2: DPS Full

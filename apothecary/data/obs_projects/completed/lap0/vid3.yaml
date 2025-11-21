@@ -1,0 +1,13 @@
+---
+includes:
+  - base.yaml
+  - vid3/actions.yaml
+  - vid3/config.yaml
+  - dps_intro.yaml
+
+config:
+  youtube_name: Planet of the Plates
+  urls:
+    main: https://youtu.be/TDvMrM7hb1I
+    purple: https://youtube.com/shorts/nFxCGboUS6g
+    yellow: https://youtube.com/shorts/KafLSEfaKoU

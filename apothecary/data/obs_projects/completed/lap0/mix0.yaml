@@ -2,9 +2,14 @@
 includes:
   - base.yaml
 
+# this needs to be remastered
+# https://github.com/libre-embedded/apothecary/issues/34
 config:
   videos_subdir: &slug mix0
   asset_subdir: *slug
+  youtube_name: Cosmic Combat Collation - First Blood
+  urls:
+    main: https://youtu.be/o7io3EutNis
 
   videos: [vid00, vid03, vid01, vid04, vid02, vid05]
   durations:

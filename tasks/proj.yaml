@@ -2,5 +2,5 @@
 includes:
   # - common.yaml
   - factories.yaml
-  - current_project.yaml
+  - package://apothecary/obs_projects/current.yaml
   - obs_websocket.yaml

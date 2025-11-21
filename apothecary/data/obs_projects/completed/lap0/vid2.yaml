@@ -1,0 +1,13 @@
+---
+includes:
+  - base.yaml
+  - vid2/actions.yaml
+  - vid2/config.yaml
+  - healer_intro.yaml
+
+config:
+  youtube_name: Please Categorize this as Holystep
+  urls:
+    main: https://youtu.be/ZQtv6IKkKKQ
+    purple: https://youtube.com/shorts/MMDMbn35FeM
+    yellow: https://youtube.com/shorts/TLHKlFBoLJU

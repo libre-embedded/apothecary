@@ -11,6 +11,12 @@ config:
   music_volume: 0.9
   music: vid7.wav
 
+  youtube_name: Survive the War
+  urls:
+    main: https://youtu.be/1pS_FDtD4og
+    purple: https://youtube.com/shorts/uJp0slLDGz8
+    yellow: https://youtube.com/shorts/6_tDlirV6J8
+
 # use 'proj' target
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]

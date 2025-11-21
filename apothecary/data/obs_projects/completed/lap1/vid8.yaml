@@ -11,6 +11,11 @@ config:
   game_volume: 0.75
   # source_projectors:
   #   2: DPS Full
+  youtube_name: Copper Fury
+  urls:
+    main: https://youtu.be/0VpKOp4GkHw
+    purple: https://youtube.com/shorts/bMvn3j73qv0
+    yellow: https://youtube.com/shorts/lzhhNk15fAc
 
 # use 'proj' target
 app:

@@ -4,3 +4,10 @@ includes:
   - vid11/actions.yaml
   - vid11/config.yaml
   - dps_intro.yaml
+
+config:
+  youtube_name: todo
+  urls:
+    main: todo
+    purple: todo
+    yellow: todo

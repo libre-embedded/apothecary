@@ -11,6 +11,11 @@ config:
   # music_volume: 0.9
   # source_projectors:
   #   2: DPS Full
+  youtube_name: Bang the Slang or We'll Summon a Gang
+  urls:
+    main: https://youtu.be/Ge2XOikYH18
+    purple: https://youtube.com/shorts/SeIxpXdgMjU
+    yellow: https://youtube.com/shorts/mJNz4W5ZEiY
 
 # use 'proj' target
 app:

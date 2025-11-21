@@ -2,9 +2,15 @@
 includes:
   - base.yaml
 
+# could get animation remaster at some point
+
 config:
   videos_subdir: &slug song1
   asset_subdir: *slug
+  youtube_name: Much PAIN but still time
+  urls:
+    main: https://youtu.be/VdBGtQilvKE
+    vertical: https://youtube.com/shorts/D9r9_YSI-1s
 
   sync:
     drums: 33  # recorded drums before mixer sync

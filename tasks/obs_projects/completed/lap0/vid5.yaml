@@ -1,6 +1,0 @@
----
-includes:
-  - base.yaml
-  - vid5/actions.yaml
-  - vid5/config.yaml
-  - dps_intro.yaml
