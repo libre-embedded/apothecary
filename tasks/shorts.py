@@ -2,9 +2,6 @@
 A module implementing interfaces for recording YouTube shorts.
 """
 
-# built-in
-import asyncio
-
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
@@ -30,7 +27,7 @@ from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 
-MAX_SHORT_S = 180
+MAX_SHORT_S = 180 - 1  # one second margin
 
 # pylint: disable=too-many-statements, too-many-locals
 
