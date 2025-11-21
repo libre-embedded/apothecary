@@ -250,7 +250,7 @@ async def gen_frame_data(
                         data, filter_depth=filter_depth
                     )
 
-    assert len(param1) == len(param2)
+    assert len(param1) == len(param2), (strategy, len(param1), len(param2))
 
     return [frame_data(inst1, inst2) for inst1, inst2 in zip(param1, param2)]
 

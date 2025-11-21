@@ -108,6 +108,7 @@ def normalized_left_right_balance_chunks(  # pylint: disable=too-many-locals
 
         if total == 0:
             result = 0.0
+            scalars.append(0.0)
         else:
             result = (right_sum / total) - 0.5
             scalars.append(total / max_total)
