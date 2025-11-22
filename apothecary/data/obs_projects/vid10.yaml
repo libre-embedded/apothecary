@@ -7,11 +7,11 @@ includes:
 
 config:
   game_volume: 0.75
-  # music: vid10.wav
+  music: vid10_instrumental.wav
   # music_volume: 0.9
   # source_projectors:
   #   2: DPS Full
-  youtube_name: todo
+  youtube_name: Zen Scientist
   urls:
     main: todo
     purple: todo
@@ -19,9 +19,9 @@ config:
 
 # use 'proj' target
 app:
-  - tasks.obs.prod  # needs music
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
+  # - tasks.obs.prod  # needs music
+  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
