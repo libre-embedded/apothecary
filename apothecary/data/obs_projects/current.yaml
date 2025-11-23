@@ -1,7 +1,3 @@
 ---
-# wow:
-#  - vid11: ready for music
-#
-# cod: need to parse into clips
 includes:
-  - vid11.yaml
+  - cod0.yaml
