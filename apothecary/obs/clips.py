@@ -39,9 +39,7 @@ class ClipCollector:
             app_windows_prefix(app, self.overlay.parent.name)
             + self.overlay.name
         )
-        self.assets_windows = app_windows_prefix(
-            app, self.assets.parent.name, self.assets.name
-        )
+        self.assets_windows = app_windows_prefix(app, self.assets.name)
 
         self.sources: dict[str, tuple[Path, str]] = {}
         self.sources_list: list[str] = []
@@ -292,6 +290,7 @@ class ObsClips(RuntimeStruct):
             hw_decode=True,
             monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
             tracks=[1],
+            volume=0.5,
             lock=True,
         )
         await self.film.create_input(

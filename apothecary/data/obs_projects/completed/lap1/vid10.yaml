@@ -13,9 +13,9 @@ config:
   #   2: DPS Full
   youtube_name: Zen Scientist
   urls:
-    main: todo
-    purple: todo
-    yellow: todo
+    main: https://youtu.be/7WVqa_t_CVk
+    purple: https://youtube.com/shorts/8giHIc3RXiY
+    yellow: https://youtube.com/shorts/13A0p5_DVt4
 
 # use 'proj' target
 app:

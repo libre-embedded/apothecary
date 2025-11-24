@@ -8,9 +8,9 @@ includes:
 config:
   youtube_name: Emerald Communion Brought Snake Talk, Shooters?
   urls:
-    main: todo
-    purple: todo
-    yellow: todo
+    main: https://youtu.be/oniR81nXxqw
+    purple: https://youtube.com/shorts/Q--AdYB_WGA
+    yellow: https://youtube.com/shorts/k2Srsc1-5eo
 
   game_volume: 0.9
   music: vid11_instrumental.wav

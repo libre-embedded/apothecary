@@ -1,2 +1,34 @@
 ---
 # need to parse into clips
+includes:
+  - base.yaml
+  - healer_intro.yaml
+  - package://apothecary/includes/clip_struct.yaml
+
+config:
+  videos_subdir: &slug cod0
+  asset_subdir: *slug
+
+  # "2025-10-28_18-25-13"
+  clips:
+    - [295, 3746]  # sniper clip at beginning (start at climb up)
+    - "todo-todo"  # shotgun clip at end (start at cap point)
+
+  # startup_s: 19
+  # intro_duration_s: 18
+  # intro_frames: 1084
+  # outro_duration_s: 12
+  # outro_frames: 733
+
+  # game_volume: 0.9
+  # music: cod0.wav
+  # music_volume: 0.9
+  youtube_name: todo
+  urls:
+    main: todo
+    purple: todo
+    yellow: todo
+
+# use 'proj' target
+app:
+  - tasks.clips.viewer  # need to refactor for project
