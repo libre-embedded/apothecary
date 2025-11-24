@@ -9,8 +9,8 @@ config:
   asset_subdir: *slug
   youtube_name: Much PAIN but still time
   urls:
-    main: https://youtu.be/VdBGtQilvKE
-    vertical: https://youtube.com/shorts/D9r9_YSI-1s
+    main: https://youtu.be/PTrb950GhYA
+    vertical: https://youtube.com/shorts/T7Q9P2aY7Tk
 
   sync:
     drums: 33  # recorded drums before mixer sync
@@ -33,7 +33,8 @@ config:
 # use 'proj' target
 app:
   # create videos
-  - tasks.obs.record_song
-  # - tasks.music.music_video_backgrounds
-  # - tasks.shorts.instrumental_short
-  # - tasks.shorts.instrumental_full
+  # - tasks.obs.record_song
+  - tasks.music.music_video_backgrounds
+  - tasks.shorts.instrumental_full
+  - tasks.shorts.instrumental_short
+  - tasks.publish.upscale_4k_music

@@ -9,8 +9,10 @@ config:
   asset_subdir: *slug
   youtube_name: We OPpose DECEPTION
   urls:
-    main: https://youtu.be/xBFpmOHkz88
-    vertical: https://youtube.com/shorts/Tz0MzirzECE
+    main: https://youtu.be/gd19hFvoyCM
+    vertical: https://youtube.com/shorts/58OKD7ek9nI
+    instrumental_main: https://youtu.be/SDL-c55XMgs
+    instrumental_vertical: https://youtube.com/shorts/cnGX26u333Q
 
   sync:
     drums: 33  # recorded drums before mixer sync
@@ -20,6 +22,7 @@ config:
     instrumental: 0.9  # for vocal mix
     vocals: 0.9  # for vocal mix
 
+  has_vocals: true
   tracks:
     # - drums
     # - bass
@@ -30,9 +33,10 @@ config:
 
 # use 'proj' target
 app:
-  # - tasks.music.music_video_backgrounds
   # - tasks.obs.record_song
-  - tasks.shorts.instrumental_short
+  # - tasks.music.music_video_backgrounds
   - tasks.shorts.instrumental_full
-  # - tasks.shorts.vocals_short
-  # - tasks.shorts.vocals_full
+  - tasks.shorts.instrumental_short
+  - tasks.shorts.vocals_full
+  - tasks.shorts.vocals_short
+  - tasks.publish.upscale_4k_music

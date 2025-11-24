@@ -25,53 +25,60 @@ async def upscale_4k_music(app: AppInfo) -> int:
     """Perform 4K upscaling and uploading."""
 
     proj_dir = app_videos_path(app)
-    raw = sorted(list(proj_dir.joinpath("recordings").iterdir())[-2:])
-    assert len(raw) == 2
+
+    iterations = 1
+    if app.config_param("has_vocals", False):
+        iterations += 1
+
+    slice_idx = -2 * iterations
+    raw = sorted(list(proj_dir.joinpath("recordings").iterdir())[slice_idx:])
+    assert len(raw) == abs(slice_idx)
 
     width = app.config_param("canvas_width", 0, strict=True) * 2
     height = app.config_param("canvas_height", 0, strict=True) * 2
 
     tasks = []
 
-    output = proj_dir.joinpath("main-4k.avi")
-    if not output.is_file():
-        tasks.append(
-            run_command(
-                app.logger,
-                "ffmpeg",
-                "-i",
-                str(raw[0]),
-                "-vf",
-                f"scale={width}x{height}",
-                "-lossless",
-                "1",
-                "-c:v",
-                "utvideo",
-                "-c:a",
-                "copy",
-                str(output),
+    for idx in range(iterations):
+        output = proj_dir.joinpath(f"main{idx}-4k.avi")
+        if not output.is_file():
+            tasks.append(
+                run_command(
+                    app.logger,
+                    "ffmpeg",
+                    "-i",
+                    str(raw[0 + (2 * idx)]),
+                    "-vf",
+                    f"scale={width}x{height}",
+                    "-lossless",
+                    "1",
+                    "-c:v",
+                    "utvideo",
+                    "-c:a",
+                    "copy",
+                    str(output),
+                )
             )
-        )
 
-    output = proj_dir.joinpath("short-4k.avi")
-    if not output.is_file():
-        tasks.append(
-            run_command(
-                app.logger,
-                "ffmpeg",
-                "-i",
-                str(raw[1]),
-                "-vf",
-                f"scale={height}x{width}",
-                "-lossless",
-                "1",
-                "-c:v",
-                "utvideo",
-                "-c:a",
-                "copy",
-                str(output),
+        output = proj_dir.joinpath(f"short{idx}-4k.avi")
+        if not output.is_file():
+            tasks.append(
+                run_command(
+                    app.logger,
+                    "ffmpeg",
+                    "-i",
+                    str(raw[1 + (2 * idx)]),
+                    "-vf",
+                    f"scale={height}x{width}",
+                    "-lossless",
+                    "1",
+                    "-c:v",
+                    "utvideo",
+                    "-c:a",
+                    "copy",
+                    str(output),
+                )
             )
-        )
 
     if tasks:
         await asyncio.gather(*tasks)
