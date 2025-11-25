@@ -26,6 +26,8 @@ from apothecary.obs.context import (
 from apothecary.obs.film import PAUSE, PLAY, AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 
+SCENE = "clips"
+
 
 class ClipCollector:
     """An interface for collecting clip timestamps with OBS."""
@@ -265,7 +267,7 @@ class ObsClips(RuntimeStruct):
         kind = VideoType.STANDARD
         await kind.apply(self.app, self.film)
 
-        await self.film.add_scene("clips", switch=True)
+        await self.film.add_scene(SCENE, switch=True)
         await self.refresh_sources()
 
     async def refresh_sources(self) -> None:
@@ -283,7 +285,7 @@ class ObsClips(RuntimeStruct):
         await self.film.create_input(
             "clip",
             "ffmpeg_source",
-            scene="clips",
+            scene=SCENE,
             local_file=self.collector.current_windows,
             restart_on_activate=False,
             pause=True,
@@ -296,7 +298,7 @@ class ObsClips(RuntimeStruct):
         await self.film.create_input(
             "overlay",
             "ffmpeg_source",
-            scene="clips",
+            scene=SCENE,
             local_file=self.collector.overlay_windows,
             restart_on_activate=False,
             pause=True,
@@ -308,7 +310,7 @@ class ObsClips(RuntimeStruct):
         _, item_id = await self.film.create_input(
             "text",
             "text_gdiplus_v3",
-            scene="clips",
+            scene=SCENE,
             mute=True,
             tracks=[],
             color=4278255360,
@@ -322,7 +324,7 @@ class ObsClips(RuntimeStruct):
             text=self.collector.current,
         )
         await self.film.set_transform(
-            item_id, scene="clips", positionX=32, positionY=32, lock=True
+            item_id, scene=SCENE, positionX=32, positionY=32, lock=True
         )
 
         await self.set_cursor()

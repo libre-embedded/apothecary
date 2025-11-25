@@ -11,6 +11,7 @@ from apothecary.obs import (
     MAX_SLEEP_FRAMES,
     ObsActions,
     build_media_input_action,
+    build_request,
     set_scene,
     sleep_frames,
 )
@@ -34,6 +35,7 @@ class ObsActionBuilder:
         self.source_actions: dict[
             int, list[tuple[str, ObsMediaInputAction]]
         ] = {}
+        self.record_actions: dict[int, bool] = {}
 
     def reset(self) -> None:
         """Reset this instance."""
@@ -47,7 +49,9 @@ class ObsActionBuilder:
         self.reset()
 
         for idx in sorted(
-            set(self.transitions.keys()) | set(self.source_actions.keys())
+            set(self.transitions.keys())
+            | set(self.source_actions.keys())
+            | set(self.record_actions.keys())
         ):
             if idx > self.frame_index:
                 self.sleep(idx - self.frame_index)
@@ -56,6 +60,9 @@ class ObsActionBuilder:
             if idx in self.source_actions:
                 for name, action in self.source_actions[idx]:
                     self.source_action(name, action=action, track=False)
+
+            if idx in self.record_actions:
+                self.record_action(self.record_actions[idx], track=False)
 
             if idx in self.transitions:
                 self.scene(self.transitions[idx], track=False)
@@ -102,6 +109,17 @@ class ObsActionBuilder:
             self.transitions[self.frame_index] = name
 
         self._actions.append(set_scene(name)[1])
+
+    def record_action(self, state: bool, track: bool = True) -> None:
+        """Perform a record action."""
+
+        self._actions.append(
+            build_request("StartRecord")[1]
+            if state
+            else build_request("StopRecord")[1]
+        )
+        if track:
+            self.record_actions[self.frame_index] = state
 
     def source_action(
         self,
