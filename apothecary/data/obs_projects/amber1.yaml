@@ -12,18 +12,19 @@ config:
 
   sync: {}
   volume:
-    bass: 0.6
+    bass: 0.33
     drums: 0.7
+    keys: 0.7
 
   # no room
   has_vocals: false
 
   tracks:
-    # - keys
-    # - bass
     # - bass_keys_mix  # bass at 0.6
-    # - drums
-    - instrumental
+    # - instrumental
+    - bass
+    - drums
+    - keys
 
   init_only: false
 

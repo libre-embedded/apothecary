@@ -7,22 +7,23 @@ config:
   asset_subdir: *slug
   youtube_name: Strength
   urls:
-    main: https://youtu.be/1gyL-VCDI00
-    vertical: https://youtube.com/shorts/0tB2N5imNLw
+    main: todo
+    vertical: todo
 
   sync: {}
   volume:
-    keys: 0.25
-    bass: 0.75
+    keys: 0.20
+    bass: 0.45
+    drums: 0.70
 
   has_vocals: false
 
   tracks:
-    # - drums
-    # - keys
     # - drums_guitar_mix
-    # - bass
-    - instrumental
+    # - instrumental
+    - drums
+    - keys
+    - bass
 
   init_only: false
 

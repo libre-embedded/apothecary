@@ -34,7 +34,7 @@ from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 
-MAX_SHORT_S = 180 - 1  # one second margin
+MAX_SHORT_S = 180
 
 # pylint: disable=too-many-statements, too-many-locals
 
@@ -250,7 +250,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
                 num_frames = len(list(stereo_chunks(reader, fps)))
 
                 duration_s = num_frames / fps
-                assert not is_portrait or duration_s <= MAX_SHORT_S
+                assert not is_portrait or duration_s <= MAX_SHORT_S, duration_s
 
                 builder = ObsActionBuilder(fps)
 
@@ -491,7 +491,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
                 num_frames = len(list(stereo_chunks(reader, fps)))
 
                 duration_s = num_frames / fps
-                assert not is_portrait or duration_s <= MAX_SHORT_S
+                assert not is_portrait or duration_s <= MAX_SHORT_S, duration_s
 
                 builder = ObsActionBuilder(fps)
 
@@ -727,7 +727,7 @@ async def healer_short(
         # Reduce action time and increase startup time until movie is within
         # limit.
         extra_startup_frames = 0
-        while action_frames + outro_frames > MAX_SHORT_S * fps:
+        while action_frames + outro_frames > (MAX_SHORT_S - 1) * fps:
             extra_startup_frames += 1
             action_frames -= 1
 
@@ -963,7 +963,7 @@ async def dps_short(app: AppInfo) -> int:
         # Reduce action time and increase startup time until movie is within
         # limit.
         extra_startup_frames = 0
-        while action_frames + outro_frames > MAX_SHORT_S * fps:
+        while action_frames + outro_frames > (MAX_SHORT_S - 1) * fps:
             extra_startup_frames += 1
             action_frames -= 1
 
