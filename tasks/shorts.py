@@ -294,6 +294,8 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
 
         sources = []
 
+        suffix = app.config_param("animation_suffix", "", strict=True)
+
         # Background.
         source = f"{scene} Background"
         await film.create_input(
@@ -301,7 +303,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             "ffmpeg_source",
             scene=scene,
             local_file=f"{asset_prefix}background-black"
-            f"{'-vertical' if is_portrait else ''}.webm",
+            f"{'-vertical' if is_portrait else ''}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -321,7 +323,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}drums-left-{color}.webm",
+            local_file=f"{asset_prefix}drums-left-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -340,7 +342,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}drums-right-{color}.webm",
+            local_file=f"{asset_prefix}drums-right-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -362,7 +364,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}bass-{color}.webm",
+            local_file=f"{asset_prefix}bass-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -378,7 +380,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}keys-{color}.webm",
+            local_file=f"{asset_prefix}keys-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -399,7 +401,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}center-{color}.webm",
+            local_file=f"{asset_prefix}center-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -439,6 +441,39 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
         )
         sources.append(source)
 
+        # could hoist '2' variant to param at some point
+        source = "Intro Animation"
+        intro_outro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{color[:2]}-2.{suffix}"
+        )
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=app_windows_common(app, "intro") + intro_outro_name,
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        sources.append(source)
+
+        outro_source = "Outro Animation"
+        await film.create_input(
+            outro_source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=app_windows_common(app, "outro") + intro_outro_name,
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+
         # Pause and reset everything.
         fps = app.config_param("fps", 0, strict=True)
         await film.pause_and_cursor(fps, *sources)
@@ -453,11 +488,22 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             with WaveReader.from_path(
                 app_videos_path(app).joinpath(track)
             ) as reader:
-                actions.extend(
-                    ObsActionBuilder(fps).build(
-                        pad_to_s=len(list(stereo_chunks(reader, fps))) / fps
-                    )
-                )
+                num_frames = len(list(stereo_chunks(reader, fps)))
+
+                duration_s = num_frames / fps
+                assert not is_portrait or duration_s <= MAX_SHORT_S
+
+                builder = ObsActionBuilder(fps)
+
+                outro_frames: int = ARBITER.decode(  # type: ignore
+                    app_common_path(app, "outro", "frame_counts.yaml"),
+                    require_success=True,
+                ).data[intro_outro_name]
+
+                builder.sleep(num_frames - outro_frames)
+                builder.source_action(outro_source)
+
+                actions.extend(builder.build(pad_to_s=duration_s))
 
         # Record movie.
         await film.conn.batch(
@@ -492,6 +538,8 @@ async def healer_short(
         main_sources = []
         intro_sources: list[str] = []
 
+        suffix = app.config_param("animation_suffix", "", strict=True)
+
         # Main video.
         source = f"{scene} Main"
         _, item_id = await film.create_input(
@@ -515,7 +563,7 @@ async def healer_short(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}{DEFAULT_HEALER}_half.webm",
+            local_file=f"{asset_prefix}{DEFAULT_HEALER}_half.{suffix}",
             lock=True,
             restart_on_activate=False,
             pause=True,
@@ -537,7 +585,7 @@ async def healer_short(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{prefix}-half.webm",
+            local_file=f"{prefix}-half.{suffix}",
             lock=True,
             restart_on_activate=False,
             pause=True,
@@ -551,7 +599,7 @@ async def healer_short(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}{DEFAULT_HEALER}_circle.webm",
+            local_file=f"{asset_prefix}{DEFAULT_HEALER}_circle.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -572,7 +620,7 @@ async def healer_short(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{prefix}-logo-circle-white.webm",
+            local_file=f"{prefix}-logo-circle-white.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -632,7 +680,7 @@ async def healer_short(
             intro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}intro-16x9-circle.webm",
+            local_file=f"{asset_prefix}intro-16x9-circle.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -649,7 +697,7 @@ async def healer_short(
             outro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}outro-16x9-circle.webm",
+            local_file=f"{asset_prefix}outro-16x9-circle.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -726,6 +774,8 @@ async def dps_short(app: AppInfo) -> int:
         main_sources = []
         intro_sources: list[str] = []
 
+        suffix = app.config_param("animation_suffix", "", strict=True)
+
         # Main video.
         source = f"{scene} Main"
         _, item_id = await film.create_input(
@@ -749,7 +799,7 @@ async def dps_short(app: AppInfo) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}{DEFAULT_DPS}_yellow-half.webm",
+            local_file=f"{asset_prefix}{DEFAULT_DPS}_yellow-half.{suffix}",
             lock=True,
             restart_on_activate=False,
             pause=True,
@@ -771,7 +821,7 @@ async def dps_short(app: AppInfo) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{prefix}-half.webm",
+            local_file=f"{prefix}-half.{suffix}",
             lock=True,
             restart_on_activate=False,
             pause=True,
@@ -785,7 +835,7 @@ async def dps_short(app: AppInfo) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}{DEFAULT_DPS}_circle-yellow.webm",
+            local_file=f"{asset_prefix}{DEFAULT_DPS}_circle-yellow.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -806,7 +856,7 @@ async def dps_short(app: AppInfo) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{prefix}-logo-circle-black.webm",
+            local_file=f"{prefix}-logo-circle-black.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -866,7 +916,7 @@ async def dps_short(app: AppInfo) -> int:
             intro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}intro-16x9-circle-yellow.webm",
+            local_file=f"{asset_prefix}intro-16x9-circle-yellow.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -883,7 +933,7 @@ async def dps_short(app: AppInfo) -> int:
             outro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}outro-16x9-circle-yellow.webm",
+            local_file=f"{asset_prefix}outro-16x9-circle-yellow.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,

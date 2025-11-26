@@ -7,8 +7,8 @@ config:
   asset_subdir: *slug
   youtube_name: Much PAIN but still time
   urls:
-    main: todo
-    vertical: todo
+    main: https://youtu.be/g4fGC6jUiZU
+    vertical: https://youtube.com/shorts/H9S__gKw8XA
 
   sync:
     drums: 33  # recorded drums before mixer sync

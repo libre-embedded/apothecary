@@ -2,39 +2,38 @@
 includes:
   - base.yaml
 
-# could get animation remaster at some point
-
 config:
   videos_subdir: &slug oppose_deception
   asset_subdir: *slug
   youtube_name: We OPpose DECEPTION
   urls:
-    main: https://youtu.be/gd19hFvoyCM
-    vertical: https://youtube.com/shorts/58OKD7ek9nI
-    instrumental_main: https://youtu.be/SDL-c55XMgs
-    instrumental_vertical: https://youtube.com/shorts/cnGX26u333Q
+    main: https://youtu.be/YcvTXbAHqV4
+    vertical: https://youtube.com/shorts/1B8l2bocYGs
+    instrumental_main: https://youtu.be/UjmvuPtPGIU
+    instrumental_vertical: https://youtube.com/shorts/_72yoDDKgSk
 
   sync:
     drums: 33  # recorded drums before mixer sync
   volume:
-    bass: 0.85
-    keys: 0.60
+    drums: 0.45
+    bass: 0.45  # 0.85
+    keys: 0.45  # 0.60
+    vocals: 0.6  # for vocal mix
     instrumental: 0.9  # for vocal mix
-    vocals: 0.9  # for vocal mix
 
   has_vocals: true
   tracks:
     # - drums
     # - bass
     # - keys
-    # - instrumental
-    # - vocals
-    - vocal_mix
+    - instrumental
+    - vocals
+    # - vocal_mix
 
 # use 'proj' target
 app:
   # - tasks.obs.record_song
-  # - tasks.music.music_video_backgrounds
+  - tasks.music.music_video_backgrounds
   - tasks.shorts.instrumental_full
   - tasks.shorts.instrumental_short
   - tasks.shorts.vocals_full

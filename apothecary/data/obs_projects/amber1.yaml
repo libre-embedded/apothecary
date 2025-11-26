@@ -7,8 +7,8 @@ config:
   asset_subdir: *slug
   youtube_name: Honor
   urls:
-    main: https://youtu.be/mn3zITlxS4Q
-    vertical: https://youtube.com/shorts/3CiGfo4LXLk
+    main: todo
+    vertical: todo
 
   sync: {}
   volume:
