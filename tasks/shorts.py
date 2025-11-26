@@ -5,6 +5,7 @@ A module implementing interfaces for recording YouTube shorts.
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.io import ARBITER
 
 # internal
 from apothecary.audio import stereo_chunks
@@ -23,6 +24,7 @@ from apothecary.obs import (
     sleep_frames,
 )
 from apothecary.obs.context import (
+    app_common_path,
     app_videos_path,
     app_windows_common,
     obs_film,
@@ -217,9 +219,23 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         )
         sources.append(source)
 
+        outro_source = "Outro Animation"
+        await film.create_input(
+            outro_source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=app_windows_common(app, "outro") + intro_outro_name,
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+
         # Pause and reset everything.
         fps = app.config_param("fps", 0, strict=True)
-        await film.pause_and_cursor(fps, *sources)
+        await film.pause_and_cursor(fps, *sources, outro_source)
 
         actions: ObsActions = []
         with recording_scope(actions):
@@ -227,17 +243,26 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
                 [build_media_input_action(PLAY, name=x)[1] for x in sources]
             )
 
-            # need to determine outro un-pause timing
-
             # Sleep (for as long as the first track is).
             with WaveReader.from_path(
                 app_videos_path(app).joinpath(track)
             ) as reader:
-                duration_s = len(list(stereo_chunks(reader, fps))) / fps
+                num_frames = len(list(stereo_chunks(reader, fps)))
+
+                duration_s = num_frames / fps
                 assert not is_portrait or duration_s <= MAX_SHORT_S
-                actions.extend(
-                    ObsActionBuilder(fps).build(pad_to_s=duration_s)
-                )
+
+                builder = ObsActionBuilder(fps)
+
+                outro_frames: int = ARBITER.decode(  # type: ignore
+                    app_common_path(app, "outro", "frame_counts.yaml"),
+                    require_success=True,
+                ).data[intro_outro_name]
+
+                builder.sleep(num_frames - outro_frames)
+                builder.source_action(outro_source)
+
+                actions.extend(builder.build(pad_to_s=duration_s))
 
         # Record movie.
         await film.conn.batch(

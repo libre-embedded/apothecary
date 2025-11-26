@@ -2,8 +2,6 @@
 includes:
   - base.yaml
 
-# could get animation remaster at some point
-
 config:
   videos_subdir: &slug song1
   asset_subdir: *slug
@@ -19,11 +17,9 @@ config:
     bass: 0.45
     keys: 0.45
 
-  # no room
   has_vocals: false
 
   tracks:
-    # - instrumental
     - drums
     - bass
     - keys
@@ -32,10 +28,8 @@ config:
 
 # use 'proj' target
 app:
-  # create videos
   # - tasks.obs.record_song
-  # - tasks.music.music_video_backgrounds
-  # - tasks.shorts.instrumental_full
-  # - tasks.shorts.instrumental_short
-  # - tasks.publish.upscale_4k_music
-  - tasks.intro.generate_common_intro_outro
+  - tasks.music.music_video_backgrounds
+  - tasks.shorts.instrumental_full
+  - tasks.shorts.instrumental_short
+  - tasks.publish.upscale_4k_music
