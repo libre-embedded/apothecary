@@ -46,6 +46,15 @@ def app_videos_path(app: AppInfo) -> Path:
     return obs_asset_path(app, app.config_param("videos_subdir", ""))
 
 
+def app_windows_common(app: AppInfo, *parts: str) -> str:
+    """Get common asset path for Windows."""
+
+    result = app.config_param("asset_prefix", "", strict=True) + "common\\"
+    for part in parts:
+        result += f"{part}\\"
+    return result
+
+
 def app_windows_prefix(app: AppInfo, *parts: str) -> str:
     """Get a Windows path string for OBS."""
 

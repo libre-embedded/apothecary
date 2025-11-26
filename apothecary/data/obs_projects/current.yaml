@@ -1,5 +1,3 @@
 ---
-# get through all cod vids, then get more games
 includes:
-  # vid0
-  - cod0.yaml
+  - song1.yaml

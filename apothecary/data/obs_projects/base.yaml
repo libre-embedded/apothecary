@@ -34,7 +34,7 @@ config:
 
   inter_s: 1
 
-  animation_filter_depth: 3
+  animation_filter_depth: 2  # was 3
   animation_suffix: webm
 
   intro_project: &project guild

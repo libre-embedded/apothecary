@@ -39,8 +39,11 @@ async def upscale_4k_music(app: AppInfo) -> int:
 
     tasks = []
 
+    out_dir = proj_dir.joinpath("cuts")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     for idx in range(iterations):
-        output = proj_dir.joinpath(f"main{idx}-4k.avi")
+        output = out_dir.joinpath(f"main{idx}-4k.avi")
         if not output.is_file():
             tasks.append(
                 run_command(
@@ -60,7 +63,7 @@ async def upscale_4k_music(app: AppInfo) -> int:
                 )
             )
 
-        output = proj_dir.joinpath(f"short{idx}-4k.avi")
+        output = out_dir.joinpath(f"short{idx}-4k.avi")
         if not output.is_file():
             tasks.append(
                 run_command(
@@ -101,7 +104,10 @@ async def upscale_4k(app: AppInfo) -> int:
 
     tasks = []
 
-    output = proj_dir.joinpath("main-4k.avi")
+    out_dir = proj_dir.joinpath("cuts")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    output = out_dir.joinpath("main-4k.avi")
     if not output.is_file():
         tasks.append(
             run_command(
@@ -121,7 +127,7 @@ async def upscale_4k(app: AppInfo) -> int:
             )
         )
 
-    output = proj_dir.joinpath("short1-4k.avi")
+    output = out_dir.joinpath("short1-4k.avi")
     if not output.is_file():
         tasks.append(
             run_command(
@@ -141,7 +147,7 @@ async def upscale_4k(app: AppInfo) -> int:
             )
         )
 
-    output = proj_dir.joinpath("short2-4k.avi")
+    output = out_dir.joinpath("short2-4k.avi")
     if not output.is_file():
         tasks.append(
             run_command(

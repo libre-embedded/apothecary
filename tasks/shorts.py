@@ -22,7 +22,12 @@ from apothecary.obs import (
     fsleep,
     sleep_frames,
 )
-from apothecary.obs.context import app_videos_path, obs_film, recording_scope
+from apothecary.obs.context import (
+    app_videos_path,
+    app_windows_common,
+    obs_film,
+    recording_scope,
+)
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
@@ -45,6 +50,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         sources = []
 
         has_vocals = app.config_param("has_vocals", True)
+        suffix = app.config_param("animation_suffix", "", strict=True)
         color = "black" if has_vocals else "white"
         background_color = "white" if has_vocals else "black"
 
@@ -55,7 +61,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             "ffmpeg_source",
             scene=scene,
             local_file=f"{asset_prefix}background-{background_color}"
-            f"{'-vertical' if is_portrait else ''}.webm",
+            f"{'-vertical' if is_portrait else ''}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -74,7 +80,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}drums-left-{color}.webm",
+            local_file=f"{asset_prefix}drums-left-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -93,7 +99,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}drums-right-{color}.webm",
+            local_file=f"{asset_prefix}drums-right-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -115,7 +121,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}bass-{color}.webm",
+            local_file=f"{asset_prefix}bass-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -131,7 +137,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}keys-{color}.webm",
+            local_file=f"{asset_prefix}keys-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -152,7 +158,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}center-{color}.webm",
+            local_file=f"{asset_prefix}center-{color}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -192,6 +198,25 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         )
         sources.append(source)
 
+        # could hoist '2' variant to param at some point
+        source = "Intro Animation"
+        intro_outro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{color[:2]}-2.{suffix}"
+        )
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=app_windows_common(app, "intro") + intro_outro_name,
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+        )
+        sources.append(source)
+
         # Pause and reset everything.
         fps = app.config_param("fps", 0, strict=True)
         await film.pause_and_cursor(fps, *sources)
@@ -201,6 +226,8 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             actions.extend(
                 [build_media_input_action(PLAY, name=x)[1] for x in sources]
             )
+
+            # need to determine outro un-pause timing
 
             # Sleep (for as long as the first track is).
             with WaveReader.from_path(

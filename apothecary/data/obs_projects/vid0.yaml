@@ -1,36 +1,13 @@
 ---
 includes:
   - base.yaml
+  - vid0/actions.yaml
+  - vid0/config.yaml
   - healer_intro.yaml
 
 config:
-  videos_subdir: &slug vid0
-  asset_subdir: *slug
-
-  # todo: configure these
-  startup_s: 1
-  intro_duration_s: 18
-  # intro_frames: xxx
-  outro_duration_s: 12
-  # outro_frames: xxx
-  action_time_s: 1
-  actions: ["DPS Full"]  # sets initial scene after intro
-  frame_actions: {}
-
-  # game_volume: 0.9
-  # music: vid0_instrumental.wav
-  # music_volume: 0.9
-  youtube_name: todo
+  youtube_name: First Contact
   urls:
-    main: todo
-    purple: todo
-    yellow: todo
-
-# use 'proj' target
-app:
-  - tasks.obs.prod  # needs everything + music
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
+    main: https://youtu.be/5djOWIRmwdg
+    purple: https://youtube.com/shorts/zKoHr3Jw4XQ
+    yellow: https://youtube.com/shorts/GzT1YnSt2O8
