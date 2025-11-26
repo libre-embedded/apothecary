@@ -48,6 +48,7 @@ def time_percent(
     duration_s: float,
     intro_linger_s: float = None,
     outro_linger_s: float = None,
+    reverse: bool = False,
 ) -> AnimationData:
     """Get standard animation data."""
 
@@ -55,15 +56,17 @@ def time_percent(
     param1 = []
     param2 = []
     num_frames = round(fps * duration_s)
-    for idx in range(num_frames):
-        # time (seconds)
-        param1.append(idx / fps)
+    frame_idx = 0
+    for _ in range(num_frames + 1):
+        param1.append(frame_idx / fps)  # time (seconds)
+        param2.append(frame_idx / num_frames)  # percent
+        frame_idx += 1
 
-        # percent
-        param2.append(idx / num_frames)
-
-    param1.append(num_frames / fps)
-    param2.append(1.0)
+    if reverse:
+        for idx in reversed(range(num_frames)):
+            param1.append(frame_idx / fps)
+            param2.append(idx / num_frames)  # percent goes back down
+            frame_idx += 1
 
     return intro_outro_linger(
         fps,

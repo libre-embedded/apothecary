@@ -11,7 +11,11 @@ from runtimepy.net.arbiter.info import AppInfo
 
 # internal
 from apothecary.audio.sample import logo_graphic
-from apothecary.obs.context import app_videos_path, common_overlay_path
+from apothecary.obs.context import (
+    app_common_path,
+    app_videos_path,
+    common_overlay_path,
+)
 from apothecary.svgen.animations import (
     intro_frame_data_meta,
     outro_frame_data_meta,
@@ -68,6 +72,46 @@ async def generate_overlay(app: AppInfo) -> int:
             fps, app.config_param("action_time_s", 0, strict=True)
         ),
     )
+
+    return 0
+
+
+async def generate_common_intro_outro(app: AppInfo) -> int:
+    """Generate shared intro and outro videos."""
+
+    fps = app.config_param("fps", 0, strict=True)
+    intro_project = app.config_param("intro_project", "", strict=True)
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+
+    base = app_common_path(app)
+    durations = [0.5, 1.5, 3]
+
+    tasks = []
+    for variant in ["16x9-circle", "16x9-circle-yellow"]:
+        for duration in durations:
+            output = base.joinpath(
+                f"inner-{variant}-{str(duration).replace('.', 'p')}"
+                f".{suffix}"
+            )
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        SvgenConfig(project=intro_project),
+                        variant,
+                        fps,
+                        width,
+                        height,
+                        frame_data=outro_frame_data_meta,
+                        raw=time_percent(fps, duration, reverse=True),
+                    )
+                )
+
+    # need to also do black and white variants
+
+    await asyncio.gather(*tasks)
 
     return 0
 
