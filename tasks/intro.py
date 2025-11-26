@@ -87,13 +87,15 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
 
     base = app_common_path(app)
     durations = [0.5, 1.5, 3]
+    variants = ["16x9-circle", "16x9-circle-yellow"]
 
     tasks = []
-    for variant in ["16x9-circle", "16x9-circle-yellow"]:
+    subdir = base.joinpath("inner")
+    subdir.mkdir(parents=True, exist_ok=True)
+    for variant in variants:
         for duration in durations:
-            output = base.joinpath(
-                f"inner-{variant}-{str(duration).replace('.', 'p')}"
-                f".{suffix}"
+            output = subdir.joinpath(
+                f"{variant}-{str(duration).replace('.', 'p')}" f".{suffix}",
             )
             if not output.is_file():
                 tasks.append(
@@ -106,6 +108,62 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
                         height,
                         frame_data=outro_frame_data_meta,
                         raw=time_percent(fps, duration, reverse=True),
+                    )
+                )
+
+    subdir = base.joinpath("intro")
+    subdir.mkdir(parents=True, exist_ok=True)
+    for variant in variants:
+        for duration in durations:
+            duration *= 2
+            output = subdir.joinpath(
+                f"{variant}-{str(duration).replace('.', 'p')}" f".{suffix}",
+            )
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        SvgenConfig(project=intro_project),
+                        variant,
+                        fps,
+                        width,
+                        height,
+                        frame_data=intro_frame_data_meta,
+                        raw=time_percent(
+                            fps,
+                            duration,
+                            intro_linger_s=app.config_param(
+                                "intro_linger_s", None
+                            ),
+                        ),
+                    )
+                )
+
+    subdir = base.joinpath("outro")
+    subdir.mkdir(parents=True, exist_ok=True)
+    for variant in variants:
+        for duration in durations:
+            duration *= 2
+            output = subdir.joinpath(
+                f"{variant}-{str(duration).replace('.', 'p')}" f".{suffix}",
+            )
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        SvgenConfig(project=intro_project),
+                        variant,
+                        fps,
+                        width,
+                        height,
+                        frame_data=outro_frame_data_meta,
+                        raw=time_percent(
+                            fps,
+                            duration,
+                            outro_linger_s=app.config_param(
+                                "outro_linger_s", None
+                            ),
+                        ),
                     )
                 )
 
