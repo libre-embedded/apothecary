@@ -17,7 +17,9 @@ from apothecary.obs.context import (
     common_overlay_path,
 )
 from apothecary.svgen.animations import (
+    intro_frame_data_bw_meta,
     intro_frame_data_meta,
+    outro_frame_data_bw_meta,
     outro_frame_data_meta,
     time_percent,
 )
@@ -90,8 +92,8 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
     variants = [
         ("16x9-circle", intro_frame_data_meta, outro_frame_data_meta),
         ("16x9-circle-yellow", intro_frame_data_meta, outro_frame_data_meta),
-        # ("16x9-wh",,),
-        # ("16x9-bl",,),
+        ("16x9-wh", intro_frame_data_bw_meta, outro_frame_data_bw_meta),
+        ("16x9-bl", intro_frame_data_bw_meta, outro_frame_data_bw_meta),
     ]
 
     tasks = []

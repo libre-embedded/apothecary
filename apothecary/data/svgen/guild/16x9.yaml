@@ -21,28 +21,6 @@ variants:
       circle:
         color: black
 
-  - name: black-music-thumbnail
-    data:
-      gradient_magnitude: 1.0
-      width: *width
-      height: *height
-      color: white
-      background:
-        color: black
-      circle:
-        color: black
-
-  - name: white-music-thumbnail
-    data:
-      gradient_magnitude: -1.0
-      width: *width
-      height: *height
-      color: black
-      background:
-        color: white
-      circle:
-        color: white
-
   - name: 16x9-yellow
     data:
       width: *width
@@ -69,6 +47,7 @@ variants:
       background:
         color: logo.purple
 
+  # intro/outro and inner animation variants
   - name: 16x9-circle
     data:
       width: *width
@@ -79,7 +58,6 @@ variants:
         color: logo.yellow
       background:
         color: black
-
   - name: 16x9-circle-yellow
     data:
       width: *width
@@ -91,7 +69,6 @@ variants:
         color: logo.purple
       background:
         color: black
-
   - name: 16x9-wh
     data:
       width: *width
@@ -102,7 +79,6 @@ variants:
       color: white
       background:
         color: black
-
   - name: 16x9-bl
     data:
       width: *width
