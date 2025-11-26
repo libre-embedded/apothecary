@@ -87,12 +87,17 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
 
     base = app_common_path(app)
     durations = [0.5, 1.5, 3]
-    variants = ["16x9-circle", "16x9-circle-yellow"]
+    variants = [
+        ("16x9-circle", intro_frame_data_meta, outro_frame_data_meta),
+        ("16x9-circle-yellow", intro_frame_data_meta, outro_frame_data_meta),
+        # ("16x9-wh",,),
+        # ("16x9-bl",,),
+    ]
 
     tasks = []
     subdir = base.joinpath("inner")
     subdir.mkdir(parents=True, exist_ok=True)
-    for variant in variants:
+    for variant, _, outro_meta in variants:
         for duration in durations:
             output = subdir.joinpath(
                 f"{variant}-{str(duration).replace('.', 'p')}" f".{suffix}",
@@ -106,14 +111,14 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
                         fps,
                         width,
                         height,
-                        frame_data=outro_frame_data_meta,
+                        frame_data=outro_meta,
                         raw=time_percent(fps, duration, reverse=True),
                     )
                 )
 
     subdir = base.joinpath("intro")
     subdir.mkdir(parents=True, exist_ok=True)
-    for variant in variants:
+    for variant, intro_meta, _ in variants:
         for duration in durations:
             duration *= 2
             output = subdir.joinpath(
@@ -128,7 +133,7 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
                         fps,
                         width,
                         height,
-                        frame_data=intro_frame_data_meta,
+                        frame_data=intro_meta,
                         raw=time_percent(
                             fps,
                             duration,
@@ -141,7 +146,7 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
 
     subdir = base.joinpath("outro")
     subdir.mkdir(parents=True, exist_ok=True)
-    for variant in variants:
+    for variant, _, outro_meta in variants:
         for duration in durations:
             duration *= 2
             output = subdir.joinpath(
@@ -156,7 +161,7 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
                         fps,
                         width,
                         height,
-                        frame_data=outro_frame_data_meta,
+                        frame_data=outro_meta,
                         raw=time_percent(
                             fps,
                             duration,
@@ -166,8 +171,6 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
                         ),
                     )
                 )
-
-    # need to also do black and white variants
 
     await asyncio.gather(*tasks)
 

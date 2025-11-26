@@ -33,6 +33,8 @@ config:
     purple: todo
     yellow: todo
 
+# b/w intro + outro + inner variants
+
 # use 'proj' target
 app:
   # create uninterrupted sequence from those clips
