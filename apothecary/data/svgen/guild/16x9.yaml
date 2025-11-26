@@ -79,10 +79,30 @@ variants:
       color: white
       background:
         color: black
+  - name: 9x16-wh
+    data:
+      width: *height
+      height: *width
+      scale: *scale
+      gradient_magnitude: *gradient
+      gradient_scalar: 2
+      color: white
+      background:
+        color: black
   - name: 16x9-bl
     data:
       width: *width
       height: *height
+      scale: *scale
+      gradient_magnitude: *gradient
+      color: black
+      gradient_scalar: -2
+      background:
+        color: white
+  - name: 9x16-bl
+    data:
+      width: *height
+      height: *width
       scale: *scale
       gradient_magnitude: *gradient
       color: black

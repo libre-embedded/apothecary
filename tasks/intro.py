@@ -78,28 +78,62 @@ async def generate_overlay(app: AppInfo) -> int:
     return 0
 
 
-async def generate_common_intro_outro(app: AppInfo) -> int:
+async def generate_common_intro_outro(  # pylint: disable=too-many-locals
+    app: AppInfo,
+) -> int:
     """Generate shared intro and outro videos."""
 
     fps = app.config_param("fps", 0, strict=True)
     intro_project = app.config_param("intro_project", "", strict=True)
-    width = app.config_param("canvas_width", 0, strict=True)
-    height = app.config_param("canvas_height", 0, strict=True)
+    cfg_width = app.config_param("canvas_width", 0, strict=True)
+    cfg_height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
 
     base = app_common_path(app)
     durations = [0.5, 1.5, 3]
     variants = [
-        ("16x9-circle", intro_frame_data_meta, outro_frame_data_meta),
-        ("16x9-circle-yellow", intro_frame_data_meta, outro_frame_data_meta),
-        ("16x9-wh", intro_frame_data_bw_meta, outro_frame_data_bw_meta),
-        ("16x9-bl", intro_frame_data_bw_meta, outro_frame_data_bw_meta),
+        (
+            "16x9-circle",
+            (cfg_width, cfg_height),
+            intro_frame_data_meta,
+            outro_frame_data_meta,
+        ),
+        (
+            "16x9-circle-yellow",
+            (cfg_width, cfg_height),
+            intro_frame_data_meta,
+            outro_frame_data_meta,
+        ),
+        (
+            "16x9-wh",
+            (cfg_width, cfg_height),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
+        (
+            "16x9-bl",
+            (cfg_width, cfg_height),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
+        (
+            "9x16-wh",
+            (cfg_height, cfg_width),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
+        (
+            "9x16-bl",
+            (cfg_height, cfg_width),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
     ]
 
     tasks = []
     subdir = base.joinpath("inner")
     subdir.mkdir(parents=True, exist_ok=True)
-    for variant, _, outro_meta in variants:
+    for variant, (width, height), _, outro_meta in variants:
         for duration in durations:
             output = subdir.joinpath(
                 f"{variant}-{str(duration).replace('.', 'p')}" f".{suffix}",
@@ -120,7 +154,7 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
 
     subdir = base.joinpath("intro")
     subdir.mkdir(parents=True, exist_ok=True)
-    for variant, intro_meta, _ in variants:
+    for variant, (width, height), intro_meta, _ in variants:
         for duration in durations:
             duration *= 2
             output = subdir.joinpath(
@@ -148,7 +182,7 @@ async def generate_common_intro_outro(app: AppInfo) -> int:
 
     subdir = base.joinpath("outro")
     subdir.mkdir(parents=True, exist_ok=True)
-    for variant, _, outro_meta in variants:
+    for variant, (width, height), _, outro_meta in variants:
         for duration in durations:
             duration *= 2
             output = subdir.joinpath(
