@@ -6,9 +6,11 @@ config:
   videos_subdir: &slug jackb
   asset_subdir: *slug
   youtube_name: Strength
+  y_offset: -32
+  x_offset: -48
   urls:
-    main: todo
-    vertical: todo
+    main: https://youtu.be/1V0DE0CqopI
+    vertical: https://youtube.com/shorts/JAY8MyZu-K4
 
   sync: {}
   volume:
@@ -30,7 +32,8 @@ config:
 # use 'proj' target
 app:
   # - tasks.obs.record_song
-  - tasks.music.music_video_backgrounds
-  - tasks.shorts.instrumental_full
-  - tasks.shorts.instrumental_short
-  - tasks.publish.upscale_4k_music
+  # - tasks.music.music_video_backgrounds
+  # - tasks.shorts.instrumental_full
+  # - tasks.shorts.instrumental_short
+  # - tasks.publish.upscale_4k_music
+  - tasks.thumbnail.music_thumbnails

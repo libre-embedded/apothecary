@@ -5,6 +5,8 @@ includes:
 config:
   videos_subdir: &slug song1
   asset_subdir: *slug
+  font_scalar: 0.6
+  x_offset: -64
   youtube_name: Much PAIN but still time
   urls:
     main: https://youtu.be/g4fGC6jUiZU
@@ -29,7 +31,8 @@ config:
 # use 'proj' target
 app:
   # - tasks.obs.record_song
-  - tasks.music.music_video_backgrounds
-  - tasks.shorts.instrumental_full
-  - tasks.shorts.instrumental_short
-  - tasks.publish.upscale_4k_music
+  # - tasks.music.music_video_backgrounds
+  # - tasks.shorts.instrumental_full
+  # - tasks.shorts.instrumental_short
+  # - tasks.publish.upscale_4k_music
+  - tasks.thumbnail.music_thumbnails

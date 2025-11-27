@@ -6,6 +6,8 @@ config:
   videos_subdir: &slug oppose_deception
   asset_subdir: *slug
   youtube_name: We OPpose DECEPTION
+  font_scalar: 0.8
+  x_offset: -64
   urls:
     main: https://youtu.be/YcvTXbAHqV4
     vertical: https://youtube.com/shorts/1B8l2bocYGs
@@ -33,9 +35,10 @@ config:
 # use 'proj' target
 app:
   # - tasks.obs.record_song
-  - tasks.music.music_video_backgrounds
-  - tasks.shorts.instrumental_full
-  - tasks.shorts.instrumental_short
-  - tasks.shorts.vocals_full
-  - tasks.shorts.vocals_short
-  - tasks.publish.upscale_4k_music
+  # - tasks.music.music_video_backgrounds
+  # - tasks.shorts.instrumental_full
+  # - tasks.shorts.instrumental_short
+  # - tasks.shorts.vocals_full
+  # - tasks.shorts.vocals_short
+  # - tasks.publish.upscale_4k_music
+  - tasks.thumbnail.music_thumbnails

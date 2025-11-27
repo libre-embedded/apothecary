@@ -14,6 +14,7 @@ from svgen.element.path import Path, PathBuilder
 
 # internal
 from apothecary.svgen import symmetrical_polar
+from apothecary.svgen.animations.text import compose_text
 
 
 def cosmic_logo(
@@ -182,3 +183,5 @@ def cosmic_logo_config(
         offset=config.get("offset", 0),
         fill="url('#logo-gradient')",
     )
+
+    yield from compose_text(viewbox, config)

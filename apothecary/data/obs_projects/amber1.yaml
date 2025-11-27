@@ -6,9 +6,12 @@ config:
   videos_subdir: &slug amber1
   asset_subdir: *slug
   youtube_name: Honor
+  font_scalar: 1.5
+  y_offset: -48
+  x_offset: -32
   urls:
-    main: todo
-    vertical: todo
+    main: https://youtu.be/ZtZRd27OWAo
+    vertical: https://youtube.com/shorts/arrHeqkffU4
 
   sync: {}
   volume:
@@ -31,7 +34,8 @@ config:
 # use 'proj' target
 app:
   # - tasks.obs.record_song
-  - tasks.music.music_video_backgrounds
-  - tasks.shorts.instrumental_full
-  - tasks.shorts.instrumental_short
-  - tasks.publish.upscale_4k_music
+  # - tasks.music.music_video_backgrounds
+  # - tasks.shorts.instrumental_full
+  # - tasks.shorts.instrumental_short
+  # - tasks.publish.upscale_4k_music
+  - tasks.thumbnail.music_thumbnails

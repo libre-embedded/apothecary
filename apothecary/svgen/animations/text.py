@@ -32,7 +32,14 @@ def compose_text(viewbox: ViewBox, config: dict[str, Any]) -> list[Element]:
         elem = Text(
             text=text["text"],
             attrib=[loc.x_attr, loc.y_attr]
-            + attributes({"font-size": text.get("size", "1em")}),
+            + attributes(
+                {
+                    "font-size": text.get(
+                        "text_size", text.get("size", "1em")
+                    ),
+                    "opacity": text.get("opacity", 1.0),
+                }
+            ),
         )
 
         elem.style.add({"font-family": text.get("family", "CascadiaCode")})
