@@ -678,7 +678,7 @@ async def healer_short(
 
         # Intro movie.
         intro_source = "Intro Animation"
-        _, item_id = await film.create_input(
+        await film.create_input(
             intro_source,
             "ffmpeg_source",
             scene=scene,
@@ -689,13 +689,10 @@ async def healer_short(
             mute=True,
             tracks=[],
         )
-        await film.set_transform(
-            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
-        )
 
         # Outro movie.
         outro_source = "Outro Animation"
-        _, item_id = await film.create_input(
+        await film.create_input(
             outro_source,
             "ffmpeg_source",
             scene=scene,
@@ -705,9 +702,6 @@ async def healer_short(
             hw_decode=True,
             mute=True,
             tracks=[],
-        )
-        await film.set_transform(
-            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
         )
 
         fps = app.config_param("fps", 0, strict=True)
@@ -916,7 +910,7 @@ async def dps_short(app: AppInfo) -> int:
 
         # Intro movie.
         intro_source = "Intro Animation"
-        _, item_id = await film.create_input(
+        await film.create_input(
             intro_source,
             "ffmpeg_source",
             scene=scene,
@@ -927,13 +921,10 @@ async def dps_short(app: AppInfo) -> int:
             mute=True,
             tracks=[],
         )
-        await film.set_transform(
-            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
-        )
 
         # Outro movie.
         outro_source = "Outro Animation"
-        _, item_id = await film.create_input(
+        await film.create_input(
             outro_source,
             "ffmpeg_source",
             scene=scene,
@@ -943,9 +934,6 @@ async def dps_short(app: AppInfo) -> int:
             hw_decode=True,
             mute=True,
             tracks=[],
-        )
-        await film.set_transform(
-            item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
         )
 
         fps = app.config_param("fps", 0, strict=True)
