@@ -7,10 +7,13 @@ includes:
 
 config:
   youtube_name: Emerald Communion Brought Snake Talk, Shooters?
+  font_scalar: 0.38
+  x_offset: -72
+  y_offset: 64
   urls:
-    main: https://youtu.be/oniR81nXxqw
-    purple: https://youtube.com/shorts/Q--AdYB_WGA
-    yellow: https://youtube.com/shorts/k2Srsc1-5eo
+    main: todo
+    purple: todo
+    yellow: todo
 
   game_volume: 0.9
   music: vid11_instrumental.wav
@@ -20,7 +23,8 @@ config:
 app:
   # - tasks.obs.prod  # needs music
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  - tasks.thumbnail.wow_thumbnails

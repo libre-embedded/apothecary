@@ -7,10 +7,12 @@ includes:
 
 config:
   youtube_name: Straight Out the Gate
+  font_scalar: 0.8
+  x_offset: -96
   urls:
-    main: https://youtu.be/P_6oxy51WLM
-    purple: https://youtube.com/shorts/xRlG6Syh0Ag
-    yellow: https://youtube.com/shorts/cNns37mC_Ck
+    main: todo
+    purple: todo
+    yellow: todo
 
 # config:
 #   source_projectors:
@@ -20,6 +22,7 @@ config:
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # need a way to 'pull' proj from nas here
-  - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  - tasks.thumbnail.wow_thumbnails

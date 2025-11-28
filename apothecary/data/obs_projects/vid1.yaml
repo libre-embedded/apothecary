@@ -7,7 +7,13 @@ includes:
 
 config:
   youtube_name: When it is On Sight
+  font_scalar: 0.8
+  x_offset: -96
   urls:
-    main: https://youtu.be/4QdwlUHgzd8
-    purple: https://youtube.com/shorts/KgD6it0g_1Q
-    yellow: https://youtube.com/shorts/RVeV1Z2Xc2U
+    main: todo
+    purple: todo
+    yellow: todo
+
+# use 'proj' target
+app:
+  - tasks.thumbnail.wow_thumbnails

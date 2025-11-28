@@ -7,7 +7,13 @@ includes:
 
 config:
   youtube_name: Not Hounds from Treble Town
+  font_scalar: 0.65
+  x_offset: -96
   urls:
-    main: https://youtu.be/SnS0PvESrrM
-    purple: https://youtube.com/shorts/HHevps0-QoM
-    yellow: https://youtube.com/shorts/DzTRpsbgU30
+    main: todo
+    purple: todo
+    yellow: todo
+
+# use 'proj' target
+app:
+  - tasks.thumbnail.wow_thumbnails

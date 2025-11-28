@@ -12,10 +12,12 @@ config:
   music: vid7.wav
 
   youtube_name: Survive the War
+  x_offset: -128
+  y_offset: -32
   urls:
-    main: https://youtu.be/1pS_FDtD4og
-    purple: https://youtube.com/shorts/uJp0slLDGz8
-    yellow: https://youtube.com/shorts/6_tDlirV6J8
+    main: todo
+    purple: todo
+    yellow: todo
 
 # use 'proj' target
 app:
@@ -23,4 +25,5 @@ app:
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
+  # - tasks.publish.upscale_4k
+  - tasks.thumbnail.wow_thumbnails

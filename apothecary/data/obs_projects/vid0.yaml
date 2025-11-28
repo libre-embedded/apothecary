@@ -7,7 +7,13 @@ includes:
 
 config:
   youtube_name: First Contact
+  x_offset: -64
+  y_offset: -32
   urls:
-    main: https://youtu.be/5djOWIRmwdg
-    purple: https://youtube.com/shorts/zKoHr3Jw4XQ
-    yellow: https://youtube.com/shorts/GzT1YnSt2O8
+    main: todo
+    purple: todo
+    yellow: todo
+
+# use 'proj' target
+app:
+  - tasks.thumbnail.wow_thumbnails

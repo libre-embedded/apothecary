@@ -8,15 +8,18 @@ includes:
 
 config:
   youtube_name: Old Folks Home Bass Drone
+  font_scalar: 0.7
+  x_offset: -96
   urls:
-    main: https://youtu.be/BZD07IszXO8
-    purple: https://youtube.com/shorts/5grULmEef1M
-    yellow: https://youtube.com/shorts/GipWg-JolXw
+    main: todo
+    purple: todo
+    yellow: todo
 
 # use 'proj' target
 app:
   # music assets
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  - tasks.thumbnail.wow_thumbnails

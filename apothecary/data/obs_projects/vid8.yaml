@@ -12,15 +12,18 @@ config:
   # source_projectors:
   #   2: DPS Full
   youtube_name: Copper Fury
+  y_offset: -48
+  x_offset: -64
   urls:
-    main: https://youtu.be/0VpKOp4GkHw
-    purple: https://youtube.com/shorts/bMvn3j73qv0
-    yellow: https://youtube.com/shorts/lzhhNk15fAc
+    main: todo
+    purple: todo
+    yellow: todo
 
 # use 'proj' target
 app:
-  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  - tasks.thumbnail.wow_thumbnails

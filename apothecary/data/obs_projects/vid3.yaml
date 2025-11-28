@@ -7,7 +7,13 @@ includes:
 
 config:
   youtube_name: Planet of the Plates
+  font_scalar: 0.8
+  x_offset: -96
   urls:
-    main: https://youtu.be/TDvMrM7hb1I
-    purple: https://youtube.com/shorts/nFxCGboUS6g
-    yellow: https://youtube.com/shorts/KafLSEfaKoU
+    main: todo
+    purple: todo
+    yellow: todo
+
+# use 'proj' target
+app:
+  - tasks.thumbnail.wow_thumbnails

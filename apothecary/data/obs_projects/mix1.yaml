@@ -5,7 +5,10 @@ includes:
 config:
   videos_subdir: &slug mix1
   asset_subdir: *slug
-  youtube_name: Cosmic Combat Collation - A.I. Aliens Inbound
+  youtube_name: Cosmic Combat Collation = A.I. Aliens Inbound
+  font_scalar: 0.39
+  x_offset: -72
+  y_offset: 64
   urls:
     main: todo
 
@@ -13,4 +16,5 @@ config:
 
 # use 'proj' target
 app:
-  - tasks.mix.prod
+  # - tasks.mix.prod
+  - tasks.thumbnail.wow_thumbnails

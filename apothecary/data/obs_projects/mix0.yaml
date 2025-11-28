@@ -7,9 +7,12 @@ includes:
 config:
   videos_subdir: &slug mix0
   asset_subdir: *slug
-  youtube_name: Cosmic Combat Collation - First Blood
+  font_scalar: 0.48
+  x_offset: -96
+  y_offset: 48
+  youtube_name: Cosmic Combat Collation = First Blood
   urls:
-    main: https://youtu.be/o7io3EutNis
+    main: todo
 
   videos: [vid00, vid03, vid01, vid04, vid02, vid05]
   durations:
@@ -22,4 +25,5 @@ config:
 
 # use 'proj' target
 app:
-  - tasks.mix.prod
+  # - tasks.mix.prod
+  - tasks.thumbnail.wow_thumbnails

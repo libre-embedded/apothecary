@@ -30,11 +30,14 @@ def project_thumbnail_data(
     text["y"] += app.config_param("y_offset", 0)
 
 
-async def music_thumbnails(app: AppInfo) -> int:
+async def thumbnail_base(
+    app: AppInfo, *variant_strs: str, project: str = "guild"
+) -> None:
     """Record a YouTube short with OBS."""
 
-    config = SvgenConfig(project="guild")
+    config = SvgenConfig(project=project)
 
+    # SVG canvas will still be 1080p coordinates.
     width, height = VideoType.FOURK.width_height(app)
 
     base = app_videos_path(app)
@@ -53,30 +56,38 @@ async def music_thumbnails(app: AppInfo) -> int:
     }
     project_thumbnail_data(app, data, font_size, width)
 
-    white, black = await asyncio.gather(
-        config.png(
-            cosmic_logo_config,
-            "16x9-wh",
-            width=width,
-            height=height,
-            data=data,
-        ),
-        config.png(
-            cosmic_logo_config,
-            "16x9-bl",
-            width=width,
-            height=height,
-            data=data,
-        ),
-    )
-    assert white is not None and black is not None
-
     subdir = base.joinpath("thumbnail")
     subdir.mkdir(parents=True, exist_ok=True)
 
-    with subdir.joinpath("white.png").open("wb") as path_fd:
-        path_fd.write(white)
-    with subdir.joinpath("black.png").open("wb") as path_fd:
-        path_fd.write(black)
+    variants = await asyncio.gather(
+        *(
+            config.png(
+                cosmic_logo_config,
+                variant_str,
+                width=width,
+                height=height,
+                data=data,
+            )
+            for variant_str in variant_strs
+        )
+    )
+    for idx, variant in enumerate(variants):
+        assert variant is not None
+        with subdir.joinpath(f"variant{idx}.png").open("wb") as path_fd:
+            path_fd.write(variant)
+
+
+async def music_thumbnails(app: AppInfo) -> int:
+    """Create YouTube video thumbnails."""
+
+    await thumbnail_base(app, "16x9-wh", "16x9-bl")
+
+    return 0
+
+
+async def wow_thumbnails(app: AppInfo) -> int:
+    """Create YouTube video thumbnails."""
+
+    await thumbnail_base(app, app.config_param("intro_variant", "16x9-circle"))
 
     return 0

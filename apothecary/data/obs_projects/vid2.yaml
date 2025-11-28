@@ -7,7 +7,14 @@ includes:
 
 config:
   youtube_name: Please Categorize this as Holystep
+  font_scalar: 0.51
+  x_offset: -96
+  y_offset: 48
   urls:
-    main: https://youtu.be/ZQtv6IKkKKQ
-    purple: https://youtube.com/shorts/MMDMbn35FeM
-    yellow: https://youtube.com/shorts/TLHKlFBoLJU
+    main: todo
+    purple: todo
+    yellow: todo
+
+# use 'proj' target
+app:
+  - tasks.thumbnail.wow_thumbnails
