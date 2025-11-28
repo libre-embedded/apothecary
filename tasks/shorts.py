@@ -551,6 +551,7 @@ async def healer_short(
             pause=True,
             hw_decode=True,
             tracks=[1],
+            volume=app.config_param("game_volume", None),
         )
         await film.set_transform(
             item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
@@ -647,6 +648,7 @@ async def healer_short(
             pause=True,
             hw_decode=True,
             tracks=[1],
+            volume=app.config_param("music_volume", None),
         )
         intro_sources.append(source)
 
@@ -680,7 +682,7 @@ async def healer_short(
             intro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}intro-16x9-circle.{suffix}",
+            local_file=f"{asset_prefix}intro-8x9-circle.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -697,7 +699,7 @@ async def healer_short(
             outro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}outro-16x9-circle.{suffix}",
+            local_file=f"{asset_prefix}outro-8x9-circle.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -787,6 +789,7 @@ async def dps_short(app: AppInfo) -> int:
             pause=True,
             hw_decode=True,
             tracks=[1],
+            volume=app.config_param("game_volume", None),
         )
         await film.set_transform(
             item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
@@ -883,6 +886,7 @@ async def dps_short(app: AppInfo) -> int:
             pause=True,
             hw_decode=True,
             tracks=[1],
+            volume=app.config_param("music_volume", None),
         )
         intro_sources.append(source)
 
@@ -916,7 +920,7 @@ async def dps_short(app: AppInfo) -> int:
             intro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}intro-16x9-circle-yellow.{suffix}",
+            local_file=f"{asset_prefix}intro-8x9-circle-yellow.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -933,7 +937,7 @@ async def dps_short(app: AppInfo) -> int:
             outro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}outro-16x9-circle-yellow.{suffix}",
+            local_file=f"{asset_prefix}outro-8x9-circle-yellow.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,

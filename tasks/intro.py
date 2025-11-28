@@ -231,21 +231,22 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
     intro_project = app.config_param("intro_project", "", strict=True)
     intro_duration = app.config_param("intro_duration_s", 0, strict=True)
 
-    width = app.config_param("canvas_width", 0, strict=True)
-    height = app.config_param("canvas_height", 0, strict=True)
+    canvas_width = app.config_param("canvas_width", 0, strict=True)
+    canvas_height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
 
     base = app_videos_path(app)
 
     # Always generate both variants so just verify they're the correct ones.
-    variants = ["16x9-circle", "16x9-circle-yellow"]
-    intro_variant = app.config_param("intro_variant", "", strict=True)
-    outro_variant = app.config_param("outro_variant", intro_variant)
-    assert intro_variant in variants and outro_variant in variants
-
+    variants = [
+        ("16x9-circle", canvas_width, canvas_height),
+        ("16x9-circle-yellow", canvas_width, canvas_height),
+        ("8x9-circle", canvas_width // 2, canvas_height),
+        ("8x9-circle-yellow", canvas_width // 2, canvas_height),
+    ]
     intro_tasks = []
     outro_tasks = []
-    for variant in variants:
+    for variant, width, height in variants:
         output = base.joinpath(f"intro-{variant}.{suffix}")
         if not output.is_file():
             intro_tasks.append(
