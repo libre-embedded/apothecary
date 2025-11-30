@@ -32,7 +32,7 @@ config:
   canvas_height: 1080
   logo_width: 256
 
-  inter_s: 1
+  inter_s: 2
 
   # keep this fixed for recording
   game_volume: 0.5

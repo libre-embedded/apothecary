@@ -688,6 +688,7 @@ async def healer_short(
             hw_decode=True,
             mute=True,
             tracks=[],
+            lock=True,
         )
 
         # Outro movie.
@@ -702,6 +703,7 @@ async def healer_short(
             hw_decode=True,
             mute=True,
             tracks=[],
+            lock=True,
         )
 
         fps = app.config_param("fps", 0, strict=True)
@@ -920,6 +922,7 @@ async def dps_short(app: AppInfo) -> int:
             hw_decode=True,
             mute=True,
             tracks=[],
+            lock=True,
         )
 
         # Outro movie.
@@ -934,6 +937,7 @@ async def dps_short(app: AppInfo) -> int:
             hw_decode=True,
             mute=True,
             tracks=[],
+            lock=True,
         )
 
         fps = app.config_param("fps", 0, strict=True)
