@@ -18,7 +18,7 @@ from googleapiclient.http import MediaFileUpload
 import httplib2
 from oauth2client.client import flow_from_clientsecrets
 from oauth2client.file import Storage
-from oauth2client.tools import argparser, run_flow
+from oauth2client.tools import _CreateArgumentParser, run_flow
 from vcorelib.logging import log_time
 
 # Explicitly tell the underlying HTTP transport library not to retry, since
@@ -197,7 +197,7 @@ def thumbnail(image: Path, video_id: str) -> Any:
     """Upload a thumbnail image for a video."""
 
     youtube = get_authenticated_service(  # type: ignore
-        argparser.parse_args([]),
+        _CreateArgumentParser().parse_args([]),
     )
 
     set_request = youtube.thumbnails().set(  # pylint: disable=no-member
@@ -216,6 +216,8 @@ def upload(
     music: bool = False,
 ) -> Any:
     """Upload a YouTube video."""
+
+    argparser = _CreateArgumentParser()
 
     argparser.add_argument("--file", required=True)
     argparser.add_argument("--title", required=True)
