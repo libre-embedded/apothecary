@@ -14,14 +14,8 @@ config:
   urls:
     main: todo
 
+  youtube_ids: [todo_first_song, QJLeCMPfUaI]
   videos: [vid00, vid03, vid01, vid04, vid02, vid05]
-  durations:
-    vid00: 7814
-    vid03: 8832
-    vid01: 23235
-    vid04: 9497
-    vid02: 11652
-    vid05: 17293
 
 # use 'proj' target
 app:

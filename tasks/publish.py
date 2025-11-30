@@ -78,9 +78,9 @@ async def update_thumbnail_wow(app: AppInfo) -> int:
     return 0
 
 
-def youtube_url(ident: str) -> str:
+def youtube_url(ident: str, short: bool = False) -> str:
     """Get a youtu.be link."""
-    return f"https://youtu.be/{ident}"
+    return f"https://{'youtube.com/shorts' if short else 'youtu.be'}/{ident}"
 
 
 def playlist_url(ident: str) -> str:
@@ -121,8 +121,8 @@ async def upload_youtube_wow(app: AppInfo) -> int:
                 (linesep + linesep).join(
                     [
                         desc,
-                        youtube_url(results["short1"]["id"]),
-                        youtube_url(results["short2"]["id"]),
+                        youtube_url(results["short1"]["id"], short=True),
+                        youtube_url(results["short2"]["id"], short=True),
                     ]
                     + [
                         playlist_url(x)

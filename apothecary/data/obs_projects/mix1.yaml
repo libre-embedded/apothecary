@@ -12,6 +12,7 @@ config:
   urls:
     main: todo
 
+  youtube_ids: []
   videos: [vid06, vid07, vid08, vid09, vid10, vid11]
 
 # use 'proj' target
