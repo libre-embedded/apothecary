@@ -9,5 +9,3 @@ config:
 
   outro_duration_s: 6
   outro_frames: 373
-
-  music: vid2.wav
