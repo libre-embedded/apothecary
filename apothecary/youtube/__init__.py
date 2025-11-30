@@ -157,7 +157,7 @@ def initialize_upload(youtube, options):
 
 # This method implements an exponential backoff strategy to resume a
 # failed upload.
-def resumable_upload(insert_request):
+def resumable_upload(request):
     """tood"""
 
     response = None
@@ -165,18 +165,8 @@ def resumable_upload(insert_request):
     retry = 0
     while response is None:
         try:
-            _, response = insert_request.next_chunk()
-            if response is not None:
-                if "id" in response:
-                    LOG.info(
-                        "Video id '%d' was successfully uploaded.",
-                        response["id"],
-                    )
-                else:
-                    sys.exit(
-                        "The upload failed with an "
-                        f"unexpected response: {response}"
-                    )
+            status, response = request.next_chunk()
+            LOG.info("(%s) %s", status, response)
         except HttpError as e:
             if e.resp.status in RETRIABLE_STATUS_CODES:
                 error = (
@@ -192,12 +182,30 @@ def resumable_upload(insert_request):
             LOG.error(error)
             retry += 1
             if retry > MAX_RETRIES:
-                sys.exit("No longer attempting to retry.")
+                LOG.error("No longer attempting to retry.")
+                return response
 
             max_sleep = 2**retry
             sleep_seconds = random.random() * max_sleep
             LOG.info("Sleeping %d seconds and then retrying...", sleep_seconds)
             time.sleep(sleep_seconds)
+
+    return response
+
+
+def thumbnail(image: Path, video_id: str) -> None:
+    """Upload a thumbnail image for a video."""
+
+    youtube = get_authenticated_service(  # type: ignore
+        argparser.parse_args([]),
+    )
+
+    set_request = youtube.thumbnails().set(  # pylint: disable=no-member
+        videoId=video_id,
+        media_body=MediaFileUpload(str(image), chunksize=-1, resumable=True),
+    )
+
+    resumable_upload(set_request)  # type: ignore
 
 
 def upload(

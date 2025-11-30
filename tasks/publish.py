@@ -11,7 +11,7 @@ from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.obs.context import app_videos_path
-from apothecary.youtube import upload
+from apothecary.youtube import thumbnail, upload
 
 DEFAULT_DESCRIPTION = (
     "Stand with the Insurgency! https://github.com/sponsors/libre-embedded"
@@ -30,6 +30,17 @@ DEFAULT_KEYWORDS = [
     "intergalactic",
     "comet",
 ]
+
+
+async def update_thumbnail_wow(app: AppInfo) -> int:
+    """Update YouTube video thumbnail."""
+
+    to_upload = app_videos_path(app).joinpath("thumbnail", "variant0.png")
+    assert to_upload.is_file(), to_upload
+
+    thumbnail(to_upload, app.config_param("video_id", "", strict=True))
+
+    return 0
 
 
 async def upload_youtube_wow(app: AppInfo) -> int:

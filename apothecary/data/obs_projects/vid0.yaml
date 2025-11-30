@@ -9,8 +9,8 @@ config:
   youtube_name: First Contact
   x_offset: -64
   y_offset: -32
+  video_id: qIcQe7_4i0Q
   urls:
-    main: todo
     purple: todo
     yellow: todo
 
@@ -29,6 +29,7 @@ app:
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
-  # - tasks.thumbnail.wow_thumbnails
   # - tasks.publish.upscale_4k
-  - tasks.publish.upload_youtube_wow
+  # - tasks.publish.upload_youtube_wow
+  # - tasks.thumbnail.wow_thumbnails
+  - tasks.publish.update_thumbnail_wow
