@@ -19,6 +19,18 @@ config:
     purple: todo
     yellow: todo
 
+  # need to populate this
+  youtube_keywords:
+    - dps1 hero
+    - dps1 spec
+    - dps1 class
+    - healer1 hero
+    - healer1 spec
+    - healer1 class
+    - arena map
+    - 2v2
+    - enemy tags...
+
 # use 'proj' target
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]

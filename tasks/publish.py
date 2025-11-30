@@ -19,17 +19,49 @@ DEFAULT_DESCRIPTION = (
 DEFAULT_KEYWORDS = [
     "cosmic",
     "insurgency",
-    "urgently",
-    "world",
-    "need",
-    "brain",
-    "food",
+    "brain food",
     "earthling",
-    "lame",
-    "mood",
     "intergalactic",
     "comet",
+    "gladiator",
+    "spacex",
+    "amazon",
+    "pyramids",
+    "pyramidal power",
+    "God",
 ]
+WOW_KEYWORDS = [
+    "world of warcraft",
+    "pvp",
+    "player versus player",
+    "arena",
+    "controller",
+    "gamepad",
+    "horde",
+    "alliance",
+]
+MUSIC_KEYWORDS = [
+    "music",
+    "beats",
+    "lo-fi",
+    "hi-fi",
+    "fresh",
+    "hip-hop",
+    "metal",
+    "rock",
+    "drums",
+    "bass",
+    "edm",
+    "blues",
+    "bluesy",
+    "guitar",
+    "keyboard",
+    "synth",
+    "roland",
+    "aesop",
+    "a$ap",
+]
+VIDEO_SUFFIX = "-4k.avi"
 
 
 async def update_thumbnail_wow(app: AppInfo) -> int:
@@ -48,18 +80,27 @@ async def upload_youtube_wow(app: AppInfo) -> int:
 
     # api_key = "AIzaSyCIsQ1WMz5P3p6vWMqHLTgYyj_BgeIqfYo"  # not used
 
-    to_upload = list(app_videos_path(app).joinpath("cuts").iterdir())
+    cuts = app_videos_path(app).joinpath("cuts")
 
     base = app.config_param("youtube_name", "", strict=True)
     desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
 
-    # should automate some of the tags for these
-    keywords = app.config_param("youtube_keywords", DEFAULT_KEYWORDS).copy()
+    keywords = app.config_param("youtube_keywords", [], strict=True)
+    keywords.extend(WOW_KEYWORDS.copy())
+    keywords.extend(DEFAULT_KEYWORDS.copy())
 
-    upload(to_upload[0], f"{base} =", desc, *keywords)  # main-4k
+    videos = {
+        # "main": f"{base} =",  # checking response data
+        "short1": f"{base} || Yellow",
+        # "short2": f"{base} || Purple",
+    }
+    results = {}
+    for name, title in videos.items():
+        path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
+        assert path.is_file(), path
+        results[name] = upload(path, title, desc, *keywords)
 
-    # upload(to_upload[1], f"{base} || Yellow", desc, *keywords)  # short1-4k
-    # upload(to_upload[2], f"{base} || Purple", desc, *keywords)  # short2-4k
+    app.logger.info(results)
 
     return 0
 
@@ -73,38 +114,22 @@ async def upload_youtube_music(app: AppInfo) -> int:
     desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
     has_vocals = app.config_param("has_vocals", True)
 
-    # should automate some of the tags for these
-    keywords = app.config_param("youtube_keywords", DEFAULT_KEYWORDS).copy()
+    keywords = app.config_param("youtube_keywords", [], strict=True)
+    keywords.extend(MUSIC_KEYWORDS.copy())
+    keywords.extend(DEFAULT_KEYWORDS.copy())
 
-    upload(
-        cuts.joinpath("main0-4k.avi"),
-        f"{base} ={' Instrumental' if has_vocals else ''}",
-        desc,
-        *keywords,
-        music=True,
-    )
-    upload(
-        cuts.joinpath("short0-4k.avi"),
-        f"{base} ||{' Instrumental' if has_vocals else ''}",
-        desc,
-        *keywords,
-        music=True,
-    )
+    videos = {
+        "main0": f"{base} ={' Instrumental' if has_vocals else ''}",
+        "short0": f"{base} ||{' Instrumental' if has_vocals else ''}",
+    }
     if has_vocals:
-        upload(
-            cuts.joinpath("main1-4k.avi"),
-            f"{base} =",
-            desc,
-            *keywords,
-            music=True,
-        )
-        upload(
-            cuts.joinpath("short1-4k.avi"),
-            f"{base} ||",
-            desc,
-            *keywords,
-            music=True,
-        )
+        videos["main1"] = f"{base} ="
+        videos["short1"] = f"{base} ||"
+
+    for name, title in videos.items():
+        path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
+        assert path.is_file(), path
+        upload(path, title, desc, *keywords, music=True)
 
     return 0
 
@@ -131,7 +156,7 @@ async def upscale_4k_music(app: AppInfo) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for idx in range(iterations):
-        output = out_dir.joinpath(f"main{idx}-4k.avi")
+        output = out_dir.joinpath(f"main{idx}{VIDEO_SUFFIX}")
         if not output.is_file():
             tasks.append(
                 run_command(
@@ -151,7 +176,7 @@ async def upscale_4k_music(app: AppInfo) -> int:
                 )
             )
 
-        output = out_dir.joinpath(f"short{idx}-4k.avi")
+        output = out_dir.joinpath(f"short{idx}{VIDEO_SUFFIX}")
         if not output.is_file():
             tasks.append(
                 run_command(
@@ -195,7 +220,7 @@ async def upscale_4k(app: AppInfo) -> int:
     out_dir = proj_dir.joinpath("cuts")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    output = out_dir.joinpath("main-4k.avi")
+    output = out_dir.joinpath(f"main{VIDEO_SUFFIX}")
     if not output.is_file():
         tasks.append(
             run_command(
@@ -215,7 +240,7 @@ async def upscale_4k(app: AppInfo) -> int:
             )
         )
 
-    output = out_dir.joinpath("short1-4k.avi")
+    output = out_dir.joinpath(f"short1{VIDEO_SUFFIX}")
     if not output.is_file():
         tasks.append(
             run_command(
@@ -235,7 +260,7 @@ async def upscale_4k(app: AppInfo) -> int:
             )
         )
 
-    output = out_dir.joinpath("short2-4k.avi")
+    output = out_dir.joinpath(f"short2{VIDEO_SUFFIX}")
     if not output.is_file():
         tasks.append(
             run_command(

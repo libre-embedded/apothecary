@@ -21,3 +21,4 @@ out.txt
 /*.wav
 /*.png
 /client_secrets.json
+/oauth2.json

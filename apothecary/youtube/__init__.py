@@ -8,8 +8,8 @@ from logging import getLogger
 import os
 from pathlib import Path
 import random
-import sys
 import time
+from typing import Any
 
 # third-party
 from googleapiclient.discovery import build
@@ -95,7 +95,7 @@ def get_authenticated_service(args):
         message=MISSING_CLIENT_SECRETS_MESSAGE,
     )
 
-    storage = Storage(f"{sys.argv[0]}-oauth2.json")
+    storage = Storage("oauth2.json")
     credentials = storage.get()
 
     if credentials is None or credentials.invalid:
@@ -108,7 +108,7 @@ def get_authenticated_service(args):
     )
 
 
-def initialize_upload(youtube, options):
+def initialize_upload(youtube, options) -> Any:
     """todo"""
 
     tags = None
@@ -152,7 +152,7 @@ def initialize_upload(youtube, options):
         media_body=MediaFileUpload(options.file, chunksize=-1, resumable=True),
     )
 
-    resumable_upload(insert_request)  # type: ignore
+    return resumable_upload(insert_request)  # type: ignore
 
 
 # This method implements an exponential backoff strategy to resume a
@@ -193,7 +193,7 @@ def resumable_upload(request):
     return response
 
 
-def thumbnail(image: Path, video_id: str) -> None:
+def thumbnail(image: Path, video_id: str) -> Any:
     """Upload a thumbnail image for a video."""
 
     youtube = get_authenticated_service(  # type: ignore
@@ -205,7 +205,7 @@ def thumbnail(image: Path, video_id: str) -> None:
         media_body=MediaFileUpload(str(image), chunksize=-1, resumable=True),
     )
 
-    resumable_upload(set_request)  # type: ignore
+    return resumable_upload(set_request)  # type: ignore
 
 
 def upload(
@@ -214,7 +214,7 @@ def upload(
     description: str,
     *keywords: str,
     music: bool = False,
-) -> None:
+) -> Any:
     """Upload a YouTube video."""
 
     argparser.add_argument("--file", required=True)
@@ -248,7 +248,7 @@ def upload(
         LOG, "Uploading '%s' as '%s'", str(video), title, reminder=True
     ):
         # should run this in executor and make this function async
-        initialize_upload(  # type: ignore
+        return initialize_upload(
             get_authenticated_service(args),  # type: ignore
             args,
         )

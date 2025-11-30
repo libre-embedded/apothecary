@@ -9,10 +9,21 @@ config:
   youtube_name: First Contact
   x_offset: -64
   y_offset: -32
-  video_id: qIcQe7_4i0Q
-  urls:
-    purple: todo
-    yellow: todo
+  video_id: qIcQe7_4i0Q  # probably needs re-upload
+
+  youtube_keywords:
+    - Soul Harvester
+    - Affliction
+    - Warlock
+    - Master of Harmony
+    - Mistweaver
+    - Monk
+    - Black Rook Hold
+    - 2v2
+    - Demon Hunter
+    - Voidweaver
+    - Discipline
+    - Priest
 
   sources:
     healer1: [logo, border-full, border-half]
@@ -30,6 +41,6 @@ app:
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
-  # - tasks.publish.upload_youtube_wow
+  - tasks.publish.upload_youtube_wow
   # - tasks.thumbnail.wow_thumbnails
-  - tasks.publish.update_thumbnail_wow
+  # - tasks.publish.update_thumbnail_wow
