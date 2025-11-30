@@ -12,6 +12,7 @@ from vcorelib.asyncio.cli import run_command
 # internal
 from apothecary.obs.context import app_videos_path
 from apothecary.youtube import thumbnail, upload
+from tasks.thumbnail import music_thumbnails, wow_thumbnail
 
 DEFAULT_DESCRIPTION = (
     "Stand with the Insurgency! https://github.com/sponsors/libre-embedded"
@@ -90,9 +91,9 @@ async def upload_youtube_wow(app: AppInfo) -> int:
     keywords.extend(DEFAULT_KEYWORDS.copy())
 
     videos = {
-        # "main": f"{base} =",  # checking response data
+        "main": f"{base} =",
         "short1": f"{base} || Yellow",
-        # "short2": f"{base} || Purple",
+        "short2": f"{base} || Purple",
     }
     results = {}
     for name, title in videos.items():
@@ -101,6 +102,13 @@ async def upload_youtube_wow(app: AppInfo) -> int:
         results[name] = upload(path, title, desc, *keywords)
 
     app.logger.info(results)
+
+    # Set thumbnail for main video.
+    await wow_thumbnail(app)
+    thumbnail(
+        app_videos_path(app).joinpath("thumbnail", "variant0.png"),
+        results["main"]["id"],
+    )
 
     return 0
 
@@ -126,10 +134,16 @@ async def upload_youtube_music(app: AppInfo) -> int:
         videos["main1"] = f"{base} ="
         videos["short1"] = f"{base} ||"
 
+    results = {}
     for name, title in videos.items():
         path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
         assert path.is_file(), path
-        upload(path, title, desc, *keywords, music=True)
+        results[name] = upload(path, title, desc, *keywords, music=True)
+
+    app.logger.info(results)
+
+    await music_thumbnails(app)
+    # set thumbnails
 
     return 0
 

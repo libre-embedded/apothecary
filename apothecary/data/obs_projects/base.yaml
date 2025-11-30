@@ -42,3 +42,8 @@ config:
 
   intro_linger_s: 0.05
   outro_linger_s: 0.2
+
+  # for 'tasks.audio.generate_all'
+  sources:
+    healer1: [logo, border-full, border-half]
+    dps1: [logo, border-full, border-half]
