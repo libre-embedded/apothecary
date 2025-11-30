@@ -5,8 +5,6 @@ config:
 
   startup_s: 21
 
-  music: main.wav
-
   intro_duration_s: 10
   intro_frames: 604
 

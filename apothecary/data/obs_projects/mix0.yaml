@@ -20,4 +20,5 @@ config:
 # use 'proj' target
 app:
   # - tasks.mix.prod
+  # needs upload automation
   - tasks.thumbnail.wow_thumbnails

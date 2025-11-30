@@ -34,6 +34,9 @@ config:
 
   inter_s: 1
 
+  # keep this fixed for recording
+  game_volume: 0.5
+
   animation_filter_depth: 2  # was 3
   animation_suffix: webm
 

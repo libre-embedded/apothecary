@@ -25,7 +25,6 @@ config:
     - Priest
 
   music_volume: 0.5
-  game_volume: 0.5
 
 # use 'proj' target
 app:
