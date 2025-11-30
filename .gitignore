@@ -20,3 +20,4 @@ out.txt
 /*.webm
 /*.wav
 /*.png
+/client_secrets.json

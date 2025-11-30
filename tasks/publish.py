@@ -11,12 +11,89 @@ from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.obs.context import app_videos_path
+from apothecary.youtube import upload
+
+DEFAULT_DESCRIPTION = (
+    "Stand with the Insurgency! https://github.com/sponsors/libre-embedded"
+)
+DEFAULT_KEYWORDS = [
+    "cosmic",
+    "insurgency",
+    "urgently",
+    "world",
+    "need",
+    "brain",
+    "food",
+    "earthling",
+    "lame",
+    "mood",
+    "intergalactic",
+    "comet",
+]
 
 
-async def upload_youtube(app: AppInfo) -> int:
+async def upload_youtube_wow(app: AppInfo) -> int:
     """Perform YouTube upload."""
 
-    del app
+    # api_key = "AIzaSyCIsQ1WMz5P3p6vWMqHLTgYyj_BgeIqfYo"  # not used
+
+    to_upload = list(app_videos_path(app).joinpath("cuts").iterdir())
+
+    base = app.config_param("youtube_name", "", strict=True)
+    desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
+
+    # should automate some of the tags for these
+    keywords = app.config_param("youtube_keywords", DEFAULT_KEYWORDS).copy()
+
+    upload(to_upload[0], f"{base} =", desc, *keywords)  # main-4k
+
+    # upload(to_upload[1], f"{base} || Yellow", desc, *keywords)  # short1-4k
+    # upload(to_upload[2], f"{base} || Purple", desc, *keywords)  # short2-4k
+
+    return 0
+
+
+async def upload_youtube_music(app: AppInfo) -> int:
+    """Perform YouTube upload."""
+
+    cuts = app_videos_path(app).joinpath("cuts")
+
+    base = app.config_param("youtube_name", "", strict=True)
+    desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
+    has_vocals = app.config_param("has_vocals", True)
+
+    # should automate some of the tags for these
+    keywords = app.config_param("youtube_keywords", DEFAULT_KEYWORDS).copy()
+
+    upload(
+        cuts.joinpath("main0-4k.avi"),
+        f"{base} ={' Instrumental' if has_vocals else ''}",
+        desc,
+        *keywords,
+        music=True,
+    )
+    upload(
+        cuts.joinpath("short0-4k.avi"),
+        f"{base} ||{' Instrumental' if has_vocals else ''}",
+        desc,
+        *keywords,
+        music=True,
+    )
+    if has_vocals:
+        upload(
+            cuts.joinpath("main1-4k.avi"),
+            f"{base} =",
+            desc,
+            *keywords,
+            music=True,
+        )
+        upload(
+            cuts.joinpath("short1-4k.avi"),
+            f"{base} ||",
+            desc,
+            *keywords,
+            music=True,
+        )
 
     return 0
 

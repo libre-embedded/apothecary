@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
 # version=3.2.3
-# hash=b90b094bb6862dea55ce2265d1fd1481
+# hash=cf7e8782c6f6031c1712c0400dcd158a
 # =====================================
 
 """
@@ -28,7 +28,7 @@ pkg_info = {
     "version": VERSION,
     "description": DESCRIPTION,
     "versions": [
-        "3.12",
+        "3.13",
     ],
 }
 setup(
