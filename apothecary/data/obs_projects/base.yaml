@@ -43,6 +43,16 @@ config:
   intro_linger_s: 0.05
   outro_linger_s: 0.2
 
+  wow_playlists:
+    # Combat: Causal Order
+    - PLKiN8hBXe1ILIVauW9mYf8gNrNoscr9Hw&si=LBLGYzeTUTl_-Tyc
+    # Cosmic Instrumentals
+    - PLKiN8hBXe1IKY3NuPPfx-coSuwhjfi77y&si=p2VYJkCkB64kMYW_
+    # Intergalactic Linguistic Vomit
+    - PLKiN8hBXe1IKdOrsTVYHzVd6JQvT52yN0&si=0NiQrmb-dsaQPCUR
+    # Combat: God grant me strength
+    - PLKiN8hBXe1IKDlvoX9uSvAprW1q9nZrf7&si=L5j573LGUbU7zcVw
+
   # for 'tasks.audio.generate_all'
   sources:
     healer1: [logo, border-full, border-half]

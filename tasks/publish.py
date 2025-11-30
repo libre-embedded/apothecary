@@ -4,6 +4,8 @@ A module implementing tasks to publish project videos.
 
 # built-in
 import asyncio
+from os import linesep
+from typing import Any
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
@@ -76,6 +78,16 @@ async def update_thumbnail_wow(app: AppInfo) -> int:
     return 0
 
 
+def youtube_url(ident: str) -> str:
+    """Get a youtu.be link."""
+    return f"https://youtu.be/{ident}"
+
+
+def playlist_url(ident: str) -> str:
+    """Get a YouTube playlist URL."""
+    return f"https://youtube.com/playlist?list={ident}"
+
+
 async def upload_youtube_wow(app: AppInfo) -> int:
     """Perform YouTube upload."""
 
@@ -91,17 +103,40 @@ async def upload_youtube_wow(app: AppInfo) -> int:
     keywords.extend(DEFAULT_KEYWORDS.copy())
 
     videos = {
-        "main": f"{base} =",
         "short1": f"{base} || Yellow",
         "short2": f"{base} || Purple",
+        "main": f"{base} =",
     }
-    results = {}
+    results: dict[str, dict[str, Any]] = {}
     for name, title in videos.items():
         path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
         assert path.is_file(), path
-        results[name] = upload(path, title, desc, *keywords)
 
-    app.logger.info(results)
+        if name == "main":
+            assert "short1" in results and "short2" in results, results
+            results[name] = upload(
+                path,
+                title,
+                # Add links to shorts in description.
+                (linesep + linesep).join(
+                    [
+                        desc,
+                        youtube_url(results["short1"]["id"]),
+                        youtube_url(results["short2"]["id"]),
+                    ]
+                    + [
+                        playlist_url(x)
+                        for x in app.config_param(
+                            "wow_playlists", [""], strict=True
+                        )
+                    ]
+                ),
+                *keywords,
+            )
+        else:
+            results[name] = upload(path, title, desc, *keywords)
+
+        app.logger.info(results[name])
 
     # Set thumbnail for main video.
     await wow_thumbnail(app)
