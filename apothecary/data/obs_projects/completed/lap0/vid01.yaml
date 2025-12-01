@@ -1,8 +1,8 @@
 ---
 includes:
   - base.yaml
-  - vid1/actions.yaml
-  - vid1/config.yaml
+  - vid01/actions.yaml
+  - vid01/config.yaml
   - healer_intro.yaml
 
 config:

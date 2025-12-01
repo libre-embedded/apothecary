@@ -1,23 +1,15 @@
 ---
+# needs transition configs + music
 includes:
   - base.yaml
-  - vid7/actions.yaml
-  - vid7/config.yaml
+  - vid04/actions.yaml
+  - vid04/config.yaml
   - dps_intro.yaml
 
 config:
-  # source_projectors:
-  #   2: DPS Full
-  music_volume: 0.9
-  music: vid7.wav
-
-  youtube_name: Survive the War
-  x_offset: -128
-  y_offset: -32
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
+  youtube_name: Old Folks Home Bass Drone
+  font_scalar: 0.7
+  x_offset: -96
 
   # need to populate this
   youtube_keywords:
@@ -31,11 +23,14 @@ config:
     - 2v2
     - enemy tags...
 
+  music: vid04.wav
+  music_volume: 0.5  # need to vet this
+
 # use 'proj' target
 app:
+  # music assets
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
   - tasks.thumbnail.wow_thumbnails

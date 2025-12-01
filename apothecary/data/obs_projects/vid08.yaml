@@ -1,18 +1,19 @@
 ---
 includes:
   - base.yaml
-  - vid6/actions.yaml
-  - vid6/config.yaml
+  - vid08/actions.yaml
+  - vid08/config.yaml
   - healer_intro.yaml
 
 config:
-  youtube_name: Straight Out the Gate
-  font_scalar: 0.8
-  x_offset: -96
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
+  music: vid08_instrumental.wav
+  # music_volume: 0.9
+  game_volume: 0.75  # need to vet these settings
+  # source_projectors:
+  #   2: DPS Full
+  youtube_name: Copper Fury
+  y_offset: -48
+  x_offset: -64
 
   # need to populate this
   youtube_keywords:
@@ -26,15 +27,11 @@ config:
     - 2v2
     - enemy tags...
 
-# config:
-#   source_projectors:
-#     2: DPS Full
-
 # use 'proj' target
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # need a way to 'pull' proj from nas here
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
   - tasks.thumbnail.wow_thumbnails

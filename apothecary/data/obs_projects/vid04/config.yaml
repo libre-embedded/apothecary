@@ -1,6 +1,6 @@
 ---
 config:
-  videos_subdir: &slug vid4
+  videos_subdir: &slug vid04
   asset_subdir: *slug
 
   startup_s: 21.5
@@ -8,6 +8,3 @@ config:
   intro_frames: 364
   outro_duration_s: 4
   outro_frames: 253
-
-  # has 'drums' and 'keys' separate as well
-  music: main.wav

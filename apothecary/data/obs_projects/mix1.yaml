@@ -9,8 +9,6 @@ config:
   font_scalar: 0.39
   x_offset: -72
   y_offset: 64
-  urls:
-    main: todo
 
   youtube_ids: []
   videos: [vid06, vid07, vid08, vid09, vid10, vid11]

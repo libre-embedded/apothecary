@@ -1,6 +1,6 @@
 ---
 config:
-  videos_subdir: &slug vid7
+  videos_subdir: &slug vid07
   asset_subdir: *slug
 
   startup_s: 20
@@ -8,5 +8,3 @@ config:
   intro_frames: 604
   outro_duration_s: 12
   outro_frames: 733
-
-  # music: vid2.wav

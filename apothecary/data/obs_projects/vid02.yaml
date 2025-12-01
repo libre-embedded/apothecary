@@ -1,8 +1,8 @@
 ---
 includes:
   - base.yaml
-  - vid2/actions.yaml
-  - vid2/config.yaml
+  - vid02/actions.yaml
+  - vid02/config.yaml
   - healer_intro.yaml
 
 config:
@@ -11,7 +11,6 @@ config:
   x_offset: -96
   y_offset: 48
 
-  # need to populate this
   youtube_keywords:
     - Fatebound
     - Assassination

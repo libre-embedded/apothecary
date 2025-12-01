@@ -1,14 +1,13 @@
 ---
-# needs transition configs + music
 includes:
   - base.yaml
-  - vid4/actions.yaml
-  - vid4/config.yaml
+  - vid03/actions.yaml
+  - vid03/config.yaml
   - dps_intro.yaml
 
 config:
-  youtube_name: Old Folks Home Bass Drone
-  font_scalar: 0.7
+  youtube_name: Planet of the Plates
+  font_scalar: 0.8
   x_offset: -96
   urls:
     main: todo
@@ -27,11 +26,9 @@ config:
     - 2v2
     - enemy tags...
 
+  music: vid03.wav
+  music_volume: 0.5  # need to vet this
+
 # use 'proj' target
 app:
-  # music assets
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
   - tasks.thumbnail.wow_thumbnails

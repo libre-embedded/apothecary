@@ -1,18 +1,14 @@
 ---
 includes:
   - base.yaml
-  - vid5/actions.yaml
-  - vid5/config.yaml
+  - vid05/actions.yaml
+  - vid05/config.yaml
   - dps_intro.yaml
 
 config:
   youtube_name: Not Hounds from Treble Town
   font_scalar: 0.65
   x_offset: -96
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
 
   # need to populate this
   youtube_keywords:
@@ -25,6 +21,9 @@ config:
     - arena map
     - 2v2
     - enemy tags...
+
+  music: vid05.wav
+  music_volume: 0.5  # need to vet this
 
 # use 'proj' target
 app:

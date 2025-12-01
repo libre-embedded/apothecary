@@ -1,6 +1,6 @@
 ---
 config:
-  videos_subdir: &slug vid5
+  videos_subdir: &slug vid05
   asset_subdir: *slug
 
   startup_s: 15
@@ -8,5 +8,3 @@ config:
   intro_frames: 244
   outro_duration_s: 14
   outro_frames: 853
-
-  music: main.wav

@@ -1,6 +1,6 @@
 ---
 config:
-  videos_subdir: &slug vid0
+  videos_subdir: &slug vid00
   asset_subdir: *slug
 
   startup_s: 19

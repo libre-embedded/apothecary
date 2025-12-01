@@ -1,24 +1,19 @@
 ---
 includes:
   - base.yaml
-  - vid9/actions.yaml
-  - vid9/config.yaml
+  - vid07/actions.yaml
+  - vid07/config.yaml
   - dps_intro.yaml
 
 config:
-  game_volume: 0.75
-  music: vid9.wav
-  # music_volume: 0.9
   # source_projectors:
   #   2: DPS Full
-  youtube_name: Bang the Slang or We'll Summon a Gang
-  font_scalar: 0.48
-  y_offset: 48
-  x_offset: -96
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
+  music_volume: 0.9  # need to vet this
+  music: vid07.wav
+
+  youtube_name: Survive the War
+  x_offset: -128
+  y_offset: -32
 
   # need to populate this
   youtube_keywords:
@@ -35,7 +30,7 @@ config:
 # use 'proj' target
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod  # needs music
+  # - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k

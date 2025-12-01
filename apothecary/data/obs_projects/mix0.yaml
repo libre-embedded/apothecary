@@ -11,8 +11,6 @@ config:
   x_offset: -96
   y_offset: 48
   youtube_name: Cosmic Combat Collation = First Blood
-  urls:
-    main: todo
 
   youtube_ids: [todo_first_song, QJLeCMPfUaI]
   videos: [vid00, vid03, vid01, vid04, vid02, vid05]

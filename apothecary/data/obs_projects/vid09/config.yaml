@@ -1,6 +1,6 @@
 ---
 config:
-  videos_subdir: &slug vid9
+  videos_subdir: &slug vid09
   asset_subdir: *slug
 
   startup_s: 8
@@ -8,5 +8,3 @@ config:
   intro_frames: 544
   outro_duration_s: 30
   outro_frames: 1813
-
-  # music: vid2.wav
