@@ -10,28 +10,33 @@ config:
   x_offset: -72
   y_offset: 64
 
+  durations:
+    intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
+    intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
+    outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+    outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+
   youtube_ids:
-    - todo_jackb
+    - rjSexQ2yeW0  # jackb
     - todo_vid06
     - todo_vid07
     - todo_vid08
     - todo_vid09
     - todo_vid10
     - todo_vid11
-    - todo_amber1
+    - oLj4td0CztE  # amber1
+  youtube_keywords: [freshman, cypher]
   videos:
-    - jackb
-    - todo_transition
+    - head  # jackb, intro_16x9-wh-2-4k, outro_16x9-circle-2-no-alpha-4k
     - vid06
     - vid07
     - vid08
     - vid09
     - vid10
     - vid11
-    - todo_transition
-    - amber1
+    - tail  # intro_16x9-circle-2-4k, outro_16x9-wh-2-no-alpha-4k, amber1
 
 # use 'proj' target
 app:
-  # - tasks.mix.prod
-  - tasks.thumbnail.wow_thumbnails
+  - tasks.mix.prod
+  - tasks.publish.upload_youtube_mix

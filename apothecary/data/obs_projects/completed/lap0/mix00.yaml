@@ -19,10 +19,7 @@ config:
     - 7nK2x-1tvrY  # vid02
     - sc3avc7ogZ8  # vid05
     - pHM8JjcuXS8  # song1
-  youtube_keywords:
-    - freshman
-    - cypher
-
+  youtube_keywords: [freshman, cypher]
   durations:
     intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
     intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml

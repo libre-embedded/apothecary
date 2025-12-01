@@ -10,17 +10,23 @@ config:
   font_scalar: 0.8
   x_offset: -96
 
-  # need to populate this
   youtube_keywords:
-    - dps1 hero
-    - dps1 spec
-    - dps1 class
-    - healer1 hero
-    - healer1 spec
-    - healer1 class
-    - arena map
+    - Hellcaller
+    - Destruction
+    - Warlock
+    - Totemic
+    - Restoration
+    - Shaman
+    - Maldraxxus Coliseum
     - 2v2
-    - enemy tags...
+    - Slayer
+    - Colossus
+    - Arms
+    - Warrior
+    - Keeper of the Grove
+    - Wildstalker
+    - Restoration
+    - Druid
 
   music: vid06.wav
   music_volume: 0.5  # need to vet this
@@ -31,9 +37,8 @@ config:
 
 # use 'proj' target
 app:
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # need a way to 'pull' proj from nas here
-  # - tasks.obs.prod
+  - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
-  - tasks.thumbnail.wow_thumbnails
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow

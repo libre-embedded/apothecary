@@ -1,3 +1,4 @@
 ---
 includes:
+  # vid07, vid08, vid09, vid10, vid11, mix01
   - vid06.yaml
