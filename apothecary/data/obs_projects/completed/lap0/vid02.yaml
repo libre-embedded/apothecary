@@ -28,7 +28,7 @@ config:
     - Paladin
 
   music: vid02.wav
-  music_volume: 0.5  # need to vet this
+  music_volume: 0.5
 
 # use 'proj' target
 app:

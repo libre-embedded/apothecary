@@ -9,10 +9,6 @@ config:
   youtube_name: Planet of the Plates
   font_scalar: 0.8
   x_offset: -96
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
 
   # need to populate this
   youtube_keywords:
@@ -27,8 +23,12 @@ config:
     - enemy tags...
 
   music: vid03.wav
-  music_volume: 0.5  # need to vet this
+  music_volume: 0.5
 
 # use 'proj' target
 app:
-  - tasks.thumbnail.wow_thumbnails
+  # - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube_wow
