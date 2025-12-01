@@ -12,8 +12,26 @@ config:
   y_offset: 48
   youtube_name: Cosmic Combat Collation = First Blood
 
-  youtube_ids: [todo_first_song, QJLeCMPfUaI]
-  videos: [vid00, vid03, vid01, vid04, vid02, vid05]
+  youtube_ids:
+    - todo_oppose_deception
+    - QJLeCMPfUaI  # vid00
+    - CWibsLiWxqA  # vid03
+    - OdMf23hsouA  # vid01
+    - BwAZUm0GeA4  # vid04
+    - 7nK2x-1tvrY  # vid02
+    - todo_vid05
+    - todo_song1
+  videos:
+    - oppose_deception
+    - todo_transition
+    - vid00
+    - vid03
+    - vid01
+    - vid04
+    - vid02
+    - vid05
+    - todo_transition
+    - song1
 
 # use 'proj' target
 app:

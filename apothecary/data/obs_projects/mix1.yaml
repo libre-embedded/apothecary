@@ -10,8 +10,26 @@ config:
   x_offset: -72
   y_offset: 64
 
-  youtube_ids: []
-  videos: [vid06, vid07, vid08, vid09, vid10, vid11]
+  youtube_ids:
+    - todo_jackb
+    - todo_vid06
+    - todo_vid07
+    - todo_vid08
+    - todo_vid09
+    - todo_vid10
+    - todo_vid11
+    - todo_amber1
+  videos:
+    - jackb
+    - todo_transition
+    - vid06
+    - vid07
+    - vid08
+    - vid09
+    - vid10
+    - vid11
+    - todo_transition
+    - amber1
 
 # use 'proj' target
 app:

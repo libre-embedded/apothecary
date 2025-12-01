@@ -9,9 +9,13 @@ config:
   font_scalar: 1.5
   y_offset: -48
   x_offset: -32
-  urls:
-    main: https://youtu.be/ZtZRd27OWAo
-    vertical: https://youtube.com/shorts/arrHeqkffU4
+  youtube_keywords:
+    - Strength
+    - Family
+    - Love
+    - Orion
+    - Nord
+    - Swede
 
   sync: {}
   volume:
@@ -38,4 +42,4 @@ app:
   # - tasks.shorts.instrumental_full
   # - tasks.shorts.instrumental_short
   # - tasks.publish.upscale_4k_music
-  - tasks.thumbnail.music_thumbnails
+  - tasks.publish.upload_youtube_music

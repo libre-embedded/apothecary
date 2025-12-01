@@ -22,8 +22,6 @@ async def prod(app: AppInfo) -> int:
     """An application for producing OBS films."""
 
     async with obs_film(app, kind=VideoType.FOURK) as (film, prefix):
-        print(film)
-
         # Load file paths.
         paths = {}
         for item in app_videos_path(app).iterdir():

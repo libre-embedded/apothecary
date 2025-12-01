@@ -112,31 +112,23 @@ async def upload_youtube_wow(app: AppInfo) -> int:
         path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
         assert path.is_file(), path
 
-        if name == "main":
-            assert "short1" in results and "short2" in results, results
-            results[name] = upload(
-                path,
-                title,
-                # Add links to shorts in description.
-                (linesep + linesep).join(
-                    [
-                        desc,
-                        youtube_url(results["short1"]["id"], short=True),
-                        youtube_url(results["short2"]["id"], short=True),
-                    ]
-                    + [
-                        playlist_url(x)
-                        for x in app.config_param(
-                            "wow_playlists", [""], strict=True
-                        )
-                    ]
-                ),
-                *keywords,
-            )
-        else:
-            results[name] = upload(path, title, desc, *keywords)
+        desc_parts = [desc]
 
-        app.logger.info(results[name])
+        if name == "main":
+            desc_parts.append(youtube_url(results["short1"]["id"], short=True))
+            desc_parts.append(youtube_url(results["short2"]["id"], short=True))
+            desc_parts.extend(
+                [
+                    playlist_url(x)
+                    for x in app.config_param(
+                        "wow_playlists", [""], strict=True
+                    )
+                ]
+            )
+
+        results[name] = upload(
+            path, title, (linesep + linesep).join(desc_parts), *keywords
+        )
 
     # Set thumbnail for main video.
     await wow_thumbnail(app)
@@ -162,23 +154,47 @@ async def upload_youtube_music(app: AppInfo) -> int:
     keywords.extend(DEFAULT_KEYWORDS.copy())
 
     videos = {
-        "main0": f"{base} ={' Instrumental' if has_vocals else ''}",
         "short0": f"{base} ||{' Instrumental' if has_vocals else ''}",
+        "main0": f"{base} ={' Instrumental' if has_vocals else ''}",
     }
     if has_vocals:
-        videos["main1"] = f"{base} ="
         videos["short1"] = f"{base} ||"
+        videos["main1"] = f"{base} ="
 
-    results = {}
+    results: dict[str, dict[str, Any]] = {}
     for name, title in videos.items():
         path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
         assert path.is_file(), path
-        results[name] = upload(path, title, desc, *keywords, music=True)
 
-    app.logger.info(results)
+        desc_parts = [desc]
 
+        if name == "main0":
+            desc_parts.append(youtube_url(results["short0"]["id"], short=True))
+        elif name == "main1":
+            desc_parts.append(youtube_url(results["main0"]["id"]))
+            desc_parts.append(youtube_url(results["short1"]["id"], short=True))
+
+        results[name] = upload(
+            path,
+            title,
+            (linesep + linesep).join(desc_parts),
+            *keywords,
+            music=True,
+        )
+
+    # Set thumbnail(s).
     await music_thumbnails(app)
-    # set thumbnails
+    thumbnail(
+        app_videos_path(app).joinpath(
+            "thumbnail", f"variant{'1' if has_vocals else '0'}.png"
+        ),
+        results["main0"]["id"],
+    )
+    if has_vocals:
+        thumbnail(
+            app_videos_path(app).joinpath("thumbnail", "variant0.png"),
+            results["main1"]["id"],
+        )
 
     return 0
 

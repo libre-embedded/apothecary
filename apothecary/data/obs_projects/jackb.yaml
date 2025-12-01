@@ -8,9 +8,13 @@ config:
   youtube_name: Strength
   y_offset: -32
   x_offset: -48
-  urls:
-    main: https://youtu.be/1V0DE0CqopI
-    vertical: https://youtube.com/shorts/JAY8MyZu-K4
+  youtube_keywords:
+    - Gladiator
+    - are you not entertained
+    - Rome
+    - Colosseum
+    - Gul'dan
+    - Honor
 
   sync: {}
   volume:
@@ -36,4 +40,4 @@ app:
   # - tasks.shorts.instrumental_full
   # - tasks.shorts.instrumental_short
   # - tasks.publish.upscale_4k_music
-  - tasks.thumbnail.music_thumbnails
+  - tasks.publish.upload_youtube_music
