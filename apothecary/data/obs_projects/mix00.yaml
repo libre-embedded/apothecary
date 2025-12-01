@@ -2,8 +2,6 @@
 includes:
   - base.yaml
 
-# this needs to be remastered
-# https://github.com/libre-embedded/apothecary/issues/34
 config:
   videos_subdir: &slug mix00
   asset_subdir: *slug
@@ -21,27 +19,34 @@ config:
     - 7nK2x-1tvrY  # vid02
     - sc3avc7ogZ8  # vid05
     - pHM8JjcuXS8  # song1
+  youtube_keywords:
+    - freshman
+    - cypher
 
   durations:
     intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
     intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
     outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
     outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+    oppose_deception: 4931
+    vid00: 7812
+    vid03: 8831
+    vid01: 23231
+    vid04: 9496
+    vid02: 11651
+    vid05: 17295
+    song1: 10333
   videos:
     - oppose_deception
-    - intro_16x9-wh-2-4k
-    - outro_16x9-circle-2-no-alpha-4k
-    - vid00
+    - mid  # intro_16x9-wh-2-4k, outro_16x9-circle-2-no-alpha-4k, vid00
     - vid03
     - vid01
     - vid04
     - vid02
     - vid05
-    - intro_16x9-circle-2-4k
-    - outro_16x9-wh-2-no-alpha-4k
-    - song1
+    - tail  # intro_16x9-circle-2-4k, outro_16x9-wh-2-no-alpha-4k, song1
 
 # use 'proj' target
 app:
-  - tasks.mix.prod
-  # needs upload automation
+  # - tasks.mix.prod
+  - tasks.publish.upload_youtube_mix

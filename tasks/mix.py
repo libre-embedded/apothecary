@@ -2,9 +2,6 @@
 A module implementing interfaces for multi-video mixes.
 """
 
-# built-in
-import asyncio
-
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
@@ -57,9 +54,7 @@ async def prod(app: AppInfo) -> int:
                 tracks=[1],
                 lock=True,
             )
-        await asyncio.sleep(0.5)
         await film.pause_and_cursor(fps, *videos)
-        await asyncio.sleep(0.5)
 
         actions: ObsActions = []
         with recording_scope(actions):

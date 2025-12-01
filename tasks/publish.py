@@ -14,7 +14,7 @@ from vcorelib.asyncio.cli import run_command
 # internal
 from apothecary.obs.context import app_videos_path
 from apothecary.youtube import thumbnail, upload
-from tasks.thumbnail import music_thumbnails, wow_thumbnail
+from tasks.thumbnail import mix_thumbnail, music_thumbnails, wow_thumbnail
 
 DEFAULT_DESCRIPTION = (
     "Stand with the Insurgency! https://github.com/sponsors/libre-embedded"
@@ -43,6 +43,7 @@ WOW_KEYWORDS = [
     "horde",
     "alliance",
 ]
+MIX_KEYWORDS = ["montage", "epic", "movie", "film", "cinema"]
 MUSIC_KEYWORDS = [
     "music",
     "beats",
@@ -96,7 +97,6 @@ async def upload_youtube_wow(app: AppInfo) -> int:
     cuts = app_videos_path(app).joinpath("cuts")
 
     base = app.config_param("youtube_name", "", strict=True)
-    desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
 
     keywords = app.config_param("youtube_keywords", [], strict=True)
     keywords.extend(WOW_KEYWORDS.copy())
@@ -112,7 +112,9 @@ async def upload_youtube_wow(app: AppInfo) -> int:
         path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
         assert path.is_file(), path
 
-        desc_parts = [desc]
+        desc_parts = [
+            app.config_param("youtube_description", DEFAULT_DESCRIPTION)
+        ]
 
         if name == "main":
             desc_parts.append(youtube_url(results["short1"]["id"], short=True))
@@ -135,6 +137,48 @@ async def upload_youtube_wow(app: AppInfo) -> int:
     thumbnail(
         app_videos_path(app).joinpath("thumbnail", "variant0.png"),
         results["main"]["id"],
+    )
+
+    return 0
+
+
+async def upload_youtube_mix(app: AppInfo) -> int:
+    """Perform YouTube upload."""
+
+    recordings = list(app_videos_path(app).joinpath("recordings").iterdir())
+    assert len(recordings) == 1, recordings
+
+    desc_parts = [app.config_param("youtube_description", DEFAULT_DESCRIPTION)]
+    desc_parts.extend(
+        [
+            youtube_url(x)
+            for x in app.config_param("youtube_ids", [""], strict=True)
+        ]
+    )
+    desc_parts.extend(
+        [
+            playlist_url(x)
+            for x in app.config_param("wow_playlists", [""], strict=True)
+        ]
+    )
+
+    keywords = app.config_param("youtube_keywords", [], strict=True)
+    keywords.extend(MIX_KEYWORDS.copy())
+    keywords.extend(DEFAULT_KEYWORDS.copy())
+
+    # Upload video.
+    result = upload(
+        recordings[0],
+        app.config_param("youtube_name", "", strict=True),
+        (linesep + linesep).join(desc_parts),
+        *keywords,
+    )
+
+    # Set thumbnail.
+    await mix_thumbnail(app)
+    thumbnail(
+        app_videos_path(app).joinpath("thumbnail", "variant0.png"),
+        result["id"],
     )
 
     return 0
