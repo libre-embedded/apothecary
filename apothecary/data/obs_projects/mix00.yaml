@@ -5,7 +5,7 @@ includes:
 # this needs to be remastered
 # https://github.com/libre-embedded/apothecary/issues/34
 config:
-  videos_subdir: &slug mix0
+  videos_subdir: &slug mix00
   asset_subdir: *slug
   font_scalar: 0.48
   x_offset: -96
@@ -21,20 +21,23 @@ config:
     - 7nK2x-1tvrY  # vid02
     - sc3avc7ogZ8  # vid05
     - pHM8JjcuXS8  # song1
+  durations:
+    16x9-wh-2: 124  # intro/frame_counts.yaml
+    16x9-circle-2: 133  # outro/frame_counts.yaml
   videos:
     - oppose_deception
-    - todo_transition
+    - 16x9-wh-2
+    - 16x9-circle-2
     - vid00
-    - vid03
-    - vid01
-    - vid04
-    - vid02
-    - vid05
-    - todo_transition
-    - song1
+    # - vid03
+    # - vid01
+    # - vid04
+    # - vid02
+    # - vid05
+    # - todo_transition
+    # - song1
 
 # use 'proj' target
 app:
-  # - tasks.mix.prod
+  - tasks.mix.prod
   # needs upload automation
-  - tasks.thumbnail.wow_thumbnails

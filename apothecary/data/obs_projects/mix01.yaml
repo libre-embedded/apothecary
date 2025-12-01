@@ -3,7 +3,7 @@ includes:
   - base.yaml
 
 config:
-  videos_subdir: &slug mix1
+  videos_subdir: &slug mix01
   asset_subdir: *slug
   youtube_name: Cosmic Combat Collation = A.I. Aliens Inbound
   font_scalar: 0.39

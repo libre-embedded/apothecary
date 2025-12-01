@@ -79,6 +79,7 @@ async def generate_overlay(app: AppInfo) -> int:
     return 0
 
 
+# pylint: disable=too-many-statements,too-many-branches
 async def generate_common_intro_outro(  # pylint: disable=too-many-locals
     app: AppInfo,
 ) -> int:
@@ -140,7 +141,8 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
     subdir.mkdir(parents=True, exist_ok=True)
     for variant, (width, height), _, outro_meta in variants:
         for duration in durations:
-            name = f"{variant}-{str(duration).replace('.', 'p')}.{suffix}"
+            base_name = f"{variant}-{str(duration).replace('.', 'p')}"
+            name = f"{base_name}.{suffix}"
             output = subdir.joinpath(name)
             if not output.is_file():
                 tasks["inner"][name] = asyncio.create_task(
@@ -155,6 +157,24 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         raw=time_percent(fps, duration, reverse=True),
                     )
                 )
+
+            if variant.startswith("16x9"):
+                name = f"{base_name}-4k.{suffix}"
+                output = subdir.joinpath(name)
+                if not output.is_file():
+                    tasks["inner"][name] = asyncio.create_task(
+                        logo_graphic(
+                            output,
+                            SvgenConfig(project=intro_project),
+                            variant,
+                            fps,
+                            width * 2,
+                            height * 2,
+                            frame_data=outro_meta,
+                            raw=time_percent(fps, duration, reverse=True),
+                        )
+                    )
+
     await asyncio.gather(*tasks["inner"].values())
 
     subdir = base.joinpath("intro")
@@ -162,7 +182,8 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
     for variant, (width, height), intro_meta, _ in variants:
         for duration in durations:
             duration *= 2
-            name = f"{variant}-{str(duration).replace('.', 'p')}.{suffix}"
+            base_name = f"{variant}-{str(duration).replace('.', 'p')}"
+            name = f"{base_name}.{suffix}"
             output = subdir.joinpath(name)
             if not output.is_file():
                 tasks["intro"][name] = asyncio.create_task(
@@ -183,6 +204,30 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         ),
                     )
                 )
+
+            if variant.startswith("16x9"):
+                name = f"{base_name}-4k.{suffix}"
+                output = subdir.joinpath(name)
+                if not output.is_file():
+                    tasks["intro"][name] = asyncio.create_task(
+                        logo_graphic(
+                            output,
+                            SvgenConfig(project=intro_project),
+                            variant,
+                            fps,
+                            width * 2,
+                            height * 2,
+                            frame_data=intro_meta,
+                            raw=time_percent(
+                                fps,
+                                duration,
+                                intro_linger_s=app.config_param(
+                                    "intro_linger_s", None
+                                ),
+                            ),
+                        )
+                    )
+
     await asyncio.gather(*tasks["intro"].values())
 
     subdir = base.joinpath("outro")
@@ -190,7 +235,8 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
     for variant, (width, height), _, outro_meta in variants:
         for duration in durations:
             duration *= 2
-            name = f"{variant}-{str(duration).replace('.', 'p')}.{suffix}"
+            base_name = f"{variant}-{str(duration).replace('.', 'p')}"
+            name = f"{base_name}.{suffix}"
             output = subdir.joinpath(name)
             if not output.is_file():
                 tasks["outro"][name] = asyncio.create_task(
@@ -211,6 +257,30 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         ),
                     )
                 )
+
+            if variant.startswith("16x9"):
+                name = f"{base_name}-4k.{suffix}"
+                output = subdir.joinpath(name)
+                if not output.is_file():
+                    tasks["outro"][name] = asyncio.create_task(
+                        logo_graphic(
+                            output,
+                            SvgenConfig(project=intro_project),
+                            variant,
+                            fps,
+                            width * 2,
+                            height * 2,
+                            frame_data=outro_meta,
+                            raw=time_percent(
+                                fps,
+                                duration,
+                                outro_linger_s=app.config_param(
+                                    "outro_linger_s", None
+                                ),
+                            ),
+                        )
+                    )
+
     await asyncio.gather(*tasks["outro"].values())
 
     # Update frame count database.
@@ -267,6 +337,7 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
                     ),
                 )
             )
+
         output = base.joinpath(f"outro-{variant}.{suffix}")
         if not output.is_file():
             outro_tasks.append(
