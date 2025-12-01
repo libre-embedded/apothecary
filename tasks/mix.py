@@ -68,4 +68,6 @@ async def prod(app: AppInfo) -> int:
                 actions.extend(list(fsleep(durations[video])))
         await film.conn.batch(*actions)
 
+    app.logger.info(durations)
+
     return 0

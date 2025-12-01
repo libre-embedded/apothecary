@@ -84,6 +84,7 @@ def flag_animation_data(
     angle_range: int = 60,
     initial_scale: float = 0.9,
     saturation: bool = True,
+    alpha: bool = True,
 ) -> dict[str, Any]:
     """Get animation data for the logo flag."""
 
@@ -93,11 +94,12 @@ def flag_animation_data(
 
     result = {
         "offset": angle_range * trig,
-        "opacity": initial + delta,
         "gradient_magnitude": (initial + delta) / 2,
         "scale": scale,
         "translation": {"dx": scale * 240 * trig},
     }
+    if alpha:
+        result["opacity"] = initial + delta
     if saturation:
         result["color_kwargs"] = {"saturation": delta}
 
@@ -152,6 +154,22 @@ def outro_frame_data_meta(
     return frame_data
 
 
+def outro_frame_data_meta_no_alpha(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    del width
+    del height
+    del fps
+
+    def frame_data(time_s: float, percent: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+        return flag_animation_data(0, percent, time_s, alpha=False)
+
+    return frame_data
+
+
 def outro_frame_data_bw_meta(
     width: int, height: int, fps: int
 ) -> FrameDataGenerator:
@@ -164,6 +182,24 @@ def outro_frame_data_bw_meta(
     def frame_data(time_s: float, percent: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
         return flag_animation_data(0, percent, time_s, saturation=False)
+
+    return frame_data
+
+
+def outro_frame_data_bw_meta_no_alpha(
+    width: int, height: int, fps: int
+) -> FrameDataGenerator:
+    """Create a frame-config data generator method."""
+
+    del width
+    del height
+    del fps
+
+    def frame_data(time_s: float, percent: float) -> dict[str, Any]:
+        """Balance and volume in 0.0-1.0 domain."""
+        return flag_animation_data(
+            0, percent, time_s, saturation=False, alpha=False
+        )
 
     return frame_data
 

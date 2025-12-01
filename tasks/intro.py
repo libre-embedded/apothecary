@@ -21,7 +21,9 @@ from apothecary.svgen.animations import (
     intro_frame_data_bw_meta,
     intro_frame_data_meta,
     outro_frame_data_bw_meta,
+    outro_frame_data_bw_meta_no_alpha,
     outro_frame_data_meta,
+    outro_frame_data_meta_no_alpha,
     time_percent,
 )
 from apothecary.svgen.animations.text import (
@@ -75,6 +77,83 @@ async def generate_overlay(app: AppInfo) -> int:
             fps, app.config_param("action_time_s", 0, strict=True)
         ),
     )
+
+    return 0
+
+
+async def generate_no_alpha_outros(  # pylint: disable=too-many-locals
+    app: AppInfo,
+) -> int:
+    """Generate outros with no alpha channel."""
+
+    fps = app.config_param("fps", 0, strict=True)
+    intro_project = app.config_param("intro_project", "", strict=True)
+    cfg_width = app.config_param("canvas_width", 0, strict=True)
+    cfg_height = app.config_param("canvas_height", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+
+    base = app_common_path(app)
+    durations = [0.5, 1, 1.5, 3]
+    variants = [
+        (
+            "16x9-circle",
+            (cfg_width, cfg_height),
+            outro_frame_data_meta_no_alpha,
+        ),
+        (
+            "16x9-circle-yellow",
+            (cfg_width, cfg_height),
+            outro_frame_data_meta_no_alpha,
+        ),
+        (
+            "16x9-wh",
+            (cfg_width, cfg_height),
+            outro_frame_data_bw_meta_no_alpha,
+        ),
+        (
+            "16x9-bl",
+            (cfg_width, cfg_height),
+            outro_frame_data_bw_meta_no_alpha,
+        ),
+    ]
+
+    tasks: dict[str, asyncio.Task[int]] = {}
+
+    subdir = base.joinpath("outro")
+    subdir.mkdir(parents=True, exist_ok=True)
+    for variant, (width, height), outro_meta in variants:
+        for duration in durations:
+            duration *= 2
+            base_name = f"{variant}-{str(duration).replace('.', 'p')}"
+            name = f"{base_name}-no-alpha-4k.{suffix}"
+            output = subdir.joinpath(name)
+            if not output.is_file():
+                tasks[name] = asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        SvgenConfig(project=intro_project),
+                        variant,
+                        fps,
+                        width * 2,
+                        height * 2,
+                        frame_data=outro_meta,
+                        raw=time_percent(
+                            fps,
+                            duration,
+                            outro_linger_s=app.config_param(
+                                "outro_linger_s", None
+                            ),
+                        ),
+                    )
+                )
+
+    await asyncio.gather(*tasks.values())
+
+    # Update frame count database.
+    cache = FileCache(base.joinpath("outro", "frame_counts.yaml"))
+    async with cache.loaded_async() as data:
+        for key, task in tasks.items():
+            data[key] = task.result()
 
     return 0
 

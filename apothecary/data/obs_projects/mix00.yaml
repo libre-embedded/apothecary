@@ -7,13 +7,13 @@ includes:
 config:
   videos_subdir: &slug mix00
   asset_subdir: *slug
+
+  youtube_name: Cosmic Combat Collation = First Blood
   font_scalar: 0.48
   x_offset: -96
   y_offset: 48
-  youtube_name: Cosmic Combat Collation = First Blood
-
   youtube_ids:
-    - todo_oppose_deception
+    - 8IjJVCpo5ks  # oppose_deception
     - QJLeCMPfUaI  # vid00
     - CWibsLiWxqA  # vid03
     - OdMf23hsouA  # vid01
@@ -21,21 +21,25 @@ config:
     - 7nK2x-1tvrY  # vid02
     - sc3avc7ogZ8  # vid05
     - pHM8JjcuXS8  # song1
+
   durations:
-    16x9-wh-2: 124  # intro/frame_counts.yaml
-    16x9-circle-2: 133  # outro/frame_counts.yaml
+    intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
+    intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
+    outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+    outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
   videos:
     - oppose_deception
-    - 16x9-wh-2
-    - 16x9-circle-2
+    - intro_16x9-wh-2-4k
+    - outro_16x9-circle-2-no-alpha-4k
     - vid00
-    # - vid03
-    # - vid01
-    # - vid04
-    # - vid02
-    # - vid05
-    # - todo_transition
-    # - song1
+    - vid03
+    - vid01
+    - vid04
+    - vid02
+    - vid05
+    - intro_16x9-circle-2-4k
+    - outro_16x9-wh-2-no-alpha-4k
+    - song1
 
 # use 'proj' target
 app:
