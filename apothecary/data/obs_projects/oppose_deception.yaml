@@ -12,6 +12,8 @@ config:
   youtube_keywords:
     - Crabwood
     - Crop Circle
+    - bars
+    - straight bars
 
   sync:
     drums: 33  # recorded drums before mixer sync
