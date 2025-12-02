@@ -6,7 +6,7 @@ includes:
   - package://apothecary/includes/clip_struct.yaml
 
 config:
-  videos_subdir: &slug cod0
+  videos_subdir: &slug cod00
   asset_subdir: *slug
 
   # "2025-10-28_18-25-13"
@@ -28,10 +28,6 @@ config:
   # music: cod0.wav
   # music_volume: 0.9
   youtube_name: todo
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
 
 # b/w intro + outro + inner variants
 
