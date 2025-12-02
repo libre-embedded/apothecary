@@ -6,9 +6,8 @@ includes:
   - healer_intro.yaml
 
 config:
-  music: vid08_instrumental.wav
-  # music_volume: 0.9
-  game_volume: 0.75  # need to vet these settings
+  music: vid08_instrumental.wav  # NEED TO RE-MIX THIS
+  music_volume: 0.5
   # source_projectors:
   #   2: DPS Full
   youtube_name: Copper Fury

@@ -1,4 +1,4 @@
 ---
 includes:
-  # vid08, vid09, vid10, vid11, mix01
-  - vid07.yaml
+  # mix00, vid08, vid09, vid10, vid11, mix01
+  - vid04.yaml

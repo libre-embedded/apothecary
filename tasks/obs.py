@@ -642,7 +642,10 @@ async def prod_base(
 
     fps = app.config_param("fps", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
+
     game_volume = app.config_param("game_volume", None)
+    if game_volume is not None:
+        game_volume += app.config_param("game_volume_offset", 0.0)
 
     app.logger.info(
         "Using intro frames: %d (%.1fs), outro frames: %d (%.1fs).",

@@ -28,12 +28,24 @@ config:
     - Priest
 
   music: vid04.wav
-  music_volume: 0.5
+  music_volume: 0.6
+  game_volume_offset: -0.1
+
+  tracks:
+    - vid04_drums
+    - vid04_keys
+  volume:
+    vid04_drums: 0.5
+    vid04_keys: 0.5
+  sync:
+    vid04_drums: 33  # recorded drums before mixer sync
 
 # use 'proj' target
 app:
+  # - tasks.obs.record_song
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
   - tasks.publish.upload_youtube_wow

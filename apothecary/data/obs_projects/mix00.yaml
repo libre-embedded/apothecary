@@ -15,7 +15,7 @@ config:
     - QJLeCMPfUaI  # vid00
     - CWibsLiWxqA  # vid03
     - OdMf23hsouA  # vid01
-    - BwAZUm0GeA4  # vid04
+    # - BwAZUm0GeA4  # vid04
     - 7nK2x-1tvrY  # vid02
     - sc3avc7ogZ8  # vid05
     - pHM8JjcuXS8  # song1
@@ -29,7 +29,7 @@ config:
     vid00: 7812
     vid03: 8831
     vid01: 23231
-    vid04: 9496
+    # vid04: 9496
     vid02: 11651
     vid05: 17295
     song1: 10333
