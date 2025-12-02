@@ -6,37 +6,43 @@ includes:
   - healer_intro.yaml
 
 config:
-  game_volume: 0.75
-  music: vid10_instrumental.wav
-  # music_volume: 0.9
   # source_projectors:
   #   2: DPS Full
   youtube_name: Zen Scientist
   y_offset: -32
   x_offset: -64
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
 
-  # need to populate this
   youtube_keywords:
-    - dps1 hero
-    - dps1 spec
-    - dps1 class
-    - healer1 hero
-    - healer1 spec
-    - healer1 class
-    - arena map
+    - Conduit of the Celestials
+    - Windwalker
+    - Monk
+    - Wildstalker
+    - Restoration
+    - Druid
+    - Cage of Carnage
     - 2v2
-    - enemy tags...
+    - Leader of the Pack
+    - Dark Ranger
+    - Beast Mastery
+    - Hunter
+    - Keeper of the Grove
+
+  volume:  # used audacity to normalize to 0.0 after this
+    vid10_drums: 0.5
+  tracks:
+    - vid10_drums
+    - vid10_keys
+
+  music: vid10_instrumental.wav
+  music_volume: 0.6
+  game_volume_offset: -0.1
 
 # use 'proj' target
 app:
-  # - tasks.obs.prod  # needs music
+  # - tasks.obs.record_song
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
+  - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
-  - tasks.thumbnail.wow_thumbnails
+  # - tasks.publish.upload_youtube_wow
