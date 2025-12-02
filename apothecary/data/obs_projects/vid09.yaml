@@ -6,9 +6,6 @@ includes:
   - dps_intro.yaml
 
 config:
-  game_volume: 0.75  # need to vet these
-  music: vid09.wav
-  # music_volume: 0.9
   # source_projectors:
   #   2: DPS Full
   youtube_name: Bang the Slang or We'll Summon a Gang
@@ -16,23 +13,32 @@ config:
   y_offset: 48
   x_offset: -96
 
-  # need to populate this
   youtube_keywords:
-    - dps1 hero
-    - dps1 spec
-    - dps1 class
-    - healer1 hero
-    - healer1 spec
-    - healer1 class
-    - arena map
+    - Diabolist
+    - Demonology
+    - Warlock
+    - Master of Harmony
+    - Mistweaver
+    - Monk
+    - Tiger's Peak
     - 2v2
-    - enemy tags...
+    - Conduit of the Celestials
+    - Windwalker
+    - Monk
+    - Wildstalker
+    - Guardian of the Grove
+    - Restoration
+    - Druid
+
+  music: vid09.wav
+  music_volume: 0.75
+  game_volume_offset: -0.05
 
 # use 'proj' target
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod  # needs music
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
+  # - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
-  - tasks.thumbnail.wow_thumbnails
+  # - tasks.publish.upload_youtube_wow

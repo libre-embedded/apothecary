@@ -13,7 +13,7 @@ from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.obs.context import app_videos_path
-from apothecary.youtube import thumbnail, upload
+from apothecary.youtube import async_thumbnail, async_upload
 from tasks.thumbnail import mix_thumbnail, music_thumbnails, wow_thumbnail
 
 DEFAULT_DESCRIPTION = (
@@ -74,7 +74,9 @@ async def update_thumbnail_wow(app: AppInfo) -> int:
     to_upload = app_videos_path(app).joinpath("thumbnail", "variant0.png")
     assert to_upload.is_file(), to_upload
 
-    thumbnail(to_upload, app.config_param("video_id", "", strict=True))
+    await async_thumbnail(
+        to_upload, app.config_param("video_id", "", strict=True)
+    )
 
     return 0
 
@@ -128,13 +130,13 @@ async def upload_youtube_wow(app: AppInfo) -> int:
                 ]
             )
 
-        results[name] = upload(
+        results[name] = await async_upload(
             path, title, (linesep + linesep).join(desc_parts), *keywords
         )
 
     # Set thumbnail for main video.
     await wow_thumbnail(app)
-    thumbnail(
+    await async_thumbnail(
         app_videos_path(app).joinpath("thumbnail", "variant0.png"),
         results["main"]["id"],
     )
@@ -167,7 +169,7 @@ async def upload_youtube_mix(app: AppInfo) -> int:
     keywords.extend(DEFAULT_KEYWORDS.copy())
 
     # Upload video.
-    result = upload(
+    result = await async_upload(
         recordings[0],
         app.config_param("youtube_name", "", strict=True),
         (linesep + linesep).join(desc_parts),
@@ -176,7 +178,7 @@ async def upload_youtube_mix(app: AppInfo) -> int:
 
     # Set thumbnail.
     await mix_thumbnail(app)
-    thumbnail(
+    await async_thumbnail(
         app_videos_path(app).joinpath("thumbnail", "variant0.png"),
         result["id"],
     )
@@ -218,7 +220,7 @@ async def upload_youtube_music(app: AppInfo) -> int:
             desc_parts.append(youtube_url(results["main0"]["id"]))
             desc_parts.append(youtube_url(results["short1"]["id"], short=True))
 
-        results[name] = upload(
+        results[name] = await async_upload(
             path,
             title,
             (linesep + linesep).join(desc_parts),
@@ -228,14 +230,14 @@ async def upload_youtube_music(app: AppInfo) -> int:
 
     # Set thumbnail(s).
     await music_thumbnails(app)
-    thumbnail(
+    await async_thumbnail(
         app_videos_path(app).joinpath(
             "thumbnail", f"variant{'1' if has_vocals else '0'}.png"
         ),
         results["main0"]["id"],
     )
     if has_vocals:
-        thumbnail(
+        await async_thumbnail(
             app_videos_path(app).joinpath("thumbnail", "variant0.png"),
             results["main1"]["id"],
         )

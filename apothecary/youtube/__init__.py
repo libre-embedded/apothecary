@@ -3,6 +3,8 @@ YouTube API video upload script.
 """
 
 # built-in
+from asyncio import get_running_loop
+import functools
 import http.client as httplib
 from logging import getLogger
 import os
@@ -208,6 +210,14 @@ def thumbnail(image: Path, video_id: str) -> Any:
     return resumable_upload(set_request)  # type: ignore
 
 
+async def async_thumbnail(image: Path, video_id: str) -> Any:
+    """Upload a thumbnail image for a video."""
+
+    return await get_running_loop().run_in_executor(
+        None, thumbnail, image, video_id
+    )
+
+
 def upload(
     video: Path,
     title: str,
@@ -254,3 +264,20 @@ def upload(
             get_authenticated_service(args),  # type: ignore
             args,
         )
+
+
+async def async_upload(
+    video: Path,
+    title: str,
+    description: str,
+    *keywords: str,
+    music: bool = False,
+) -> Any:
+    """Upload a YouTube video."""
+
+    return await get_running_loop().run_in_executor(
+        None,
+        functools.partial(
+            upload, video, title, description, *keywords, music=music
+        ),
+    )

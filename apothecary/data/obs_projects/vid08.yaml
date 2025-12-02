@@ -6,31 +6,46 @@ includes:
   - healer_intro.yaml
 
 config:
-  music: vid08_instrumental.wav  # NEED TO RE-MIX THIS
-  music_volume: 0.5
   # source_projectors:
   #   2: DPS Full
   youtube_name: Copper Fury
   y_offset: -48
   x_offset: -64
 
-  # need to populate this
   youtube_keywords:
-    - dps1 hero
-    - dps1 spec
-    - dps1 class
-    - healer1 hero
-    - healer1 spec
-    - healer1 class
-    - arena map
+    - Slayer
+    - Fury
+    - Warrior
+    - Lightsmith
+    - Holy
+    - Paladin
+    - Black Rook Hold
     - 2v2
-    - enemy tags...
+    - Conduit of the Celestials
+    - Windwalker
+    - Monk
+    - Wildstalker
+    - Guardian of the Grove
+    - Restoration
+    - Druid
+
+  music: vid08_instrumental.wav
+  music_volume: 0.55
+  game_volume_offset: -0.05
+
+  volume:  # used audacity to normalize to 0.0 after this
+    vid08_drums: 0.5
+    vid08_keys: 0.5
+  tracks:
+    - vid08_drums
+    - vid08_keys
 
 # use 'proj' target
 app:
+  # - tasks.obs.record_song
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
-  - tasks.thumbnail.wow_thumbnails
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube_wow
