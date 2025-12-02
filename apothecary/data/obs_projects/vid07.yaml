@@ -8,30 +8,38 @@ includes:
 config:
   # source_projectors:
   #   2: DPS Full
-  music_volume: 0.9  # need to vet this
+  music_volume: 0.5
   music: vid07.wav
 
   youtube_name: Survive the War
   x_offset: -128
   y_offset: -32
 
-  # need to populate this
   youtube_keywords:
-    - dps1 hero
-    - dps1 spec
-    - dps1 class
-    - healer1 hero
-    - healer1 spec
-    - healer1 class
-    - arena map
+    - Leader of the Pack
+    - Pack Leader
+    - Survival
+    - Hunter
+    - Orion
+    - Orion's Belt
+    - Oracle
+    - Holy
+    - Priest
+    - Matrix
+    - Empyrean Domain
     - 2v2
-    - enemy tags...
+    - Slayer
+    - Fury
+    - Warrior
+    - Keeper of the Grove
+    - Restoration
+    - Druid
 
 # use 'proj' target
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
-  - tasks.thumbnail.wow_thumbnails
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube_wow
