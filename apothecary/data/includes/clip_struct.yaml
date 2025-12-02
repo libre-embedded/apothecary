@@ -4,7 +4,7 @@ structs:
     factory: obs_clips
     config:
       # path: [wow, quads]
-      path: [cod0]
+      path: [cod00]
       markdown: |
         # Clip Viewer
 

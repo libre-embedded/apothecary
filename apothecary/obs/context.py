@@ -71,14 +71,17 @@ def app_windows_prefix(app: AppInfo, *parts: str) -> str:
 
 @asynccontextmanager
 async def obs_film(
-    app: AppInfo, init: bool = True, kind: VideoType = None
+    app: AppInfo,
+    init: bool = True,
+    kind: VideoType = None,
+    recordings_name: str = "recordings",
 ) -> AsyncIterator[tuple[ObsFilm, str]]:
     """Create an OBS film instance as a managed context."""
 
     conn = app.single(kind=ObsWebsocketConnection)
 
     # Create recordings directory.
-    app_videos_path(app).joinpath("recordings").mkdir(
+    app_videos_path(app).joinpath(recordings_name).mkdir(
         parents=True, exist_ok=True
     )
 
@@ -97,7 +100,7 @@ async def obs_film(
             "recordDirectory"
         ]
         asset_prefix = app_windows_prefix(app)
-        expected = asset_prefix + "recordings"
+        expected = asset_prefix + recordings_name
         if record_dir != expected:
             await film.conn.obs_request(
                 "SetRecordDirectory", data={"recordDirectory": expected}
