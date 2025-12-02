@@ -10,10 +10,6 @@ config:
   font_scalar: 0.38
   x_offset: -72
   y_offset: 64
-  urls:
-    main: todo
-    purple: todo
-    yellow: todo
 
   # need to populate this
   youtube_keywords:
@@ -27,16 +23,15 @@ config:
     - 2v2
     - enemy tags...
 
-  game_volume: 0.9
+  game_volume: 0.5
   music: vid11_instrumental.wav
-  music_volume: 0.9
+  music_volume: 0.5
 
 # use 'proj' target
 app:
-  # - tasks.obs.prod  # needs music
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
-  - tasks.thumbnail.wow_thumbnails
+  # - tasks.publish.upload_youtube_wow
