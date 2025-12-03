@@ -76,24 +76,25 @@ async def generate_videos(  # pylint: disable=too-many-locals
                     f"{slug}_{variant}.{suffix}"
                 )
                 slug_data[variant] = source
-                tasks.append(
-                    asyncio.create_task(
-                        logo_graphic(
-                            source,
-                            SvgenConfig(project=project),
-                            variant,
-                            fps,
-                            width,
-                            height,
-                            filter_depth=filter_depth,
-                            audio=audio,
-                            logger=logger,
-                            compose=compose,
-                            frame_data=frame_data,
+                if not source.is_file():
+                    tasks.append(
+                        asyncio.create_task(
+                            logo_graphic(
+                                source,
+                                SvgenConfig(project=project),
+                                variant,
+                                fps,
+                                width,
+                                height,
+                                filter_depth=filter_depth,
+                                audio=audio,
+                                logger=logger,
+                                compose=compose,
+                                frame_data=frame_data,
+                            )
                         )
                     )
-                )
-                logger.info("Created task for '%s'.", source)
+                    logger.info("Created task for '%s'.", source)
 
             outputs[slug] = slug_data
 
