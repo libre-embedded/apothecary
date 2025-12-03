@@ -33,8 +33,7 @@ from apothecary.obs.context import (
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
-
-MAX_SHORT_S = 180
+from apothecary.youtube import MAX_SHORT_S
 
 # pylint: disable=too-many-statements, too-many-locals
 

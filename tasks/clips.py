@@ -30,6 +30,7 @@ from apothecary.svgen.animations.border import (
 )
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video.generate import VideoSources, generate_videos
+from apothecary.youtube import MAX_SHORT_S
 
 
 async def animate_game(app: AppInfo) -> int:
@@ -222,21 +223,37 @@ async def handle_game_audio(app: AppInfo) -> int:
 async def count(app: AppInfo) -> int:
     """Count configured clip duration."""
 
+    fps = app.config_param("fps", 1, strict=True)
+
     duration = 0.0
-    for segment in app.config_param("clips", [[0, 0]], strict=True):
-        duration += segment[1] - segment[0]
+    for idx, segment in enumerate(
+        app.config_param("clips", [[0, 0]], strict=True)
+    ):
+        current = segment[1] - segment[0]
+        duration += current
+        app.logger.info(
+            "%d (%d) - %ss",
+            idx,
+            round((segment[0] / fps) * 1000),
+            nano_str(to_nanos(current / fps), True),
+        )
+
     # convert to seconds
-    duration /= app.config_param("fps", 1, strict=True)
+    duration /= fps
 
     app.logger.info(
         "Total clip time: %ss.", nano_str(to_nanos(duration), True)
     )
+
+    assert duration <= MAX_SHORT_S, duration
 
     return 0
 
 
 async def cutter(app: AppInfo) -> int:
     """Cut clips."""
+
+    assert (await count(app)) == 0
 
     main = None
     for item in app_videos_path(app).iterdir():

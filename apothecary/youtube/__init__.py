@@ -23,6 +23,8 @@ from oauth2client.file import Storage
 from oauth2client.tools import _CreateArgumentParser, run_flow
 from vcorelib.logging import log_time
 
+MAX_SHORT_S = 180
+
 # Explicitly tell the underlying HTTP transport library not to retry, since
 # we are handling retry logic ourselves.
 httplib2.RETRIES = 1
