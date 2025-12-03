@@ -2,6 +2,7 @@
 # need to parse into clips
 includes:
   - base.yaml
+  - cod_base.yaml
   - package://apothecary/includes/clip_struct.yaml
 
 config:

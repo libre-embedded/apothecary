@@ -23,6 +23,17 @@ variants:
       circle:
         color: logo.purple
 
+  - name: circle-red
+    data:
+      color: logo.red
+      circle:
+        color: logo.blue
+  - name: circle-blue
+    data:
+      color: logo.blue
+      circle:
+        color: logo.red
+
   - name: circle-black
     data:
       gradient_magnitude: 1.0

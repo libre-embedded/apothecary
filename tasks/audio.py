@@ -26,6 +26,10 @@ from apothecary.audio import (
 from apothecary.audio.path import audio_extracted
 from apothecary.audio.sample import logo_graphic, write_sample_wav
 from apothecary.svgen.animations import default_frame_data_meta
+from apothecary.svgen.animations.border import (
+    animated_border_config,
+    border_frame_data_meta,
+)
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video import DEFAULT_FPS, video_writer
@@ -34,7 +38,6 @@ from apothecary.video.generate import (
     VideoSources,
     generate_videos,
 )
-from tasks.svg import animated_border_config, border_frame_data_meta
 
 # use config 'logo_width'
 DEFAULT_LOGO_WIDTH = 256

@@ -22,17 +22,36 @@ variants:
       border:
         color: white
 
-  - name: yellow
-    data:
-      border:
-        color: logo.yellow
-
   - name: half
     data:
       width: &half 960
 
+  - name: yellow
+    data:
+      border:
+        color: logo.yellow
   - name: yellow-half
     data:
       width: *half
       border:
         color: logo.yellow
+
+  - name: red
+    data:
+      border:
+        color: logo.red
+  - name: red-half
+    data:
+      width: *half
+      border:
+        color: logo.red
+
+  - name: blue
+    data:
+      border:
+        color: logo.blue
+  - name: blue-half
+    data:
+      width: *half
+      border:
+        color: logo.blue

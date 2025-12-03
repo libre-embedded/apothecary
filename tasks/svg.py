@@ -4,50 +4,21 @@ A module implementing SVG development interfaces.
 
 # built-in
 from pathlib import Path
-from typing import Any, Iterator
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
-from svgen.attribute.viewbox import ViewBox
 from svgen.element import Element
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.audio.sample import logo_graphic
-from apothecary.svgen.animations import FrameDataGenerator
+from apothecary.svgen.animations.border import (
+    animated_border_config,
+    border_frame_data_meta,
+)
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.border import gradient_border
-
-
-def animated_border_config(
-    viewbox: ViewBox, config: dict[str, Any]
-) -> Iterator[Element]:
-    """Create logo elements."""
-
-    defs, children = gradient_border(viewbox, config)
-    yield Element(tag="defs", children=defs)
-    yield from children
-
-
-def border_frame_data_meta(
-    width: int, height: int, fps: int
-) -> FrameDataGenerator:
-    """Create a frame-config data generator method."""
-
-    del width
-    del height
-    del fps
-
-    def frame_data(balance: float, volume: float) -> dict[str, Any]:
-        """Balance and volume in 0.0-1.0 domain."""
-
-        return {
-            "opacity": ((volume - 0.5) / 2) + 0.5,
-            "gradient_magnitude": balance / 2,
-        }
-
-    return frame_data
 
 
 async def border_video(app: AppInfo) -> int:

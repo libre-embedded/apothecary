@@ -20,6 +20,10 @@ from apothecary.obs.context import (
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from apothecary.svgen.animations import default_frame_data_meta
+from apothecary.svgen.animations.border import (
+    animated_border_config,
+    border_frame_data_meta,
+)
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video.generate import VideoSources, generate_videos
 
@@ -29,15 +33,34 @@ async def animate_game(app: AppInfo) -> int:
 
     logo_width = app.config_param("logo_width", 0, strict=True)
 
+    canvas_width, canvas_height = VideoType.STANDARD.width_height(app)
+
+    app.config_param("border_project", "", strict=True)
+    color = app.config_param("game_color", "", strict=True)
+
     sources: VideoSources = {
         "game": [
             (
-                "guild",
-                "circle",  # use a different variant for CoD
+                app.config_param("game_logo_project", "", strict=True),
+                f"circle-{color}",
                 (logo_width, logo_width),
                 cosmic_logo_config,
                 default_frame_data_meta,
-            )
+            ),
+            (
+                app.config_param("border_project", "", strict=True),
+                color,
+                (canvas_width, canvas_height),
+                animated_border_config,
+                border_frame_data_meta,
+            ),
+            (
+                app.config_param("border_project", "", strict=True),
+                f"{color}-half",
+                (canvas_width // 2, canvas_height),
+                animated_border_config,
+                border_frame_data_meta,
+            ),
         ]
     }
 
