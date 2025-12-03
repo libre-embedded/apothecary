@@ -9,6 +9,7 @@ from vcorelib.math.constants import to_nanos
 
 # internal
 from apothecary.audio.path import extract_audio
+from apothecary.gak.obs import BORDER_PX
 from apothecary.obs.animations import AnimationManager
 from apothecary.obs.clips import ObsClips
 from apothecary.obs.context import (
@@ -77,14 +78,14 @@ async def animate_game(app: AppInfo) -> int:
     return 0
 
 
-async def combiner(app: AppInfo) -> int:
-    """Combine clips."""
+async def cod_prod(
+    app: AppInfo, scene: str, do_animations: bool = True
+) -> None:
+    """Run main video sequence."""
 
     base = app_videos_path(app)
     recordings = list(base.joinpath("recordings").iterdir())
     assert len(recordings) == len(app.config_param("clips", [], strict=True))
-
-    scene = "combiner"
 
     async with obs_film(
         app, kind=VideoType.STANDARD, recordings_name=scene
@@ -103,15 +104,78 @@ async def combiner(app: AppInfo) -> int:
 
         # Do film.
         sources = animations.stage_app_transitions(app)
-        await animations.add_paths(
+        async with animations.add_paths(
             base.joinpath("durations.yaml"),
             sources["intro"],
             sources["inner"],
             sources["outro"],
-        )
+            game_volume=app.config_param("game_volume", None),
+            do_animations=do_animations,
+        ) as builder:
+            color = app.config_param("game_color", "", strict=True)
+            suffix = app.config_param("animation_suffix", "", strict=True)
 
-    # Extract audio.
+            if do_animations:
+                # Game logo source.
+                source = "game_logo"
+                _, item_id = await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=animations.scene,
+                    local_file=f"{prefix}game_circle-{color}.{suffix}",
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    tracks=[],
+                    mute=True,
+                )
+                await film.set_transform(
+                    item_id,
+                    scene=scene,
+                    positionX=1664 - BORDER_PX,
+                    positionY=BORDER_PX,
+                    lock=True,
+                )
+                await film.pause_and_cursor(animations.fps, source)
+                builder.source_action(source)
+
+                # Game border source.
+                source = "game_border"
+                await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=animations.scene,
+                    local_file=f"{prefix}game_{color}.{suffix}",
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    tracks=[],
+                    mute=True,
+                    lock=True,
+                )
+                await film.pause_and_cursor(animations.fps, source)
+                builder.source_action(source)
+
+
+async def cod_final(app: AppInfo) -> int:
+    """Combine clips."""
+
+    await cod_prod(app, "final")
+
+    return 0
+
+
+async def combiner(app: AppInfo) -> int:
+    """Combine clips."""
+
+    scene = "combiner"
+    assert len(list(app_videos_path(app).joinpath(scene).iterdir())) == 0
+
+    await cod_prod(app, scene, do_animations=False)
+
+    # Extract audio and create animations.
     await handle_game_audio(app)
+    await animate_game(app)
 
     return 0
 

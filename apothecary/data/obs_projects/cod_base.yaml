@@ -1,4 +1,4 @@
 ---
 config:
   game_logo_project: guild
-  game_color: red
+  game_color: red  # not sure when to use 'blue' yet

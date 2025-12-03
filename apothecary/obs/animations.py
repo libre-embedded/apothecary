@@ -3,6 +3,7 @@ A module implementing an interface for managing animation sources in OBS.
 """
 
 # built-in
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
@@ -15,7 +16,7 @@ from vcorelib.io import ARBITER
 # internal
 from apothecary.audio import stereo_chunks
 from apothecary.audio.path import audio_extracted
-from apothecary.obs.film import RESTART, ObsFilm
+from apothecary.obs.film import RESTART, AudioMonitorType, ObsFilm
 from apothecary.obs.time import ObsActionBuilder
 
 
@@ -101,9 +102,16 @@ class AnimationManager:
 
         return sources
 
+    @asynccontextmanager
     async def add_paths(
-        self, duration_cache: Path, intro: str, inner: str, outro: str
-    ) -> None:
+        self,
+        duration_cache: Path,
+        intro: str,
+        inner: str,
+        outro: str,
+        game_volume: float = None,
+        do_animations: bool = True,
+    ) -> AsyncIterator[ObsActionBuilder]:
         """Add clip sources and get their durations."""
 
         all_durations = []
@@ -111,7 +119,8 @@ class AnimationManager:
             all_durations.append(pair)
 
         # Handle opening.
-        self.builder.source_action(intro, action=RESTART)
+        if do_animations:
+            self.builder.source_action(intro, action=RESTART)
         self.builder.record_action(True)
 
         # Add sources in reverse order.
@@ -126,11 +135,16 @@ class AnimationManager:
                 pause=True,
                 hw_decode=True,
                 tracks=[1],
+                volume=game_volume,
+                monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
                 lock=True,
             )
             await self.film.pause_and_cursor(self.fps, path.name)
 
-        # add animation sources
+        # Allow more application-specific sources.
+        yield self.builder
+
+        # Add transition sources.
         for subdir, variant in self.to_add:
             await self._source(subdir, variant)
 
@@ -141,12 +155,14 @@ class AnimationManager:
             if idx == len(all_durations) - 1:
                 full = self.counts["outro"][outro.split("_")[1]]
                 self.builder.sleep(duration - full)
-                self.builder.source_action(outro, action=RESTART)
+                if do_animations:
+                    self.builder.source_action(outro, action=RESTART)
                 self.builder.sleep(full)
             else:
                 full = self.counts["inner"][inner.split("_")[1]]
                 self.builder.sleep(duration - (full // 2))
-                self.builder.source_action(inner, action=RESTART)
+                if do_animations:
+                    self.builder.source_action(inner, action=RESTART)
                 self.builder.sleep(full // 2)
 
         self.builder.record_action(False)
