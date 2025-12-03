@@ -12,7 +12,8 @@ from vcorelib.logging import LoggerType
 
 # internal
 from apothecary.audio.path import audio_extracted
-from apothecary.audio.sample import FrameDataGeneratorMeta, logo_graphic
+from apothecary.audio.sample import logo_graphic
+from apothecary.svgen.animations import FrameDataGeneratorMeta
 from apothecary.svgen.config import SvgComposer, SvgenConfig
 
 # need width and height, make this a named tuple
@@ -38,21 +39,31 @@ async def generate_videos(  # pylint: disable=too-many-locals
     async with AsyncExitStack() as stack:
         tasks = []
         audios = []
-        videos = {}
+        source_paths = {}
 
-        # Schedule audio extraction.
+        extract_tasks = []
         for slug in sources:
-            video = videos_dir.joinpath(f"{slug}.{source_suffix}")
-            assert video.is_file(), video
-            videos[slug] = video
-            audios.append(
-                asyncio.create_task(
-                    stack.enter_async_context(audio_extracted(logger, video))
+            source = videos_dir.joinpath(f"{slug}.{source_suffix}")
+            assert source.is_file(), source
+            source_paths[slug] = source
+
+            # Determine if audio needs to be extracted to disk.
+            if source_suffix == "wav":
+                audios.append(source)
+            else:
+                extract_tasks.append(
+                    asyncio.create_task(
+                        stack.enter_async_context(
+                            audio_extracted(logger, source)
+                        )
+                    )
                 )
-            )
+
+        if extract_tasks:
+            audios = await asyncio.gather(*extract_tasks)
 
         # Generate all variants.
-        for slug, audio in zip(sources, await asyncio.gather(*audios)):
+        for slug, audio in zip(sources, audios):
             slug_data = {}
             for (
                 project,
@@ -61,12 +72,14 @@ async def generate_videos(  # pylint: disable=too-many-locals
                 compose,
                 frame_data,
             ) in sources[slug]:
-                video = videos[slug].with_name(f"{slug}_{variant}.{suffix}")
-                slug_data[variant] = video
+                source = source_paths[slug].with_name(
+                    f"{slug}_{variant}.{suffix}"
+                )
+                slug_data[variant] = source
                 tasks.append(
                     asyncio.create_task(
                         logo_graphic(
-                            video,
+                            source,
                             SvgenConfig(project=project),
                             variant,
                             fps,
@@ -80,7 +93,7 @@ async def generate_videos(  # pylint: disable=too-many-locals
                         )
                     )
                 )
-                logger.info("Created task for '%s'.", video)
+                logger.info("Created task for '%s'.", source)
 
             outputs[slug] = slug_data
 

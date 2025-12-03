@@ -39,6 +39,7 @@ config:
 
   animation_filter_depth: 2  # was 3
   animation_suffix: webm
+  audio_suffix: wav
 
   intro_project: &project guild
   logo_project: *project

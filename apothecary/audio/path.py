@@ -13,6 +13,22 @@ from vcorelib.logging import LoggerType
 from vcorelib.paths.context import tempfile
 
 
+async def extract_audio(logger: LoggerType, video: Path, audio: Path) -> None:
+    """Extract audio to a path using ffmpeg."""
+
+    assert (
+        await run_command(
+            logger,
+            "ffmpeg",
+            "-nostdin",
+            "-i",
+            str(video),
+            "-vn",
+            str(audio),
+        )
+    ).proc.returncode == 0
+
+
 @asynccontextmanager
 async def audio_extracted(
     logger: LoggerType, video: Path, suffix: str = ".wav"
@@ -20,15 +36,5 @@ async def audio_extracted(
     """Get ephemeral extracted audio from a video file."""
 
     with tempfile(suffix=suffix) as audio:
-        assert (
-            await run_command(
-                logger,
-                "ffmpeg",
-                "-nostdin",
-                "-i",
-                str(video),
-                "-vn",
-                str(audio),
-            )
-        ).proc.returncode == 0
+        await extract_audio(logger, video, audio)
         yield audio
