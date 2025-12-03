@@ -110,7 +110,6 @@ class AnimationManager:
         inner: str,
         outro: str,
         game_volume: float = None,
-        do_animations: bool = True,
     ) -> AsyncIterator[ObsActionBuilder]:
         """Add clip sources and get their durations."""
 
@@ -119,27 +118,26 @@ class AnimationManager:
             all_durations.append(pair)
 
         # Handle opening.
-        if do_animations:
-            self.builder.source_action(intro, action=RESTART)
+        self.builder.source_action(intro, action=RESTART)
         self.builder.record_action(True)
 
-        # Add sources in reverse order.
-        for idx, (path, duration) in enumerate(reversed(all_durations)):
-            # Add source.
-            await self.film.create_input(
-                path.name,
-                "ffmpeg_source",
-                scene=self.scene,
-                local_file=f"{self.prefix}recordings\\{path.name}",
-                restart_on_activate=False,
-                pause=True,
-                hw_decode=True,
-                tracks=[1],
-                volume=game_volume,
-                monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
-                lock=True,
-            )
-            await self.film.pause_and_cursor(self.fps, path.name)
+        # Add main source.
+        source = "main"
+        await self.film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=self.scene,
+            local_file=f"{self.prefix}concatenated.avi",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],
+            volume=game_volume,
+            monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+            lock=True,
+        )
+        await self.film.pause_and_cursor(self.fps, source)
+        self.builder.source_action(source)
 
         # Allow more application-specific sources.
         yield self.builder
@@ -148,21 +146,17 @@ class AnimationManager:
         for subdir, variant in self.to_add:
             await self._source(subdir, variant)
 
-        # Play in correct order.
-        for idx, (path, duration) in enumerate(all_durations):
-            self.builder.source_action(path.name)
-
+        # Add inner and outro transition timings.
+        for idx, (_, duration) in enumerate(all_durations):
             if idx == len(all_durations) - 1:
                 full = self.counts["outro"][outro.split("_")[1]]
                 self.builder.sleep(duration - full)
-                if do_animations:
-                    self.builder.source_action(outro, action=RESTART)
+                self.builder.source_action(outro, action=RESTART)
                 self.builder.sleep(full)
             else:
                 full = self.counts["inner"][inner.split("_")[1]]
                 self.builder.sleep(duration - (full // 2))
-                if do_animations:
-                    self.builder.source_action(inner, action=RESTART)
+                self.builder.source_action(inner, action=RESTART)
                 self.builder.sleep(full // 2)
 
         self.builder.record_action(False)

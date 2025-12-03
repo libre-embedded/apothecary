@@ -4,8 +4,11 @@ A module implementing automation for recording sub-clips from raw recordings.
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib import DEFAULT_ENCODING
+from vcorelib.asyncio.cli import run_command
 from vcorelib.math import nano_str
 from vcorelib.math.constants import to_nanos
+from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.audio.path import extract_audio
@@ -78,20 +81,18 @@ async def animate_game(app: AppInfo) -> int:
     return 0
 
 
-async def cod_prod(
-    app: AppInfo, scene: str, do_animations: bool = True
-) -> None:
+async def cod_prod(app: AppInfo, scene: str) -> None:
     """Run main video sequence."""
-
-    base = app_videos_path(app)
-    recordings = list(base.joinpath("recordings").iterdir())
-    assert len(recordings) == len(app.config_param("clips", [], strict=True))
 
     async with obs_film(
         app, kind=VideoType.STANDARD, recordings_name=scene
     ) as (film, prefix):
         await film.add_scene(scene, switch=True)
 
+        base = app_videos_path(app)
+
+        # switch to using concatenated video
+        recordings = list(base.joinpath("recordings").iterdir())
         animations = AnimationManager(
             app.config_param("fps", 0, strict=True),
             film,
@@ -110,51 +111,49 @@ async def cod_prod(
             sources["inner"],
             sources["outro"],
             game_volume=app.config_param("game_volume", None),
-            do_animations=do_animations,
         ) as builder:
             color = app.config_param("game_color", "", strict=True)
             suffix = app.config_param("animation_suffix", "", strict=True)
 
-            if do_animations:
-                # Game logo source.
-                source = "game_logo"
-                _, item_id = await film.create_input(
-                    source,
-                    "ffmpeg_source",
-                    scene=animations.scene,
-                    local_file=f"{prefix}game_circle-{color}.{suffix}",
-                    restart_on_activate=False,
-                    pause=True,
-                    hw_decode=True,
-                    tracks=[],
-                    mute=True,
-                )
-                await film.set_transform(
-                    item_id,
-                    scene=scene,
-                    positionX=1664 - BORDER_PX,
-                    positionY=BORDER_PX,
-                    lock=True,
-                )
-                await film.pause_and_cursor(animations.fps, source)
-                builder.source_action(source)
+            # Game logo source.
+            source = "game_logo"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=animations.scene,
+                local_file=f"{prefix}game_circle-{color}.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+                mute=True,
+            )
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                positionX=1664 - BORDER_PX,
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            await film.pause_and_cursor(animations.fps, source)
+            builder.source_action(source)
 
-                # Game border source.
-                source = "game_border"
-                await film.create_input(
-                    source,
-                    "ffmpeg_source",
-                    scene=animations.scene,
-                    local_file=f"{prefix}game_{color}.{suffix}",
-                    restart_on_activate=False,
-                    pause=True,
-                    hw_decode=True,
-                    tracks=[],
-                    mute=True,
-                    lock=True,
-                )
-                await film.pause_and_cursor(animations.fps, source)
-                builder.source_action(source)
+            # Game border source.
+            source = "game_border"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=animations.scene,
+                local_file=f"{prefix}game_{color}.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+                mute=True,
+                lock=True,
+            )
+            await film.pause_and_cursor(animations.fps, source)
+            builder.source_action(source)
 
 
 async def cod_final(app: AppInfo) -> int:
@@ -168,10 +167,36 @@ async def cod_final(app: AppInfo) -> int:
 async def combiner(app: AppInfo) -> int:
     """Combine clips."""
 
-    scene = "combiner"
-    assert len(list(app_videos_path(app).joinpath(scene).iterdir())) == 0
+    base = app_videos_path(app)
+    recordings = list(base.joinpath("recordings").iterdir())
+    assert len(recordings) == len(app.config_param("clips", [], strict=True))
 
-    await cod_prod(app, scene, do_animations=False)
+    output = base.joinpath("concatenated.avi")
+
+    # Create concatenated video if necessary.
+    if not output.is_file():
+        with tempfile(suffix=".txt") as list_file:
+            with list_file.open("w", encoding=DEFAULT_ENCODING) as path_fd:
+                for path in recordings:
+                    path_fd.write(f"file '{path}'\n")
+
+            assert (
+                await run_command(
+                    app.logger,
+                    "ffmpeg",
+                    "-nostdin",
+                    "-y",
+                    "-f",
+                    "concat",
+                    "-safe",
+                    "0",
+                    "-i",
+                    str(list_file),
+                    "-c",
+                    "copy",
+                    str(output),
+                )
+            ).proc.returncode == 0
 
     # Extract audio and create animations.
     await handle_game_audio(app)
@@ -185,12 +210,11 @@ async def handle_game_audio(app: AppInfo) -> int:
 
     base = app_videos_path(app)
 
-    paths = list(base.joinpath("combiner").iterdir())
-    assert len(paths) == 1
-
     output = base.joinpath("game.wav")
     if not output.is_file():
-        await extract_audio(app.logger, paths[0], output)
+        source = base.joinpath("concatenated.avi")
+        assert source.is_file(), source
+        await extract_audio(app.logger, source, output)
 
     return 0
 
