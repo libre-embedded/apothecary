@@ -1,0 +1,76 @@
+---
+includes:
+  - base.yaml
+  - cod_base.yaml
+
+config:
+  videos_subdir: &slug cod01
+  asset_subdir: *slug
+
+  youtube_name: todo
+
+  # "2025-10-28_19-22-32"
+  clips:
+    - []  # any prior notes?
+
+app:
+  - tasks.clips.viewer
+  # - tasks.clips.cutter
+  # - tasks.clips.count  # make sure under 3 minutes
+  # - tasks.clips.combiner
+  # - tasks.clips.cod_final  # needs music
+  # upload youtube
+
+structs:
+  - name: clips
+    factory: obs_clips
+    config:
+      path: [*slug]
+      markdown: |
+        # Clip Viewer
+
+        For workflows that require gathering sub clips.
+      buttons:
+        - key: clips
+          icon: play
+          text: Toggle
+          variant: success
+          payload:
+            toggle: true
+        - key: clips
+          icon: rewind
+          text: Decrement
+          variant: primary
+          payload:
+            decrement: true
+        - key: clips
+          icon: fast-forward
+          text: Increment
+          variant: primary
+          payload:
+            increment: true
+        - key: clips
+          icon: skip-backward
+          text: Previous
+          variant: secondary
+          payload:
+            previous: true
+        - key: clips
+          icon: skip-forward
+          text: Next
+          variant: secondary
+          payload:
+            next: true
+        - key: clips
+          icon: arrow-repeat
+          text: Reset
+          variant: warning
+          payload:
+            reset: true
+
+        - key: app
+          icon: x-octagon
+          text: Exit
+          variant: danger
+          payload:
+            exit: true

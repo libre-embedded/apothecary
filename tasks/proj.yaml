@@ -1,6 +1,6 @@
 ---
 includes:
-  # - common.yaml
+  - package://runtimepy/server.yaml
   - factories.yaml
   - package://apothecary/obs_projects/current.yaml
   - obs_websocket.yaml

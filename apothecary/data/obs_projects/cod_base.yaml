@@ -2,3 +2,6 @@
 config:
   game_logo_project: guild
   game_color: red  # not sure when to use 'blue' yet
+
+port_overrides:
+  runtimepy_http_server: 8001

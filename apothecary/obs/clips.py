@@ -19,6 +19,7 @@ from vcorelib.io.bus import BUS
 # internal
 from apothecary.obs import ObsWebsocketConnection, build_media_input_action
 from apothecary.obs.context import (
+    app_windows_common,
     app_windows_prefix,
     common_overlay_path,
     obs_asset_path,
@@ -37,11 +38,8 @@ class ClipCollector:
 
         self.overlay = common_overlay_path(app)
         self.assets = obs_asset_path(app, *parts)
-        self.overlay_windows = (
-            app_windows_prefix(app, self.overlay.parent.name)
-            + self.overlay.name
-        )
-        self.assets_windows = app_windows_prefix(app, self.assets.name)
+        self.overlay_windows = app_windows_common(app) + self.overlay.name
+        self.assets_windows = app_windows_prefix(app)
 
         self.sources: dict[str, tuple[Path, str]] = {}
         self.sources_list: list[str] = []

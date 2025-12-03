@@ -1,5 +1,4 @@
 ---
-# need to parse into clips
 includes:
   - base.yaml
   - cod_base.yaml
@@ -8,6 +7,8 @@ includes:
 config:
   videos_subdir: &slug cod00
   asset_subdir: *slug
+
+  youtube_name: todo
 
   # "2025-10-28_18-25-13"
   clips:
@@ -18,24 +19,10 @@ config:
     - [33813, 35329]
     - [36018, 36494]
 
-  # startup_s: 19
-  # intro_duration_s: 18
-  # intro_frames: 1084
-  # outro_duration_s: 12
-  # outro_frames: 733
-
-  # game_volume: 0.9
-  # music: cod0.wav
-  # music_volume: 0.9
-  youtube_name: todo
-
-# b/w intro + outro + inner variants
-
 # use 'proj' target
 app:
   # - tasks.clips.cutter
   # - tasks.clips.count  # make sure under 3 minutes
   # - tasks.clips.combiner
-  - tasks.clips.cod_final
-  # - tasks.clips.animate_game
-  # then try 'cod_final' with the combiner footage underneath
+  - tasks.clips.cod_final  # needs music
+  # upload youtube

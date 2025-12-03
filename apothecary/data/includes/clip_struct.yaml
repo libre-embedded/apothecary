@@ -3,8 +3,7 @@ structs:
   - name: clips
     factory: obs_clips
     config:
-      # path: [wow, quads]
-      path: [cod00]
+      path: [cod01]
       markdown: |
         # Clip Viewer
 
