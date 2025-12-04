@@ -10,7 +10,6 @@ from vcorelib.math import nano_str
 from vcorelib.math.constants import to_nanos
 from vcorelib.paths.context import tempfile
 
-# internal
 from apothecary.audio.path import extract_audio
 from apothecary.gak.obs import BORDER_PX
 from apothecary.obs.animations import AnimationManager
@@ -21,6 +20,9 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+
+# internal
+from apothecary.obs.film import AudioMonitorType
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from apothecary.svgen.animations import default_frame_data_meta
@@ -194,7 +196,65 @@ async def cod_prod(app: AppInfo, scene: str, kind: VideoType) -> None:
             # Add music animation sources.
             music = app.config_param("music", None)
             if music:
-                pass
+                source = "music"
+                await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=scene,
+                    local_file=f"{prefix}{music}.wav",
+                    lock=True,
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    tracks=[1, 2],
+                    volume=app.config_param("music_volume", None),
+                    monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+                )
+                await film.pause_and_cursor(animations.fps, source)
+                builder.source_action(source)
+
+                source = "music_logo"
+                _, item_id = await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=animations.scene,
+                    local_file=f"{prefix}{music}_circle-"
+                    f"{app.config_param('music_color', '', strict=True)}."
+                    f"{suffix}",
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    tracks=[],
+                    mute=True,
+                )
+                await film.set_transform(
+                    item_id,
+                    scene=scene,
+                    lock=True,
+                    positionY=BORDER_PX,
+                    positionX=BORDER_PX,
+                )
+                await film.pause_and_cursor(animations.fps, source)
+                builder.source_action(source)
+
+                source = "music_border"
+                await film.create_input(
+                    source,
+                    "ffmpeg_source",
+                    scene=animations.scene,
+                    local_file=f"{prefix}{music}_"
+                    f"{app.config_param('border_variant', '', strict=True)}"
+                    f"{'-half' if kind == VideoType.HALF_SHORT else ''}."
+                    f"{suffix}",
+                    restart_on_activate=False,
+                    pause=True,
+                    hw_decode=True,
+                    tracks=[],
+                    mute=True,
+                    lock=True,
+                )
+                await film.pause_and_cursor(animations.fps, source)
+                builder.source_action(source)
 
 
 async def cod_music(app: AppInfo) -> int:

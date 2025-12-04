@@ -18,6 +18,7 @@ from apothecary.audio import normalized_left_right_balance
 from apothecary.audio.sample import FrameDataStrategy, logo_graphic
 from apothecary.obs.context import app_videos_path
 from apothecary.svgen.animations import FrameDataGenerator
+from apothecary.svgen.animations.border import animated_border_config
 from apothecary.svgen.animations.logo import (
     background_frame_data_meta,
     border_frame_data_meta,
@@ -29,7 +30,6 @@ from apothecary.svgen.animations.logo import (
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import gradient_background
 from tasks.audio import get_videos_dir
-from tasks.svg import animated_border_config
 
 
 def animated_background_config(

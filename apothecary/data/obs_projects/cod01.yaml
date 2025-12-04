@@ -7,7 +7,7 @@ config:
   videos_subdir: &slug cod01
   asset_subdir: *slug
 
-  youtube_name: Firing Range FNG Aim
+  youtube_name: Firing Range F.N.G. Aim
   font_scalar: 0.8
   x_offset: -96
   youtube_keywords:
@@ -39,8 +39,7 @@ app:
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
-  - tasks.clips.animate_game
-  # - tasks.clips.cod_final
+  - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
 
 structs:
