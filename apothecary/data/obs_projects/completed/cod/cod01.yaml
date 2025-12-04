@@ -8,7 +8,7 @@ config:
   asset_subdir: *slug
 
   youtube_name: Firing Range F.N.G. Aim
-  font_scalar: 0.8
+  font_scalar: 0.75
   x_offset: -96
   youtube_keywords:
     - Team Deathmatch
@@ -39,7 +39,8 @@ app:
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
-  - tasks.publish.upload_youtube_cod
+  # - tasks.publish.upload_youtube_cod
+  - tasks.thumbnail.cod_thumbnail
 
 structs:
   - name: clips
