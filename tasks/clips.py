@@ -82,12 +82,13 @@ async def animate_game(app: AppInfo) -> int:
     return 0
 
 
-async def cod_prod(app: AppInfo, scene: str) -> None:
+async def cod_prod(app: AppInfo, scene: str, kind: VideoType) -> None:
     """Run main video sequence."""
 
-    async with obs_film(
-        app, kind=VideoType.STANDARD, recordings_name=scene
-    ) as (film, prefix):
+    async with obs_film(app, kind=kind, recordings_name=scene) as (
+        film,
+        prefix,
+    ):
         await film.add_scene(scene, switch=True)
 
         base = app_videos_path(app)
@@ -105,8 +106,9 @@ async def cod_prod(app: AppInfo, scene: str) -> None:
         )
 
         # Do film.
-        sources = animations.stage_app_transitions(app)
+        sources = animations.stage_app_transitions(app, kind)
         async with animations.add_paths(
+            kind,
             base.joinpath("durations.yaml"),
             sources["intro"],
             sources["inner"],
@@ -115,6 +117,8 @@ async def cod_prod(app: AppInfo, scene: str) -> None:
         ) as builder:
             color = app.config_param("game_color", "", strict=True)
             suffix = app.config_param("animation_suffix", "", strict=True)
+            logo_width = app.config_param("logo_width", 0, strict=True)
+            canvas_width, _ = kind.width_height(app)
 
             # Game logo source.
             source = "game_logo"
@@ -132,9 +136,9 @@ async def cod_prod(app: AppInfo, scene: str) -> None:
             await film.set_transform(
                 item_id,
                 scene=scene,
-                positionX=1664 - BORDER_PX,
-                positionY=BORDER_PX,
                 lock=True,
+                positionY=BORDER_PX,
+                positionX=canvas_width - (logo_width + BORDER_PX),
             )
             await film.pause_and_cursor(animations.fps, source)
             builder.source_action(source)
@@ -145,7 +149,8 @@ async def cod_prod(app: AppInfo, scene: str) -> None:
                 source,
                 "ffmpeg_source",
                 scene=animations.scene,
-                local_file=f"{prefix}game_{color}.{suffix}",
+                local_file=f"{prefix}game_{color}"
+                f"{'-half' if kind == VideoType.HALF_SHORT else ''}.{suffix}",
                 restart_on_activate=False,
                 pause=True,
                 hw_decode=True,
@@ -157,10 +162,21 @@ async def cod_prod(app: AppInfo, scene: str) -> None:
             builder.source_action(source)
 
 
+async def cod_music(app: AppInfo) -> int:
+    """Combine clips."""
+
+    # could ensure aux input is not muted and switch to 3 audio channels
+    await cod_prod(app, "music", VideoType.STANDARD)
+
+    return 0
+
+
 async def cod_final(app: AppInfo) -> int:
     """Combine clips."""
 
-    await cod_prod(app, "final")
+    # could mute aux input and switch to only 1 audio channel
+    for kind in [VideoType.STANDARD, VideoType.HALF_SHORT]:
+        await cod_prod(app, "final", kind)
 
     return 0
 

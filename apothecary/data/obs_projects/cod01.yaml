@@ -7,7 +7,13 @@ config:
   videos_subdir: &slug cod01
   asset_subdir: *slug
 
-  youtube_name: todo
+  youtube_name: Firing Range FNG Aim
+  font_scalar: 0.8
+  x_offset: -96
+  youtube_keywords:
+    - Team Deathmatch
+    - Marine SP
+    - LW3A1 Frostline
 
   # "2025-10-28_19-22-32"
   clips:
@@ -27,10 +33,11 @@ config:
 #   runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
-  - tasks.clips.cutter
-  - tasks.clips.combiner
-  - tasks.clips.cod_final  # needs music
-  # upload youtube
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  # - tasks.clips.cod_music  # needs music
+  # - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips

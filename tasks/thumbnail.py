@@ -87,17 +87,19 @@ async def music_thumbnails(app: AppInfo) -> int:
 
 async def mix_thumbnail(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
-
     await thumbnail_base(app, "16x9-wh")
+    return 0
 
+
+async def cod_thumbnail(app: AppInfo) -> int:
+    """Create YouTube video thumbnails."""
+    await thumbnail_base(app, "16x9-wh")
     return 0
 
 
 async def wow_thumbnail(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
-
     await thumbnail_base(
         app, app.config_param("intro_variant", "", strict=True)
     )
-
     return 0

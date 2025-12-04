@@ -14,7 +14,12 @@ from vcorelib.asyncio.cli import run_command
 # internal
 from apothecary.obs.context import app_videos_path
 from apothecary.youtube import async_thumbnail, async_upload
-from tasks.thumbnail import mix_thumbnail, music_thumbnails, wow_thumbnail
+from tasks.thumbnail import (
+    cod_thumbnail,
+    mix_thumbnail,
+    music_thumbnails,
+    wow_thumbnail,
+)
 
 DEFAULT_DESCRIPTION = (
     "Stand with the Insurgency! https://github.com/sponsors/libre-embedded"
@@ -32,6 +37,9 @@ DEFAULT_KEYWORDS = [
     "pyramids",
     "pyramidal power",
     "God",
+    "war",
+    "power",
+    "montage",
 ]
 WOW_KEYWORDS = [
     "world of warcraft",
@@ -44,6 +52,18 @@ WOW_KEYWORDS = [
     "alliance",
 ]
 MIX_KEYWORDS = ["montage", "epic", "movie", "film", "cinema"]
+COD_KEYWORDS = [
+    "cod",
+    "call of duty",
+    "black ops",
+    "modern warfare",
+    "zombies",
+    "shooter",
+    "guns",
+    "bullets",
+    "inglorious bastards",
+    "saving private ryan",
+]
 MUSIC_KEYWORDS = [
     "music",
     "beats",
@@ -93,6 +113,8 @@ def playlist_url(ident: str) -> str:
 
 async def upload_youtube_wow(app: AppInfo) -> int:
     """Perform YouTube upload."""
+
+    assert (await upscale_4k(app)) == 0
 
     # api_key = "AIzaSyCIsQ1WMz5P3p6vWMqHLTgYyj_BgeIqfYo"  # not used
 
@@ -144,8 +166,61 @@ async def upload_youtube_wow(app: AppInfo) -> int:
     return 0
 
 
+async def upload_youtube_cod(app: AppInfo) -> int:
+    """Perform YouTube upload."""
+
+    assert (await upscale_4k_cod(app)) == 0
+
+    cuts = app_videos_path(app).joinpath("cuts")
+
+    base = app.config_param("youtube_name", "", strict=True)
+
+    keywords = app.config_param("youtube_keywords", [], strict=True)
+    keywords.extend(COD_KEYWORDS.copy())
+    keywords.extend(DEFAULT_KEYWORDS.copy())
+
+    videos = {
+        "short0": f"{base} ||",
+        "main": f"{base} =",
+    }
+    results: dict[str, dict[str, Any]] = {}
+    for name, title in videos.items():
+        path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
+        assert path.is_file(), path
+
+        desc_parts = [
+            app.config_param("youtube_description", DEFAULT_DESCRIPTION)
+        ]
+
+        if name == "main":
+            desc_parts.append(youtube_url(results["short0"]["id"], short=True))
+            desc_parts.extend(
+                [
+                    playlist_url(x)
+                    for x in app.config_param(
+                        "cod_playlists", [""], strict=True
+                    )
+                ]
+            )
+
+        results[name] = await async_upload(
+            path, title, (linesep + linesep).join(desc_parts), *keywords
+        )
+
+    # Set thumbnail for main video.
+    await cod_thumbnail(app)
+    await async_thumbnail(
+        app_videos_path(app).joinpath("thumbnail", "variant0.png"),
+        results["main"]["id"],
+    )
+
+    return 0
+
+
 async def upload_youtube_mix(app: AppInfo) -> int:
     """Perform YouTube upload."""
+
+    # no upscale step
 
     recordings = list(app_videos_path(app).joinpath("recordings").iterdir())
     assert len(recordings) == 1, recordings
@@ -188,6 +263,8 @@ async def upload_youtube_mix(app: AppInfo) -> int:
 
 async def upload_youtube_music(app: AppInfo) -> int:
     """Perform YouTube upload."""
+
+    assert (await upscale_4k_music(app)) == 0
 
     cuts = app_videos_path(app).joinpath("cuts")
 
@@ -306,6 +383,70 @@ async def upscale_4k_music(app: AppInfo) -> int:
                     str(output),
                 )
             )
+
+    if tasks:
+        await asyncio.gather(*tasks)
+
+    return 0
+
+
+async def upscale_4k_cod(app: AppInfo) -> int:
+    """Perform 4K upscaling and uploading."""
+
+    proj_dir = app_videos_path(app)
+    raw = sorted(list(proj_dir.joinpath("final").iterdir())[-2:])
+    assert len(raw) == 2
+
+    base_width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True) * 2
+
+    scale_str = f"scale={base_width*2}x{height}"
+    short_str = f"scale={base_width}x{height}"
+
+    tasks = []
+
+    out_dir = proj_dir.joinpath("cuts")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    output = out_dir.joinpath(f"main{VIDEO_SUFFIX}")
+    if not output.is_file():
+        tasks.append(
+            run_command(
+                app.logger,
+                "ffmpeg",
+                "-i",
+                str(raw[0]),
+                "-vf",
+                scale_str,
+                "-lossless",
+                "1",
+                "-c:v",
+                "utvideo",
+                "-c:a",
+                "copy",
+                str(output),
+            )
+        )
+
+    output = out_dir.joinpath(f"short0{VIDEO_SUFFIX}")
+    if not output.is_file():
+        tasks.append(
+            run_command(
+                app.logger,
+                "ffmpeg",
+                "-i",
+                str(raw[1]),
+                "-vf",
+                short_str,
+                "-lossless",
+                "1",
+                "-c:v",
+                "utvideo",
+                "-c:a",
+                "copy",
+                str(output),
+            )
+        )
 
     if tasks:
         await asyncio.gather(*tasks)

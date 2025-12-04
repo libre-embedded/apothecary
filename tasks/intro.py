@@ -209,6 +209,12 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
             intro_frame_data_bw_meta,
             outro_frame_data_bw_meta,
         ),
+        (
+            "8x9-wh",
+            (cfg_width // 2, cfg_height),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
     ]
 
     tasks: dict[str, dict[str, asyncio.Task[int]]] = {

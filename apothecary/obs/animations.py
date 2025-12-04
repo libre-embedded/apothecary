@@ -17,6 +17,7 @@ from vcorelib.io import ARBITER
 from apothecary.audio import stereo_chunks
 from apothecary.audio.path import audio_extracted
 from apothecary.obs.film import RESTART, AudioMonitorType, ObsFilm
+from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 
 
@@ -83,7 +84,9 @@ class AnimationManager:
             tracks=[],
         )
 
-    def stage_app_transitions(self, app: AppInfo) -> dict[str, str]:
+    def stage_app_transitions(
+        self, app: AppInfo, kind: VideoType
+    ) -> dict[str, str]:
         """Stage application transtion animations."""
 
         suffix = app.config_param("animation_suffix", "", strict=True)
@@ -95,7 +98,8 @@ class AnimationManager:
             ("outro", "1p0"),
         ]:
             variant = (
-                f"16x9-{app.config_param(f'{subdir}_variant', 'wh')}-"
+                f"{kind.aspect_str}-"
+                f"{app.config_param(f'{subdir}_variant', 'wh')}-"
                 f"{app.config_param(f'{subdir}_timing', default)}.{suffix}"
             )
             sources[subdir] = self.stage_source(subdir, variant)
@@ -105,6 +109,7 @@ class AnimationManager:
     @asynccontextmanager
     async def add_paths(
         self,
+        kind: VideoType,
         duration_cache: Path,
         intro: str,
         inner: str,
@@ -123,7 +128,7 @@ class AnimationManager:
 
         # Add main source.
         source = "main"
-        await self.film.create_input(
+        _, item_id = await self.film.create_input(
             source,
             "ffmpeg_source",
             scene=self.scene,
@@ -134,8 +139,17 @@ class AnimationManager:
             tracks=[1],
             volume=game_volume,
             monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
-            lock=True,
+            lock=kind != VideoType.HALF_SHORT,
         )
+        if kind == VideoType.HALF_SHORT:
+            await self.film.set_transform(
+                item_id,
+                scene=self.scene,
+                lock=True,
+                cropLeft=480,
+                cropRight=480,
+            )
+
         await self.film.pause_and_cursor(self.fps, source)
         self.builder.source_action(source)
 

@@ -8,7 +8,15 @@ config:
   videos_subdir: &slug cod00
   asset_subdir: *slug
 
-  youtube_name: todo
+  youtube_name: Bullet Train Packet Network Combat Game
+  font_scalar: 0.45
+  x_offset: -84
+  y_offset: 32
+  youtube_keywords:
+    - Domination
+    - XM4
+    - Marine SP
+    - LW3A1 Frostline
 
   # "2025-10-28_18-25-13"
   clips:
@@ -24,5 +32,5 @@ app:
   # - tasks.clips.cutter
   # - tasks.clips.count  # make sure under 3 minutes
   # - tasks.clips.combiner
-  - tasks.clips.cod_final  # needs music
-  # upload youtube
+  # - tasks.clips.cod_final  # needs music
+  - tasks.publish.upload_youtube_cod

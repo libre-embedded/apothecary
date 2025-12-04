@@ -26,6 +26,21 @@ class VideoType(Enum):
     # Audio recording.
     MINI = auto()
 
+    @property
+    def aspect_str(self) -> str:
+        """Get an aspect-ratio string for this video type."""
+
+        numerator = 16
+        denominator = 9
+
+        match self:
+            case VideoType.HALF_SHORT:
+                numerator //= 2
+            case VideoType.FULL_SHORT:
+                denominator, numerator = numerator, denominator
+
+        return f"{numerator}x{denominator}"
+
     def width_height(self, app: AppInfo) -> tuple[int, int]:
         """Get video settings based on video type."""
 

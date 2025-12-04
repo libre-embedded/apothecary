@@ -2,3 +2,13 @@
 config:
   game_logo_project: guild
   game_color: red  # not sure when to use 'blue' yet
+
+  cod_playlists:
+    # Combat: God grant me strength
+    - PLKiN8hBXe1IKDlvoX9uSvAprW1q9nZrf7&si=L5j573LGUbU7zcVw
+    # Cosmic Instrumentals
+    - PLKiN8hBXe1IKY3NuPPfx-coSuwhjfi77y&si=p2VYJkCkB64kMYW_
+    # Intergalactic Linguistic Vomit
+    - PLKiN8hBXe1IKdOrsTVYHzVd6JQvT52yN0&si=0NiQrmb-dsaQPCUR
+    # Combat: Causal Order
+    - PLKiN8hBXe1ILIVauW9mYf8gNrNoscr9Hw&si=LBLGYzeTUTl_-Tyc
