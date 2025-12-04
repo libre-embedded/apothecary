@@ -4,42 +4,33 @@ includes:
   - cod_base.yaml
 
 config:
-  videos_subdir: &slug cod01
+  videos_subdir: &slug cod02
   asset_subdir: *slug
 
-  youtube_name: Firing Range F.N.G. Aim
-  font_scalar: 0.8
-  x_offset: -96
-  youtube_keywords:
-    - Team Deathmatch
-    - Marine SP
-    - LW3A1 Frostline
+  youtube_name: todo
+  # font_scalar: 0.8
+  # x_offset: -96
 
-  # "2025-10-28_19-22-32"
-  clips:
-    - [4105, 6208]  # 0
-    - [9807, 11678]  # 1
-    - [12604, 13296]  # 2
-    - [14766, 15650]  # 3
-    - [16287, 16784]  # 4
-    - [19275, 19874]  # 5
-    - [20274, 20895]  # 6
-    - [21475, 21756]  # 7
-    - [28974, 31535]  # 8
-    - [32288, 32857]  # 9
+  # - Team Deathmatch
+  # - Marine SP
+  # - LW3A1 Frostline
+  youtube_keywords: []
 
-  # music_volume: 0.5  # shouldn't be necessary with new workflow
-  music: cod01_instrumental
+  # "2025-10-28_19-46-45"
+  clips: []
 
-# port_overrides:
-#   # useful for 'tasks.clips.viewer'
-#   runtimepy_http_server: 8001
+  # not recored yet
+  # music: cod01_instrumental
+
+port_overrides:
+  # useful for 'tasks.clips.viewer'
+  runtimepy_http_server: 8001
 app:
-  # - tasks.clips.viewer
+  - tasks.clips.viewer
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
-  - tasks.clips.cod_final
+  # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
 
 structs:
