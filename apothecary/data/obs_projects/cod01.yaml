@@ -28,6 +28,9 @@ config:
     - [28974, 31535]  # 8
     - [32288, 32857]  # 9
 
+  # music_volume: 0.5  # shouldn't be necessary with new workflow
+  music: cod01_instrumental
+
 # port_overrides:
 #   # useful for 'tasks.clips.viewer'
 #   runtimepy_http_server: 8001
@@ -35,9 +38,10 @@ app:
   # - tasks.clips.viewer
   # - tasks.clips.cutter
   # - tasks.clips.combiner
-  # - tasks.clips.cod_music  # needs music
+  # - tasks.clips.cod_music
+  - tasks.clips.animate_game
   # - tasks.clips.cod_final
-  - tasks.publish.upload_youtube_cod
+  # - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips

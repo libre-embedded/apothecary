@@ -28,6 +28,7 @@ from apothecary.svgen.animations.border import (
     animated_border_config,
     border_frame_data_meta,
 )
+from apothecary.svgen.animations.logo import music_frame_data_meta
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video.generate import VideoSources, generate_videos
 from apothecary.youtube import MAX_SHORT_S
@@ -40,27 +41,28 @@ async def animate_game(app: AppInfo) -> int:
 
     canvas_width, canvas_height = VideoType.STANDARD.width_height(app)
 
-    app.config_param("border_project", "", strict=True)
     color = app.config_param("game_color", "", strict=True)
+    border_project = app.config_param("border_project", "", strict=True)
+    logo_project = app.config_param("game_logo_project", "", strict=True)
 
     sources: VideoSources = {
         "game": [
             (
-                app.config_param("game_logo_project", "", strict=True),
+                logo_project,
                 f"circle-{color}",
                 (logo_width, logo_width),
                 cosmic_logo_config,
                 default_frame_data_meta,
             ),
             (
-                app.config_param("border_project", "", strict=True),
+                border_project,
                 color,
                 (canvas_width, canvas_height),
                 animated_border_config,
                 border_frame_data_meta,
             ),
             (
-                app.config_param("border_project", "", strict=True),
+                border_project,
                 f"{color}-half",
                 (canvas_width // 2, canvas_height),
                 animated_border_config,
@@ -68,6 +70,34 @@ async def animate_game(app: AppInfo) -> int:
             ),
         ]
     }
+
+    # Add music animation sources.
+    music = app.config_param("music", None)
+    if music:
+        border_variant = app.config_param("border_variant", "", strict=True)
+        sources[music] = [
+            (
+                logo_project,
+                f"circle-{app.config_param('music_color', '', strict=True)}",
+                (logo_width, logo_width),
+                cosmic_logo_config,
+                music_frame_data_meta,
+            ),
+            (
+                border_project,
+                border_variant,
+                (canvas_width, canvas_height),
+                animated_border_config,
+                border_frame_data_meta,
+            ),
+            (
+                border_project,
+                f"{border_variant}-half",
+                (canvas_width // 2, canvas_height),
+                animated_border_config,
+                border_frame_data_meta,
+            ),
+        ]
 
     await generate_videos(
         app.logger,
@@ -161,6 +191,11 @@ async def cod_prod(app: AppInfo, scene: str, kind: VideoType) -> None:
             await film.pause_and_cursor(animations.fps, source)
             builder.source_action(source)
 
+            # Add music animation sources.
+            music = app.config_param("music", None)
+            if music:
+                pass
+
 
 async def cod_music(app: AppInfo) -> int:
     """Combine clips."""
@@ -173,6 +208,9 @@ async def cod_music(app: AppInfo) -> int:
 
 async def cod_final(app: AppInfo) -> int:
     """Combine clips."""
+
+    # Animate music.
+    await animate_game(app)
 
     # could mute aux input and switch to only 1 audio channel
     for kind in [VideoType.STANDARD, VideoType.HALF_SHORT]:
@@ -217,7 +255,6 @@ async def combiner(app: AppInfo) -> int:
 
     # Extract audio and create animations.
     await handle_game_audio(app)
-    await animate_game(app)
 
     return 0
 
@@ -232,6 +269,7 @@ async def handle_game_audio(app: AppInfo) -> int:
         source = base.joinpath("concatenated.avi")
         assert source.is_file(), source
         await extract_audio(app.logger, source, output)
+        await animate_game(app)
 
     return 0
 

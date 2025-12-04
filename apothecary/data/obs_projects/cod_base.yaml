@@ -2,6 +2,7 @@
 config:
   game_logo_project: guild
   game_color: red  # not sure when to use 'blue' yet
+  music_color: black  # or 'white'
 
   cod_playlists:
     # Combat: God grant me strength
