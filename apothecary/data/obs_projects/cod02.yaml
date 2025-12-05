@@ -14,21 +14,44 @@ config:
   # - Team Deathmatch
   # - Marine SP
   # - LW3A1 Frostline
-  youtube_keywords: []
-
-  # "2025-10-28_19-46-45"
-  clips: []
+  youtube_keywords:
+    - LW3A1 Frostline
+    - ACOG
+    - Red Dot
 
   # not recored yet
-  # music: cod01_instrumental
+  # music: cod02_instrumental
 
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+  # "2025-10-28_19-46-45"
+  clips:
+    - [1373, 1692]  # 0
+    - [2434, 2973]  # 1
+    - [4406, 4745]  # 2
+    - [5504, 6145]  # 3
+    - [8642, 9368]  # 4
+    - [11011, 11224]  # 5
+    - [11600, 12395]  # 6
+    - [13332, 13515]  # 7
+    - [14447, 15006]  # 8
+    - [16128, 16701]  # 9
+    - [28446, 29043]  # 10
+    - [29403, 30693]  # 11
+    - [32913, 33447]  # 12
+    - [40972, 41329]  # 13
+    - [42429, 42875]  # 14
+    - [43424, 43956]  # 15
+    - [46037, 46539]  # 16
+    - [48253, 49320]  # 17
+    - [56550, 56907]  # 18
+
+# port_overrides:
+#   # useful for 'tasks.clips.viewer'
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
-  # - tasks.clips.cutter
-  # - tasks.clips.combiner
+  # - tasks.clips.viewer
+  # - tasks.clips.count
+  - tasks.clips.cutter
+  - tasks.clips.combiner
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
