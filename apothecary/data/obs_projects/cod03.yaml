@@ -16,20 +16,23 @@ config:
   # - LW3A1 Frostline
   youtube_keywords: []
 
-  # "2025-10-28_19-46-45"
-  clips: []
-
   # not recored yet
-  # music: cod01_instrumental
+  # music: cod03_instrumental
 
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+  # "2025-10-28_19-46-45"
+  clips:
+    - [93, 5477]
+    - [13481, 13990]
+
+# port_overrides:
+#   # useful for 'tasks.clips.viewer'
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
-  # - tasks.clips.cutter
-  # - tasks.clips.combiner
-  # - tasks.clips.cod_music
+  # - tasks.clips.viewer
+  # - tasks.clips.count
+  - tasks.clips.cutter
+  - tasks.clips.combiner
+  - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
 

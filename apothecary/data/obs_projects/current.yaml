@@ -1,8 +1,9 @@
 ---
 includes:
-  # cod_best_play, cod03, cod04, cod05,
+  # music: cod02
+  # clip: cod04, cod05,
   # cod06, cod07, cod08, cod09, cod10,
   # cod11, cod12, cod13, cod14, cod15,
   # cod16, cod17, cod18, cod19, cod20,
-  # cod21, cod22
-  - cod02.yaml
+  # cod21, cod22, cod_best_play
+  - cod03.yaml
