@@ -196,7 +196,7 @@ async def cod_prod(app: AppInfo, scene: str, kind: VideoType) -> None:
             # Add music animation sources.
             music = app.config_param("music", None)
             if music:
-                source = "music"
+                source = "audio"
                 await film.create_input(
                     source,
                     "ffmpeg_source",

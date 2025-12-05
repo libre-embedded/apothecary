@@ -14,6 +14,7 @@ config:
     - Team Deathmatch
     - Marine SP
     - LW3A1 Frostline
+    - Texas Flood
 
   # "2025-10-28_19-22-32"
   clips:
@@ -35,12 +36,12 @@ config:
 #   runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
+  # - tasks.intro.generate_common_intro_outro
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
-  - tasks.thumbnail.cod_thumbnail
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips

@@ -239,7 +239,14 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         width,
                         height,
                         frame_data=outro_meta,
-                        raw=time_percent(fps, duration, reverse=True),
+                        raw=time_percent(
+                            fps,
+                            duration,
+                            inner_linger_s=app.config_param(
+                                "inner_linger_s", None
+                            ),
+                            reverse=True,
+                        ),
                     )
                 )
 
@@ -256,7 +263,14 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                             width * 2,
                             height * 2,
                             frame_data=outro_meta,
-                            raw=time_percent(fps, duration, reverse=True),
+                            raw=time_percent(
+                                fps,
+                                duration,
+                                inner_linger_s=app.config_param(
+                                    "inner_linger_s", None
+                                ),
+                                reverse=True,
+                            ),
                         )
                     )
 

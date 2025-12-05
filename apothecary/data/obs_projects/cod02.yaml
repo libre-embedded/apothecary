@@ -50,9 +50,9 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.count
-  - tasks.clips.cutter
-  - tasks.clips.combiner
-  # - tasks.clips.cod_music
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  - tasks.clips.cod_music  # check new transition timings
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
 

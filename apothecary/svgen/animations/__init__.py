@@ -47,6 +47,7 @@ def time_percent(
     fps: int,
     duration_s: float,
     intro_linger_s: float = None,
+    inner_linger_s: float = None,
     outro_linger_s: float = None,
     reverse: bool = False,
 ) -> AnimationData:
@@ -63,6 +64,10 @@ def time_percent(
         frame_idx += 1
 
     if reverse:
+        if inner_linger_s:
+            for _ in range(round(inner_linger_s * fps)):
+                param1.append(param1[-1])
+                param2.append(param2[-1])
         for idx in reversed(range(num_frames)):
             param1.append(frame_idx / fps)
             param2.append(idx / num_frames)  # percent goes back down

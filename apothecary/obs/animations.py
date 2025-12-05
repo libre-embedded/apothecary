@@ -8,17 +8,15 @@ from pathlib import Path
 from typing import AsyncIterator
 
 # third-party
-from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.dict.cache import FileCache
 from vcorelib.io import ARBITER
 
 # internal
-from apothecary.audio import stereo_chunks
-from apothecary.audio.path import audio_extracted
 from apothecary.obs.film import RESTART, AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
+from apothecary.video.measure import count_frames
 
 
 class AnimationManager:
@@ -163,15 +161,18 @@ class AnimationManager:
         # Add inner and outro transition timings.
         for idx, (_, duration) in enumerate(all_durations):
             if idx == len(all_durations) - 1:
-                full = self.counts["outro"][outro.split("_")[1]]
+                full = min(self.counts["outro"][outro.split("_")[1]], duration)
                 self.builder.sleep(duration - full)
                 self.builder.source_action(outro, action=RESTART)
                 self.builder.sleep(full)
             else:
-                full = self.counts["inner"][inner.split("_")[1]]
-                self.builder.sleep(duration - (full // 2))
+                full = min(
+                    (self.counts["inner"][inner.split("_")[1]] // 2),
+                    duration,
+                )
+                self.builder.sleep(duration - full)
                 self.builder.source_action(inner, action=RESTART)
-                self.builder.sleep(full // 2)
+                self.builder.sleep(full)
 
         self.builder.record_action(False)
 
@@ -186,12 +187,8 @@ class AnimationManager:
         with FileCache(data).loaded() as durations:
             for recording in self.paths:
                 if recording.name not in durations:
-                    async with audio_extracted(
-                        self.film.logger, recording
-                    ) as audio:
-                        with WaveReader.from_path(audio) as reader:
-                            result = len(list(stereo_chunks(reader, self.fps)))
-                            durations[recording.name] = result
+                    result = await count_frames(recording)
+                    durations[recording.name] = result
                 else:
                     result = durations[recording.name]  # type:  ignore
 
