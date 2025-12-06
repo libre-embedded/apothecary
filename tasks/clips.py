@@ -2,7 +2,11 @@
 A module implementing automation for recording sub-clips from raw recordings.
 """
 
+# built-in
+from pathlib import Path
+
 # third-party
+from experimental_lowqa.prompts import manual_select
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
@@ -73,8 +77,9 @@ async def animate_game(app: AppInfo) -> int:
     }
 
     # Add music animation sources.
-    music = app.config_param("music", None)
-    if music:
+    music_path = instrumental_path(app)
+    if music_path.is_file():
+        music = music_path.with_suffix("").name
         border_variant = app.config_param("border_variant", "", strict=True)
         sources[music] = [
             (
@@ -111,6 +116,15 @@ async def animate_game(app: AppInfo) -> int:
     )
 
     return 0
+
+
+def instrumental_path(app: AppInfo) -> Path:
+    """Get the path to a video project's instrumental."""
+
+    return app_videos_path(app).joinpath(
+        f"{app.config_param('videos_subdir', '', strict=True)}"
+        "_instrumental.wav"
+    )
 
 
 async def cod_prod(  # pylint: disable=too-many-locals
@@ -197,14 +211,14 @@ async def cod_prod(  # pylint: disable=too-many-locals
             builder.source_action(source)
 
             # Add music animation sources.
-            music = app.config_param("music", None)
-            if music:
-                source = "audio"
+            music_path = instrumental_path(app)
+            if music_path.is_file():
+                source = "audio"  # could allow for N tracks at some point
                 await film.create_input(
                     source,
                     "ffmpeg_source",
                     scene=scene,
-                    local_file=f"{prefix}{music}.wav",
+                    local_file=f"{prefix}{music_path.name}",
                     lock=True,
                     restart_on_activate=False,
                     pause=True,
@@ -215,6 +229,8 @@ async def cod_prod(  # pylint: disable=too-many-locals
                 )
                 await film.pause_and_cursor(animations.fps, source)
                 builder.source_action(source)
+
+                music = music_path.with_suffix("").name
 
                 source = "music_logo"
                 _, item_id = await film.create_input(
@@ -260,12 +276,59 @@ async def cod_prod(  # pylint: disable=too-many-locals
                 builder.source_action(source)
 
 
+async def cod_promote_latest_music(app: AppInfo) -> int:
+    """Prompt for promotion of the latest music recording."""
+
+    path = instrumental_path(app)
+
+    # Determine if an existing file needs to be overwritten.
+    if path.is_file():
+        result = (
+            manual_select(
+                f"File '{path.name}' exists. Remove existing?", ["y", "n"]
+            )
+            == "y"
+        )
+        if not result:  # no action to take
+            return 1
+
+        path.unlink()
+
+    result = (
+        manual_select("Use latest music recording for project?", ["y", "n"])
+        == "y"
+    )
+    if result:
+        await run_command(
+            app.logger,
+            "ffmpeg",
+            "-i",
+            str(
+                sorted(list(app_videos_path(app).joinpath("music").iterdir()))[
+                    -1
+                ]
+            ),
+            "-map",
+            "0:a:1",
+            "-vn",
+            str(path),
+        )
+        assert path.is_file(), path
+
+    return 0 if result else 1
+
+
 async def cod_music(app: AppInfo) -> int:
     """Combine clips."""
 
-    await cod_prod(app, "music", VideoType.STANDARD, record_audio=True)
+    result = 1
 
-    return 0
+    # Attempt until the iteration is accepted.
+    while result != 0:
+        await cod_prod(app, "music", VideoType.STANDARD, record_audio=True)
+        result = await cod_promote_latest_music(app)
+
+    return result
 
 
 async def cod_final(app: AppInfo) -> int:
