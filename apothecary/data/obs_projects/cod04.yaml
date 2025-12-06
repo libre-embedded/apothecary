@@ -19,9 +19,6 @@ config:
   # "2025-10-28_19-46-45"
   clips: []
 
-  # not recored yet
-  # music: cod01_instrumental
-
 port_overrides:
   # useful for 'tasks.clips.viewer'
   runtimepy_http_server: 8001
@@ -29,6 +26,7 @@ app:
   - tasks.clips.viewer
   # - tasks.clips.cutter
   # - tasks.clips.combiner
+  # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
