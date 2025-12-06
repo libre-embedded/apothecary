@@ -75,6 +75,8 @@ async def obs_film(
     init: bool = True,
     kind: VideoType = None,
     recordings_name: str = "recordings",
+    record_audio: bool = False,
+    aux_input: str = "Mic/Aux",
 ) -> AsyncIterator[tuple[ObsFilm, str]]:
     """Create an OBS film instance as a managed context."""
 
@@ -106,6 +108,17 @@ async def obs_film(
                 "SetRecordDirectory", data={"recordDirectory": expected}
             )
             app.logger.info("Set recording directory to '%s'.", expected)
+
+        # Set aux input mute state.
+        await conn.obs_request(
+            "SetInputMute",
+            data={"inputName": aux_input, "inputMuted": not record_audio},
+        )
+        await film.set_input_tracks(
+            aux_input, [1, 2, 3] if record_audio else []
+        )
+
+        # not implemented: manage recording output channel count
 
         yield film, asset_prefix
 

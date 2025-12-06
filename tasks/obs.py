@@ -29,12 +29,11 @@ from apothecary.obs import (
     ObsActions,
     ObsWebsocketConnection,
     build_media_input_action,
-    build_request,
     set_scene,
     sleep_frames,
 )
 from apothecary.obs.context import app_videos_path, obs_film, recording_scope
-from apothecary.obs.film import PAUSE, PLAY, RESTART, AudioMonitorType, ObsFilm
+from apothecary.obs.film import PLAY, AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from tasks.intro import generate_intro_outro
@@ -333,7 +332,10 @@ async def record_manual(app: AppInfo) -> int:
 async def setup_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app, kind=VideoType.MINI) as (_, __):
+    async with obs_film(app, kind=VideoType.MINI, record_audio=True) as (
+        _,
+        __,
+    ):
         pass
 
     return 0
@@ -342,7 +344,10 @@ async def setup_song(app: AppInfo) -> int:
 async def record_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app, kind=VideoType.MINI) as (film, asset_prefix):
+    async with obs_film(app, kind=VideoType.MINI, record_audio=True) as (
+        film,
+        asset_prefix,
+    ):
 
         fps = app.config_param("fps", 0, strict=True)
 
@@ -632,6 +637,7 @@ async def prod_base(
     do_intro: bool,
     do_transitions: bool,
     do_outro: bool,
+    **kwargs,
 ) -> int:
     """Base interface for production recording tasks."""
 
@@ -655,7 +661,10 @@ async def prod_base(
         outro_frames / fps,
     )
 
-    async with obs_film(app, kind=VideoType.STANDARD) as (film, asset_prefix):
+    async with obs_film(app, kind=VideoType.STANDARD, **kwargs) as (
+        film,
+        asset_prefix,
+    ):
         # Set up scenes and sources.
         sources = []
         for name, method in SCENES.items():
@@ -852,90 +861,6 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 transitions.append(set_scene(scene)[1])
 
         await film.record(sources, scenes[-1], transitions, 16 * fps, fps)
-
-    return 0
-
-
-async def play_demo(app: AppInfo) -> int:
-    """A developmental application."""
-
-    conn = app.single(kind=ObsWebsocketConnection)
-
-    sources = [
-        # "mw demo footage",
-        # "healer logo vid",
-        # "aff demo footage",
-        # "dps logo vid",
-        "DPS Logo Audio",
-        "Healer Logo Audio",
-        "DPS Video",
-        "Healer Video",
-    ]
-
-    await conn.batch(
-        # *(build_media_input_action(PLAY, name=x)[1] for x in sources),
-        # *(build_media_input_action(PAUSE, name=x)[1] for x in sources),
-        # *(build_media_input_action(STOP, name=x)[1] for x in sources),
-        *(build_media_input_action(RESTART, name=x)[1] for x in sources),
-    )
-
-    return 0
-
-
-async def dev(app: AppInfo) -> int:
-    """A developmental application."""
-
-    conn = app.single(kind=ObsWebsocketConnection)
-
-    # await conn.trigger_media_input_action(
-    #     ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE,
-    #     name="mw demo footage",
-    # )
-
-    # OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY
-    # action = ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE
-
-    await conn.batch(
-        build_request(
-            "SetMediaInputCursor",
-            {"inputName": "Left Source", "mediaCursor": 16000},
-        )[1],
-        build_request(
-            "SetMediaInputCursor",
-            {"inputName": "Right Source", "mediaCursor": 16000},
-        )[1],
-    )
-    # await conn.batch(
-    #     build_media_input_action(PLAY, name="Left Source")[1],
-    #     # build_media_input_action(PLAY, name="Right Source")[1],
-    #     # sleep one frame
-    #     build_request("Sleep", {"sleepFrames": 0})[1],
-    #     build_media_input_action(PAUSE, name="Left Source")[1],
-    #     # build_media_input_action(PAUSE, name="Right Source")[1],
-    # )
-
-    # abstract to a request builder interface
-    await conn.batch(
-        build_media_input_action(PLAY, name="Left Source")[1],
-        build_media_input_action(PLAY, name="Right Source")[1],
-        sleep_frames(41)[1],
-        build_media_input_action(PAUSE, name="Left Source")[1],
-        build_media_input_action(PAUSE, name="Right Source")[1],
-    )
-    # print where it thinks the cursor is, check if its landing on different
-    # times / frames (seems to be)
-
-    while not app.stop.is_set() and not conn.disabled:
-        await asyncio.sleep(0.1)
-
-    # result = await conn.batch(
-    #     build_media_input_action(action, name="Left Source")[1],
-    #     build_media_input_action(action, name="Right Source")[1],
-    # )
-    # print(result)
-
-    # while not app.stop.is_set() and not conn.disabled:
-    #     await asyncio.sleep(0.1)
 
     return 0
 

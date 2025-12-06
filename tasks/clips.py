@@ -10,6 +10,7 @@ from vcorelib.math import nano_str
 from vcorelib.math.constants import to_nanos
 from vcorelib.paths.context import tempfile
 
+# internal
 from apothecary.audio.path import extract_audio
 from apothecary.gak.obs import BORDER_PX
 from apothecary.obs.animations import AnimationManager
@@ -20,8 +21,6 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
-
-# internal
 from apothecary.obs.film import AudioMonitorType
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
@@ -114,10 +113,14 @@ async def animate_game(app: AppInfo) -> int:
     return 0
 
 
-async def cod_prod(app: AppInfo, scene: str, kind: VideoType) -> None:
+async def cod_prod(  # pylint: disable=too-many-locals
+    app: AppInfo, scene: str, kind: VideoType, record_audio: bool = False
+) -> None:
     """Run main video sequence."""
 
-    async with obs_film(app, kind=kind, recordings_name=scene) as (
+    async with obs_film(
+        app, kind=kind, recordings_name=scene, record_audio=record_audio
+    ) as (
         film,
         prefix,
     ):
@@ -260,8 +263,7 @@ async def cod_prod(app: AppInfo, scene: str, kind: VideoType) -> None:
 async def cod_music(app: AppInfo) -> int:
     """Combine clips."""
 
-    # could ensure aux input is not muted and switch to 3 audio channels
-    await cod_prod(app, "music", VideoType.STANDARD)
+    await cod_prod(app, "music", VideoType.STANDARD, record_audio=True)
 
     return 0
 

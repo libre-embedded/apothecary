@@ -270,6 +270,20 @@ class ObsFilm(LoggerMixin):
 
         await self.conn.obs_request("SetSceneItemLocked", data=data)
 
+    async def set_input_tracks(
+        self, name: str, tracks: Iterable[int]
+    ) -> dict[str, Any]:
+        """Set audio tracks for an input."""
+
+        data = {str(x + 1): False for x in range(6)}
+        for track in tracks:
+            assert str(track) in data, track
+            data[str(track)] = True
+        return await self.conn.obs_request(
+            "SetInputAudioTracks",
+            data={"inputName": name, "inputAudioTracks": data},
+        )
+
     async def create_input(  # pylint: disable=too-many-locals
         self,
         name: str,
@@ -322,14 +336,7 @@ class ObsFilm(LoggerMixin):
                 "ToggleInputMute", data={"inputName": name}
             )
         if tracks is not None:
-            data = {str(x + 1): False for x in range(6)}
-            for track in tracks:
-                assert str(track) in data, track
-                data[str(track)] = True
-            await self.conn.obs_request(
-                "SetInputAudioTracks",
-                data={"inputName": name, "inputAudioTracks": data},
-            )
+            await self.set_input_tracks(name, tracks)
 
         if balance is not None and 1.0 >= balance >= 0.0:
             await self.conn.obs_request(
