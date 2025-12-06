@@ -7,9 +7,9 @@ config:
   videos_subdir: &slug cod02
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: "For the Horde: Airport Morgue"
+  font_scalar: 0.6
+  x_offset: -96
 
   # - Team Deathmatch
   # - Marine SP
@@ -18,9 +18,6 @@ config:
     - LW3A1 Frostline
     - ACOG
     - Red Dot
-
-  # not recored yet
-  # music: cod02_instrumental
 
   # "2025-10-28_19-46-45"
   clips:
@@ -53,8 +50,9 @@ app:
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
-  - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  # - tasks.thumbnail.cod_thumbnail
+  # - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips

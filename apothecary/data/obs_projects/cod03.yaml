@@ -7,17 +7,13 @@ config:
   videos_subdir: &slug cod03
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: What kind of name is SOAP
+  font_scalar: 0.7
+  x_offset: -96
 
-  # - Team Deathmatch
-  # - Marine SP
-  # - LW3A1 Frostline
-  youtube_keywords: []
-
-  # not recored yet
-  # music: cod03_instrumental
+  youtube_keywords:
+    - Team Deathmatch
+    - LW3A1 Frostline
 
   # "2025-10-28_19-46-45"
   clips:
@@ -30,11 +26,12 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.count
-  - tasks.clips.cutter
-  - tasks.clips.combiner
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  # - tasks.thumbnail.cod_thumbnail
   - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips
