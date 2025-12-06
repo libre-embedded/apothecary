@@ -6,7 +6,7 @@ A module implementing automation for recording sub-clips from raw recordings.
 from pathlib import Path
 
 # third-party
-from experimental_lowqa.prompts import manual_select
+from experimental_lowqa.prompts import async_boolean_select
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
@@ -283,20 +283,15 @@ async def cod_promote_latest_music(app: AppInfo) -> int:
 
     # Determine if an existing file needs to be overwritten.
     if path.is_file():
-        result = (
-            manual_select(
-                f"File '{path.name}' exists. Remove existing?", ["y", "n"]
-            )
-            == "y"
-        )
-        if not result:  # no action to take
+        if not await async_boolean_select(
+            f"File '{path.name}' exists. Remove existing?"
+        ):
             return 1
 
         path.unlink()
 
-    result = (
-        manual_select("Use latest music recording for project?", ["y", "n"])
-        == "y"
+    result = await async_boolean_select(
+        "Use latest music recording for project?"
     )
     if result:
         await run_command(
@@ -318,16 +313,51 @@ async def cod_promote_latest_music(app: AppInfo) -> int:
     return 0 if result else 1
 
 
+async def cod_sound_check(app: AppInfo, scene: str, kind: VideoType) -> int:
+    """Perform soundcheck."""
+
+    async with obs_film(
+        app, kind=kind, recordings_name=scene, record_audio=True
+    ) as (film, prefix):
+        await film.add_scene(scene, switch=True)
+
+        await film.create_input(
+            "concatenated",
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{prefix}concatenated.avi",
+            restart_on_activate=False,
+            hw_decode=True,
+            tracks=[1],
+            lock=True,
+            volume=app.config_param("game_volume", None),
+            monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+            looping=True,
+        )
+
+        while not await async_boolean_select("Sound check complete?"):
+            pass
+
+    return 0
+
+
 async def cod_music(app: AppInfo) -> int:
     """Combine clips."""
 
-    result = 1
+    scene = "music"
+    kind = VideoType.STANDARD
+
+    await cod_sound_check(app, scene, kind)
+
+    # Has to be done manually.
+    while not await async_boolean_select("Mixer USB IN set TO MON?"):
+        pass
 
     # Attempt until the iteration is accepted.
+    result = 1
     while result != 0:
-        await cod_prod(app, "music", VideoType.STANDARD, record_audio=True)
+        await cod_prod(app, scene, kind, record_audio=True)
         result = await cod_promote_latest_music(app)
-
     return result
 
 

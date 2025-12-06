@@ -88,7 +88,7 @@ async def obs_film(
     )
 
     async with AsyncExitStack() as stack:
-        await asyncio.sleep(2.0)  # prevent OBS crash
+        await asyncio.sleep(1.5)  # prevent OBS crash
         film = ObsFilm(stack, conn)
         if init:
             await film.init()
@@ -121,6 +121,8 @@ async def obs_film(
         # not implemented: manage recording output channel count
 
         yield film, asset_prefix
+
+        await asyncio.sleep(0.5)  # prevent OBS crash
 
 
 @contextmanager
