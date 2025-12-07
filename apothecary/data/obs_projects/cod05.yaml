@@ -7,30 +7,41 @@ config:
   videos_subdir: &slug cod05
   asset_subdir: *slug
 
-  youtube_name: todo
+  youtube_name: Boo Town Showdown
   # font_scalar: 0.8
-  # x_offset: -96
+  x_offset: -96
 
-  # - Team Deathmatch
-  # - Marine SP
-  # - LW3A1 Frostline
-  youtube_keywords: []
+  youtube_keywords:
+    - Team Deathmatch
+    - LW3A1 Frostline
 
   # "2025-10-28_19-46-45"
-  clips: []
+  clips:
+    # - [1318, 1980]  # slop
+    # - [5171, 5703]  # slop
+    # - [6218, 7380]  # slop
+    # - [8723, 9159]  # slop
+    # - [10437, 10970]  # slop
+    - [11221, 18212]  # 0 (main)
+    # - [18763, 19085]  # slop
+    # - [21554, 22416]  # slop
+    # - [24448, 25252]  # 1
+    # - [27801, 28502]  # 2
+    - [29082, 32616]  # 3 (main)
+    # - [35004, 35500]  # slop
+    # - [36440, 37570]  # 4
+    # - [38508, 39309]  # 5
+    # - [39640, 40142]  # 6
 
-  # not recored yet
-  # music: cod01_instrumental
-
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+# port_overrides:
+#   # useful for 'tasks.clips.viewer'
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
   # - tasks.clips.count
   # - tasks.thumbnail.cod_thumbnail
-  # - tasks.clips.cutter
-  # - tasks.clips.combiner
+  - tasks.clips.cutter
+  - tasks.clips.combiner
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
