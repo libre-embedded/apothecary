@@ -40,8 +40,8 @@ app:
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips

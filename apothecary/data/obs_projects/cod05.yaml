@@ -40,11 +40,11 @@ app:
   # - tasks.clips.viewer
   # - tasks.clips.count
   # - tasks.thumbnail.cod_thumbnail
-  - tasks.clips.cutter
-  - tasks.clips.combiner
-  # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  - tasks.clips.cod_music
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips
