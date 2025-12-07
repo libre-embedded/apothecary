@@ -12,7 +12,7 @@ from typing import Optional
 from runtimepy.channel.environment.base import FieldOrChannel
 from runtimepy.channel.environment.command.parser import ChannelCommand
 from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
-from runtimepy.primitives import Uint32
+from runtimepy.primitives import Uint8, Uint32
 from vcorelib.dict import GenericStrDict
 from vcorelib.io.bus import BUS
 
@@ -118,6 +118,7 @@ class ObsClips(RuntimeStruct):
     cursor: Uint32
     sources: list[str]
     playing: bool
+    cursor_scalar: Uint8
 
     async def pause(self) -> None:
         """Pause media."""
@@ -196,11 +197,15 @@ class ObsClips(RuntimeStruct):
 
         self._setup_async_commands(do_exit, play, pause, cursor, toggle)
 
+        self.cursor_scalar = Uint8()
+        self.env.int_channel(
+            "cursor_scalar", self.cursor_scalar, commandable=True, default=1
+        )
+
         async def clips_handler(payload: GenericStrDict) -> None:
             """Handle a bus message."""
 
-            # make this an int enum
-            amount = CURSOR_INCR_AMOUNT  # could make this a command channel
+            amount = CURSOR_INCR_AMOUNT * self.cursor_scalar.value
 
             current: int = self.env.value("clip_cursor")  # type: ignore
 

@@ -7,27 +7,39 @@ config:
   videos_subdir: &slug cod04
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: Bablylon Bolt Action
+  font_scalar: 0.8
+  x_offset: -96
 
-  # - Team Deathmatch
-  # - Marine SP
-  # - LW3A1 Frostline
-  youtube_keywords: []
+  youtube_keywords:
+    - LW3A1 Frostline
+    - Team Deathmatch
+    - Rasta
+    - Rastafarian
 
   # "2025-10-28_19-46-45"
-  clips: []
+  clips:
+    - [39792, 40029]
+    - [41327, 41906]
+    - [42611, 43689]
+    - [47756, 48525]
+    - [48951, 49295]
+    - [49503, 49997]
+    - [50688, 50993]
+    - [51863, 52436]
+    - [52739, 53209]
+    - [54087, 57570]
 
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+# port_overrides:
+#   # useful for 'tasks.clips.viewer'
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
+  # - tasks.clips.count
+  # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cutter
   # - tasks.clips.combiner
-  # - tasks.thumbnail.cod_thumbnail
-  # - tasks.clips.cod_music
+  - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
 

@@ -27,6 +27,8 @@ port_overrides:
   runtimepy_http_server: 8001
 app:
   - tasks.clips.viewer
+  # - tasks.clips.count
+  # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
