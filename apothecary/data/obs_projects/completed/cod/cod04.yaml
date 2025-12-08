@@ -7,7 +7,7 @@ config:
   videos_subdir: &slug cod04
   asset_subdir: *slug
 
-  youtube_name: Bablylon Bolt Action
+  youtube_name: Babylon Bolt Action
   font_scalar: 0.8
   x_offset: -96
 
@@ -36,12 +36,12 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.count
-  # - tasks.thumbnail.cod_thumbnail
+  - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cutter
   # - tasks.clips.combiner
-  - tasks.clips.cod_music
-  - tasks.clips.cod_final
-  - tasks.publish.upload_youtube_cod
+  # - tasks.clips.cod_music
+  # - tasks.clips.cod_final
+  # - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips
