@@ -82,6 +82,13 @@ class AnimationManager:
             tracks=[],
         )
 
+    async def add_staged_sources(self) -> None:
+        """Add all staged sources."""
+
+        for subdir, variant in self.to_add:
+            await self._source(subdir, variant)
+        self.to_add.clear()
+
     def stage_app_transitions(
         self, app: AppInfo, kind: VideoType
     ) -> dict[str, str]:
@@ -155,8 +162,7 @@ class AnimationManager:
         yield self.builder
 
         # Add transition sources.
-        for subdir, variant in self.to_add:
-            await self._source(subdir, variant)
+        await self.add_staged_sources()
 
         # Add inner and outro transition timings.
         for idx, (_, duration) in enumerate(all_durations):

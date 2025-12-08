@@ -25,25 +25,18 @@ config:
     - Q7ZBacTz9tE  # cod02
     - 7lKAIXRqocA  # cod03
     - Bc0tfteRL58  # cod04
-    - todo  # cod05
+    - BPNx429_ga0  # cod05
 
-  durations:
-    intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
-    intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
-    outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
-    outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
   videos:
     - oppose_deception
-    # re-implement transition
-    - intro_combined  # intro_16x9-wh-2-4k, outro_16x9-circle-2-no-alpha-4k
+    - to_circle
     - vid00
     - vid03
     - vid01
     - vid04
     - vid02
     - vid05
-    # re-implement transition
-    - outro_combined  # intro_16x9-circle-2-4k, outro_16x9-wh-2-no-alpha-4k
+    - to_white
     - song1
     - cod00
     - cod01
@@ -54,5 +47,6 @@ config:
 
 # use 'proj' target
 app:
-  # - tasks.mix.prod
-  - tasks.publish.upload_youtube_mix
+  # - tasks.mix.make_transitions
+  - tasks.mix.prod
+  # - tasks.publish.upload_youtube_mix

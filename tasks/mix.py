@@ -3,6 +3,7 @@ A module implementing interfaces for multi-video mixes.
 """
 
 # built-in
+import asyncio
 from typing import cast
 
 # third-party
@@ -11,10 +12,83 @@ from vcorelib.dict.cache import FileCache
 
 # internal
 from apothecary.obs import ObsActions, build_media_input_action, fsleep
-from apothecary.obs.context import app_videos_path, obs_film, recording_scope
-from apothecary.obs.film import PLAY
+from apothecary.obs.animations import AnimationManager
+from apothecary.obs.context import (
+    app_common_path,
+    app_videos_path,
+    app_windows_common,
+    obs_film,
+    recording_scope,
+)
+from apothecary.obs.film import PLAY, RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.video.measure import count_frames
+
+
+async def make_transitions(app: AppInfo) -> int:
+    """An application for producing OBS films."""
+
+    scene = "transitions"
+    kind = VideoType.FOURK
+
+    suffix = app.config_param("animation_suffix", "", strict=True)
+
+    async with obs_film(app, kind=VideoType.FOURK, recordings_name=scene) as (
+        film,
+        prefix,
+    ):
+        await film.add_scene(scene, switch=True)
+
+        animations = AnimationManager(
+            app.config_param("fps", 0, strict=True),
+            film,
+            prefix,
+            app_common_path(app),
+            app_windows_common(app),
+            scene,
+        )
+
+        sources: dict[str, dict[str, str]] = {"intro": {}, "outro": {}}
+
+        for variant in ["wh", "circle"]:
+            for subdir in ["intro", "outro"]:
+                sources[subdir][variant] = animations.stage_source(
+                    subdir, f"{kind.aspect_str}-{variant}-2-4k.{suffix}"
+                )
+
+        await animations.add_staged_sources()
+
+        animations.builder.record_action(True)
+
+        animations.builder.source_action(
+            sources["intro"]["wh"], action=RESTART
+        )
+        animations.builder.sleep(30 + 9)
+        animations.builder.source_action(
+            sources["outro"]["circle"], action=RESTART
+        )
+        animations.builder.sleep(133)
+
+        animations.builder.record_action(False)
+
+        animations.builder.sleep(60)
+
+        animations.builder.record_action(True)
+
+        animations.builder.source_action(
+            sources["intro"]["circle"], action=RESTART
+        )
+        animations.builder.sleep(30 + 9)
+        animations.builder.source_action(
+            sources["outro"]["wh"], action=RESTART
+        )
+        animations.builder.sleep(133)
+
+        animations.builder.record_action(False)
+
+        await film.conn.batch(*animations.builder.build())
+
+    return 0
 
 
 async def prod(app: AppInfo) -> int:
@@ -35,9 +109,16 @@ async def prod(app: AppInfo) -> int:
         with FileCache(
             base_path.joinpath("durations.yaml")
         ).loaded() as durations:
+            tasks = {}
             for video in videos:
                 if video not in durations:
-                    durations[video] = await count_frames(paths[video][0])
+                    tasks[video] = asyncio.create_task(
+                        count_frames(paths[video][0])
+                    )
+            if tasks:
+                await asyncio.gather(*tasks.values())
+                for video, task in tasks.items():
+                    durations[video] = task.result()
 
             # Set up scene.
             scene = "mix"
