@@ -48,5 +48,5 @@ config:
 # use 'proj' target
 app:
   # - tasks.mix.make_transitions
-  - tasks.mix.prod
-  # - tasks.publish.upload_youtube_mix
+  # - tasks.mix.prod
+  - tasks.publish.upload_youtube_mix
