@@ -11,24 +11,26 @@ config:
   # font_scalar: 0.8
   # x_offset: -96
 
-  # - Team Deathmatch
-  # - Marine SP
-  # - LW3A1 Frostline
-  youtube_keywords: []
+  youtube_keywords:
+    - Team Deathmatch
+    - LW3A1 Frostline
 
   # "2025-10-28_19-46-45"
-  clips: []
+  clips:
+    - [6991, 7433]
+    - [12140, 13856]
+    - [16082, 16600]
+    - [26745, 27185]
+    - [32561, 36363]
 
-  # not recored yet
-  # music: cod01_instrumental
-
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+# port_overrides:
+#   # useful for 'tasks.clips.viewer'
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
-  # - tasks.clips.cutter
-  # - tasks.clips.combiner
+  # - tasks.clips.viewer
+  # - tasks.clips.count  # make sure under 3 minutes
+  - tasks.clips.cutter
+  - tasks.clips.combiner
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
