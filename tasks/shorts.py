@@ -3,12 +3,10 @@ A module implementing interfaces for recording YouTube shorts.
 """
 
 # third-party
-from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.io import ARBITER
 
 # internal
-from apothecary.audio import stereo_chunks
 from apothecary.gak.obs import (
     BORDER_PX,
     CROP_KWARGS,
@@ -33,6 +31,7 @@ from apothecary.obs.context import (
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
+from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S
 
 # pylint: disable=too-many-statements, too-many-locals
@@ -242,26 +241,24 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
                 [build_media_input_action(PLAY, name=x)[1] for x in sources]
             )
 
-            # Sleep (for as long as the first track is).
-            with WaveReader.from_path(
-                app_videos_path(app).joinpath(track)
-            ) as reader:
-                num_frames = len(list(stereo_chunks(reader, fps)))
+            num_frames = await count_frames(
+                app_videos_path(app).joinpath(f"center-{color}.{suffix}")
+            )
 
-                duration_s = num_frames / fps
-                assert not is_portrait or duration_s <= MAX_SHORT_S, duration_s
+            duration_s = num_frames / fps
+            assert not is_portrait or duration_s <= MAX_SHORT_S, duration_s
 
-                builder = ObsActionBuilder(fps)
+            builder = ObsActionBuilder(fps)
 
-                outro_frames: int = ARBITER.decode(  # type: ignore
-                    app_common_path(app, "outro", "frame_counts.yaml"),
-                    require_success=True,
-                ).data[intro_outro_name]
+            outro_frames: int = ARBITER.decode(  # type: ignore
+                app_common_path(app, "outro", "frame_counts.yaml"),
+                require_success=True,
+            ).data[intro_outro_name]
 
-                builder.sleep(num_frames - outro_frames)
-                builder.source_action(outro_source)
+            builder.sleep(num_frames - outro_frames)
+            builder.source_action(outro_source)
 
-                actions.extend(builder.build(pad_to_s=duration_s))
+            actions.extend(builder.build(pad_to_s=duration_s))
 
         # Record movie.
         await film.conn.batch(
@@ -483,26 +480,24 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
                 [build_media_input_action(PLAY, name=x)[1] for x in sources]
             )
 
-            # Sleep (for as long as the first track is).
-            with WaveReader.from_path(
-                app_videos_path(app).joinpath(track)
-            ) as reader:
-                num_frames = len(list(stereo_chunks(reader, fps)))
+            num_frames = await count_frames(
+                app_videos_path(app).joinpath(f"center-{color}.{suffix}")
+            )
 
-                duration_s = num_frames / fps
-                assert not is_portrait or duration_s <= MAX_SHORT_S, duration_s
+            duration_s = num_frames / fps
+            assert not is_portrait or duration_s <= MAX_SHORT_S, duration_s
 
-                builder = ObsActionBuilder(fps)
+            builder = ObsActionBuilder(fps)
 
-                outro_frames: int = ARBITER.decode(  # type: ignore
-                    app_common_path(app, "outro", "frame_counts.yaml"),
-                    require_success=True,
-                ).data[intro_outro_name]
+            outro_frames: int = ARBITER.decode(  # type: ignore
+                app_common_path(app, "outro", "frame_counts.yaml"),
+                require_success=True,
+            ).data[intro_outro_name]
 
-                builder.sleep(num_frames - outro_frames)
-                builder.source_action(outro_source)
+            builder.sleep(num_frames - outro_frames)
+            builder.source_action(outro_source)
 
-                actions.extend(builder.build(pad_to_s=duration_s))
+            actions.extend(builder.build(pad_to_s=duration_s))
 
         # Record movie.
         await film.conn.batch(
