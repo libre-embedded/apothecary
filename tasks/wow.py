@@ -4,10 +4,12 @@ A module implementing interfaces for WoW-related video projects.
 
 # built-in
 import asyncio
+from os import linesep
 from typing import Any
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.audio.sample import logo_graphic
@@ -18,6 +20,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.animations.logo import corner_frame_data_meta
@@ -25,7 +28,145 @@ from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import (
     animated_background_monochrome_config,
 )
+from apothecary.video import VIDEO_SUFFIX
 from apothecary.video.measure import count_frames
+from apothecary.youtube import async_thumbnail, async_upload
+from tasks.publish import (
+    DEFAULT_DESCRIPTION,
+    DEFAULT_KEYWORDS,
+    MUSIC_KEYWORDS,
+    youtube_url,
+)
+from tasks.thumbnail import thumbnail_base
+
+
+async def irradiated_full(app: AppInfo) -> int:
+    """Run full irradiated video flow."""
+
+    assert await irradiated_animations(app) == 0
+    assert await irradiated_horizontal(app) == 0
+    assert await irradiated_vertical(app) == 0
+    assert await irradiated_upscale(app) == 0
+    assert await irradiated_upload(app) == 0
+
+    return 0
+
+
+async def irradiated_thumbnail(app: AppInfo) -> int:
+    """Create thumbnail for irradiated video."""
+
+    await thumbnail_base(
+        app,
+        "16x9-wh",
+        color=app.config_param("irradiated_thumbnail_color", "", strict=True),
+    )
+
+    return 0
+
+
+async def irradiated_upload(app: AppInfo) -> int:
+    """Perform YouTube upload."""
+
+    cuts = app_videos_path(app).joinpath("cuts")
+
+    base = app.config_param("youtube_name", "", strict=True)
+    desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
+
+    keywords = app.config_param("youtube_keywords", [], strict=True)
+    keywords.extend(MUSIC_KEYWORDS.copy())
+    keywords.extend(DEFAULT_KEYWORDS.copy())
+
+    videos = {
+        "short": f"{base} || Irradiated",
+        "main": f"{base} = Irradiated",
+    }
+
+    results: dict[str, dict[str, Any]] = {}
+    for name, title in videos.items():
+        path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
+        assert path.is_file(), path
+
+        desc_parts = [desc]
+
+        if name == "main":
+            desc_parts.append(youtube_url(results["short"]["id"], short=True))
+
+        results[name] = await async_upload(
+            path,
+            title,
+            (linesep + linesep).join(desc_parts),
+            *keywords,
+            music=True,
+        )
+
+    assert await irradiated_thumbnail(app) == 0
+    await async_thumbnail(
+        app_videos_path(app).joinpath("thumbnail", "variant0.png"),
+        results["main"]["id"],
+    )
+
+    return 0
+
+
+async def irradiated_upscale(app: AppInfo) -> int:
+    """Perform 4k upscale."""
+
+    proj_dir = app_videos_path(app)
+    raw = sorted(list(proj_dir.joinpath("recordings").iterdir())[-2:])
+    assert len(raw) == 2
+
+    width = app.config_param("canvas_width", 0, strict=True) * 2
+    height = app.config_param("canvas_height", 0, strict=True) * 2
+
+    tasks = []
+
+    out_dir = proj_dir.joinpath("cuts")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    output = out_dir.joinpath(f"main{VIDEO_SUFFIX}")
+    if not output.is_file():
+        tasks.append(
+            run_command(
+                app.logger,
+                "ffmpeg",
+                "-i",
+                str(raw[0]),
+                "-vf",
+                f"scale={width}x{height}",
+                "-lossless",
+                "1",
+                "-c:v",
+                "utvideo",
+                "-c:a",
+                "copy",
+                str(output),
+            )
+        )
+
+    output = out_dir.joinpath(f"short{VIDEO_SUFFIX}")
+    if not output.is_file():
+        tasks.append(
+            run_command(
+                app.logger,
+                "ffmpeg",
+                "-i",
+                str(raw[1]),
+                "-vf",
+                f"scale={height}x{width}",
+                "-lossless",
+                "1",
+                "-c:v",
+                "utvideo",
+                "-c:a",
+                "copy",
+                str(output),
+            )
+        )
+
+    if tasks:
+        await asyncio.gather(*tasks)
+
+    return 0
 
 
 async def irradiated_base(  # pylint: disable=too-many-locals
@@ -114,16 +255,28 @@ async def irradiated_base(  # pylint: disable=too-many-locals
 
         await film.pause_and_cursor(fps, *sources)
 
+        intro_outro_name = f"{'9x16' if is_portrait else '16x9'}-wh-2.{suffix}"
+        animations.builder.source_action(
+            animations.stage_source("intro", intro_outro_name), action=RESTART
+        )
+        outro = animations.stage_source("outro", intro_outro_name)
+        await animations.add_staged_sources()
+
         animations.builder.record_action(True)
         animations.builder.source_action(*sources)
-        animations.builder.sleep(
-            await count_frames(
-                app_videos_path(app).joinpath(f"irradiated_logo.{suffix}")
-            )
+
+        num_frames = await count_frames(
+            app_videos_path(app).joinpath(f"irradiated_logo.{suffix}")
         )
+
+        outro_count = animations.counts["outro"][intro_outro_name]
+
+        animations.builder.sleep(num_frames - outro_count)
+        animations.builder.source_action(outro, action=RESTART)
+        animations.builder.sleep(outro_count)
+
         animations.builder.record_action(False)
 
-        # just needs intro/outro animation handling
         await animations.film.conn.batch(*animations.builder.build())
 
     return 0

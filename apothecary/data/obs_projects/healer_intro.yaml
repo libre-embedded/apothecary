@@ -4,3 +4,4 @@ config:
   intro_variant: 16x9-circle
   outro_scene: "DPS Full"
   outro_variant: 16x9-circle-yellow
+  irradiated_thumbnail_color: "#7f00ff"  # logo purple

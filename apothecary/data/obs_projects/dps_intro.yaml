@@ -4,3 +4,4 @@ config:
   intro_variant: 16x9-circle-yellow
   outro_scene: "Healer Full"
   outro_variant: 16x9-circle
+  irradiated_thumbnail_color: "#ffff00"  # logo yellow

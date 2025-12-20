@@ -31,7 +31,10 @@ def project_thumbnail_data(
 
 
 async def thumbnail_base(
-    app: AppInfo, *variant_strs: str, project: str = "guild"
+    app: AppInfo,
+    *variant_strs: str,
+    project: str = "guild",
+    color: str = "lime",
 ) -> None:
     """Record a YouTube short with OBS."""
 
@@ -49,7 +52,7 @@ async def thumbnail_base(
             {
                 "y": font_size * 5 / 4,
                 "size": f"{font_size}px",
-                "color": "lime",
+                "color": color,
                 "opacity": 0.5,
             }
         ],

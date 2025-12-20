@@ -13,6 +13,7 @@ from vcorelib.asyncio.cli import run_command
 
 # internal
 from apothecary.obs.context import app_videos_path
+from apothecary.video import VIDEO_SUFFIX
 from apothecary.youtube import async_thumbnail, async_upload
 from tasks.thumbnail import (
     cod_thumbnail,
@@ -85,7 +86,6 @@ MUSIC_KEYWORDS = [
     "aesop",
     "a$ap",
 ]
-VIDEO_SUFFIX = "-4k.avi"
 
 
 async def update_thumbnail_wow(app: AppInfo) -> int:
