@@ -3,13 +3,16 @@ A module implementing background image generation routines.
 """
 
 # built-in
-from typing import Any
+from typing import Any, Iterator
 
 # third-party
 from svgen.attribute.viewbox import ViewBox
 from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.rect import Rect
+
+# internal
+from apothecary.svgen.gradient import lightness_gradient
 
 
 def gradient_background(
@@ -52,3 +55,66 @@ def gradient_background(
     )
 
     return [gradient], [background]
+
+
+def gradient_background_monochrome(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> tuple[list[Element], list[Element]]:
+    """Create a border with a gradient."""
+
+    ident = "background-gradient-monochrome"
+
+    background = Rect(viewbox.box)
+    background["fill"] = f"url('#{ident}')"
+
+    magnitude = config.get("gradient_magnitude", 0) * config.get(
+        "gradient_scalar", 1
+    )
+    color = config.get("color", "logo.purple")
+    color_kwargs = config.get("color_kwargs", {})
+
+    gradient = lightness_gradient(
+        (
+            "0%",
+            str(
+                get_color(
+                    color, lightness=magnitude, delta=True, **color_kwargs
+                )
+            ),
+        ),
+        ("50%", str(get_color(color, **color_kwargs, delta=True))),
+        (
+            "100%",
+            str(
+                get_color(
+                    color, lightness=-magnitude, delta=True, **color_kwargs
+                )
+            ),
+        ),
+        id=ident,
+        r=config.get("r", "50%"),
+        fx=config.get("fx", "50%"),
+        fy=config.get("fy", "50%"),
+    )
+
+    return [gradient], [background]
+
+
+def animated_background_monochrome_config(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create logo elements."""
+
+    defs, children = gradient_background_monochrome(viewbox, config)
+    yield Element(tag="defs", children=defs)
+    yield from children
+
+
+def animated_background_config(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create logo elements."""
+
+    defs, children = gradient_background(viewbox, config)
+    yield Element(tag="defs", children=defs)
+    yield from children

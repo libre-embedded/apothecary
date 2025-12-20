@@ -9,6 +9,7 @@ theme: guild
 color: &purple logo.purple
 
 variants:
+  - name: purple
   - name: yellow
     data:
       color: &yellow logo.yellow

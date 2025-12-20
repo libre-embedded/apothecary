@@ -28,3 +28,20 @@ variants:
       lightness_sign: -1  # make dark instead of light
       width: *height
       height: *width
+
+  - name: purple
+    data:
+      color: logo.purple
+  - name: yellow
+    data:
+      color: logo.yellow
+  - name: purple-vertical
+    data:
+      color: logo.purple
+      width: *height
+      height: *width
+  - name: yellow-vertical
+    data:
+      color: logo.yellow
+      width: *height
+      height: *width

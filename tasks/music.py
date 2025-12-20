@@ -5,13 +5,11 @@ A module implementing music-related interfaces.
 # built-in
 import asyncio
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 # third-party
 from quasimoto.wave.reader import WaveReader
 from runtimepy.net.arbiter.info import AppInfo
-from svgen.attribute.viewbox import ViewBox
-from svgen.element import Element
 
 # internal
 from apothecary.audio import normalized_left_right_balance
@@ -28,18 +26,8 @@ from apothecary.svgen.animations.logo import (
     right_frame_data_meta,
 )
 from apothecary.svgen.config import SvgenConfig
-from apothecary.svgen.symbols.background import gradient_background
+from apothecary.svgen.symbols.background import animated_background_config
 from tasks.audio import get_videos_dir
-
-
-def animated_background_config(
-    viewbox: ViewBox, config: dict[str, Any]
-) -> Iterator[Element]:
-    """Create logo elements."""
-
-    defs, children = gradient_background(viewbox, config)
-    yield Element(tag="defs", children=defs)
-    yield from children
 
 
 async def math_dev(app: AppInfo) -> int:

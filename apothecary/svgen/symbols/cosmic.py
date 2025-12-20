@@ -15,6 +15,7 @@ from svgen.element.path import Path, PathBuilder
 # internal
 from apothecary.svgen import symmetrical_polar
 from apothecary.svgen.animations.text import compose_text
+from apothecary.svgen.gradient import lightness_gradient
 
 
 def cosmic_logo(
@@ -68,21 +69,6 @@ def main_circle(viewbox: ViewBox, config: dict[str, Any]) -> Circle:
         radius_scale=config.get("scale", 1.0),
         translation=config.get("translation", {}),
     )
-
-
-def lightness_gradient(
-    *stops: tuple[str, str], tag: str = "radialGradient", **kwargs
-) -> Element:
-    """Create a radial gradient definition."""
-
-    gradient = Element(tag=tag, **kwargs)
-
-    for offset, color in stops:
-        gradient.children.append(
-            Element(tag="stop", offset=offset, attrib={"stop-color": color})
-        )
-
-    return gradient
 
 
 def cosmic_logo_config(

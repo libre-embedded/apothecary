@@ -34,4 +34,5 @@ app:
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
-  - tasks.publish.upload_youtube_wow
+  # - tasks.publish.upload_youtube_wow
+  - tasks.wow.irradiated_animations
