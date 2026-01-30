@@ -70,6 +70,9 @@ async def serial_loopback(app: AppInfo) -> int:
     transport, inst = await boot_wigwam(tasks[1], protocol=EchoProtocol)
     inst.transport = transport  # type: ignore
 
+    # use control struct to set tx interval, msg size (use random bytes)
+    # etc., measure round-trip loopback latency etc
+
     idx = 0
     while not app.stop.is_set():
         main.sendto(f"Hello, world! {idx}".encode())
