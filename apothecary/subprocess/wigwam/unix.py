@@ -5,11 +5,15 @@ A module implementing unix socket communication interfaces.
 # built-in
 import asyncio
 from io import BytesIO
+from random import randbytes
 from typing import cast
 
 # third-party
 from runtimepy.codec.protocol import Protocol
 from runtimepy.net.arbiter import AppInfo
+from vcorelib.io import BinaryMessage
+from vcorelib.logging import LoggerMixin
+from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
@@ -47,16 +51,18 @@ async def serial_loopback(app: AppInfo) -> int:
     class LoggerProtocol(asyncio.DatagramProtocol):
         """A simple protocol for publishing to a queue."""
 
+        queue: asyncio.Queue[BinaryMessage]
+
         def datagram_received(self, data, _) -> None:
             """Process a message via struct receiver."""
-
-            # should track received byte count
-            app.logger.info("loopback message: '%s'", data.decode())
+            self.queue.put_nowait(data)
 
     tasks = list(app.search_tasks(WigwamTask))
     assert len(tasks) == 2
 
-    main, _ = await boot_wigwam(tasks[0], protocol=LoggerProtocol)
+    main, inst = await boot_wigwam(tasks[0], protocol=LoggerProtocol)
+    queue: asyncio.Queue[BinaryMessage] = asyncio.Queue()
+    inst.queue = queue  # type: ignore
 
     class EchoProtocol(asyncio.DatagramProtocol):
         """A simple protocol for publishing to a queue."""
@@ -72,11 +78,41 @@ async def serial_loopback(app: AppInfo) -> int:
 
     # use control struct to set tx interval, msg size (use random bytes)
     # etc., measure round-trip loopback latency etc
+    log = LoggerMixin()
+    limiter = RateLimiter.from_s(1)
+    period_s = 0.01
+    latency = MovingAverage(depth=int(1 / period_s))
+    payload_size = 256
 
     idx = 0
     while not app.stop.is_set():
-        main.sendto(f"Hello, world! {idx}".encode())
-        await asyncio.sleep(1.0)
+        msg = randbytes(payload_size)
+        main.sendto(msg)
+        result = None
+        with TIMER.measure_ns() as token:
+            try:
+                result = await asyncio.wait_for(queue.get(), timeout=period_s)
+                queue.task_done()
+            except TimeoutError:
+                pass
+
+        if result:
+            if result != msg:
+                app.logger.error(
+                    "Data mismatch! msg[%d] != result[%d]",
+                    len(msg),
+                    len(result),
+                )
+            else:
+                log.governed_log(
+                    limiter,
+                    "%ss (round-trip latency)",
+                    nano_str(int(latency(TIMER.result(token))), is_time=True),
+                )
+        else:
+            log.governed_log(limiter, "timed out")
+
+        await asyncio.sleep(period_s)
         idx += 1
 
     return 0
