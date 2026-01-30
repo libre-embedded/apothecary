@@ -41,6 +41,44 @@ def serialize_protocols(*protos: Protocol) -> bytes:
         return stream.getvalue()
 
 
+async def serial_loopback(app: AppInfo) -> int:
+    """A developmental application."""
+
+    class LoggerProtocol(asyncio.DatagramProtocol):
+        """A simple protocol for publishing to a queue."""
+
+        def datagram_received(self, data, _) -> None:
+            """Process a message via struct receiver."""
+
+            # should track received byte count
+            app.logger.info("loopback message: '%s'", data.decode())
+
+    tasks = list(app.search_tasks(WigwamTask))
+    assert len(tasks) == 2
+
+    main, _ = await boot_wigwam(tasks[0], protocol=LoggerProtocol)
+
+    class EchoProtocol(asyncio.DatagramProtocol):
+        """A simple protocol for publishing to a queue."""
+
+        transport: asyncio.DatagramTransport
+
+        def datagram_received(self, data, _) -> None:
+            """Process a message via struct receiver."""
+            self.transport.sendto(data)
+
+    transport, inst = await boot_wigwam(tasks[1], protocol=EchoProtocol)
+    inst.transport = transport  # type: ignore
+
+    idx = 0
+    while not app.stop.is_set():
+        main.sendto(f"Hello, world! {idx}".encode())
+        await asyncio.sleep(1.0)
+        idx += 1
+
+    return 0
+
+
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
@@ -51,7 +89,7 @@ async def dev(app: AppInfo) -> int:
 
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
-    transport = await boot_wigwam(task)
+    transport, _ = await boot_wigwam(task)
 
     struct1 = Struct1.instance()
     struct1["field1"] = 5
