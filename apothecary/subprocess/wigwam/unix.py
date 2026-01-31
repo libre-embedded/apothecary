@@ -17,8 +17,6 @@ from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
-from apothecary.generated.structs.cobs_decoder import CobsDecoder
-from apothecary.generated.structs.cobs_encoder import CobsEncoder
 from apothecary.generated.structs.struct1 import Struct1
 from apothecary.generated.structs.struct2 import Struct2
 from apothecary.subprocess.wigwam.base import WigwamTask
@@ -129,8 +127,6 @@ async def serial_telemetry(app: AppInfo) -> int:
     """A developmental application."""
 
     RECEIVER.add_non_struct_handler(custom_message_handler)
-    for kind in [CobsDecoder, CobsEncoder]:
-        RECEIVER.add_handler(kind.id(), null_protocol_handler)
 
     transports = []
     tasks = list(app.search_tasks(WigwamTask))
