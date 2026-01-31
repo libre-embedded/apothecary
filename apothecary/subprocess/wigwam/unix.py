@@ -17,6 +17,8 @@ from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
+from apothecary.generated.structs.cobs_decoder import CobsDecoder
+from apothecary.generated.structs.cobs_encoder import CobsEncoder
 from apothecary.generated.structs.struct1 import Struct1
 from apothecary.generated.structs.struct2 import Struct2
 from apothecary.subprocess.wigwam.base import WigwamTask
@@ -45,22 +47,23 @@ def serialize_protocols(*protos: Protocol) -> bytes:
         return stream.getvalue()
 
 
+class QueueProtocol(asyncio.DatagramProtocol):
+    """A simple protocol for publishing to a queue."""
+
+    queue: asyncio.Queue[BinaryMessage]
+
+    def datagram_received(self, data, _) -> None:
+        """Process a message via struct receiver."""
+        self.queue.put_nowait(data)
+
+
 async def serial_loopback(app: AppInfo) -> int:
     """A developmental application."""
-
-    class LoggerProtocol(asyncio.DatagramProtocol):
-        """A simple protocol for publishing to a queue."""
-
-        queue: asyncio.Queue[BinaryMessage]
-
-        def datagram_received(self, data, _) -> None:
-            """Process a message via struct receiver."""
-            self.queue.put_nowait(data)
 
     tasks = list(app.search_tasks(WigwamTask))
     assert len(tasks) == 2
 
-    main, inst = await boot_wigwam(tasks[0], protocol=LoggerProtocol)
+    main, inst = await boot_wigwam(tasks[0], protocol=QueueProtocol)
     queue: asyncio.Queue[BinaryMessage] = asyncio.Queue()
     inst.queue = queue  # type: ignore
 
@@ -113,6 +116,36 @@ async def serial_loopback(app: AppInfo) -> int:
             log.governed_log(limiter, "timed out")
 
         await asyncio.sleep(period_s)
+        idx += 1
+
+    return 0
+
+
+def null_protocol_handler(_: Protocol) -> None:
+    """Does nothing."""
+
+
+async def serial_telemetry(app: AppInfo) -> int:
+    """A developmental application."""
+
+    RECEIVER.add_non_struct_handler(custom_message_handler)
+    for kind in [CobsDecoder, CobsEncoder]:
+        RECEIVER.add_handler(kind.id(), null_protocol_handler)
+
+    transports = []
+    tasks = list(app.search_tasks(WigwamTask))
+    for task in tasks:
+        transports.append(await boot_wigwam(task))
+
+    idx = 0
+    while not app.stop.is_set() and all(x.running for x in tasks):
+        for transport in transports:
+            with BytesIO() as stream:
+                stream.write(RECEIVER.non_struct_message_prefix)
+                stream.write(f"Hello, world! {idx}".encode())
+                transport[0].sendto(stream.getvalue())
+
+        await asyncio.sleep(1.0)
         idx += 1
 
     return 0
