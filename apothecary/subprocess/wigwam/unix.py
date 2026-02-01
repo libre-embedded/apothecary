@@ -55,6 +55,64 @@ class QueueProtocol(asyncio.DatagramProtocol):
         self.queue.put_nowait(data)
 
 
+async def echo_test_echoer(app: AppInfo) -> int:
+    """A developmental application."""
+
+    # Boot wigwam.
+    task = list(app.search_tasks(WigwamTask))[0]
+    transport, _ = await boot_wigwam(task)
+
+    def echo_handler(stream: BytesIO) -> bool:
+        """Handle custom messages."""
+
+        with BytesIO() as out_stream:
+            out_stream.write(RECEIVER.non_struct_message_prefix)
+            out_stream.write(stream.read())
+            transport.sendto(out_stream.getvalue())
+
+        return True
+
+    RECEIVER.add_non_struct_handler(echo_handler)
+
+    while not app.stop.is_set() and task.running:
+        await asyncio.sleep(0.1)
+
+    return 0
+
+
+async def echo_test_driver(app: AppInfo) -> int:
+    """A developmental application."""
+
+    # Boot wigwam.
+    task = list(app.search_tasks(WigwamTask))[0]
+    transport, _ = await boot_wigwam(task)
+
+    queue: asyncio.Queue[bytes] = asyncio.Queue()
+
+    def queue_handler(stream: BytesIO) -> bool:
+        """Handle custom messages."""
+        queue.put_nowait(stream.read())
+        return True
+
+    RECEIVER.add_non_struct_handler(queue_handler)
+
+    idx = 0
+    while not app.stop.is_set() and task.running:
+        with BytesIO() as stream:
+            stream.write(RECEIVER.non_struct_message_prefix)
+            stream.write(f"Hello, world! {idx}".encode())
+            transport.sendto(stream.getvalue())
+
+        while not queue.empty():
+            data = queue.get_nowait()
+            app.logger.info("%s", data.decode())
+
+        await asyncio.sleep(0.01)
+        idx += 1
+
+    return 0
+
+
 async def serial_loopback(app: AppInfo) -> int:
     """A developmental application."""
 
@@ -141,7 +199,7 @@ async def serial_telemetry(app: AppInfo) -> int:
                 stream.write(f"Hello, world! {idx}".encode())
                 transport[0].sendto(stream.getvalue())
 
-        await asyncio.sleep(1.0)
+        await asyncio.sleep(0.1)
         idx += 1
 
     return 0
