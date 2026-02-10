@@ -2,10 +2,21 @@
 structs:
   - name: struct1
     config:
+      control: true
       protocol_factory: apothecary.generated.structs.struct1.Struct1
   - name: struct2
     config:
+      control: true
       protocol_factory: apothecary.generated.structs.struct2.Struct2
   - name: struct3
     config:
+      control: true
       protocol_factory: apothecary.generated.structs.struct3.Struct3
+  - name: cobs_decoder
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.cobs_decoder.CobsDecoder
+  - name: cobs_encoder
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.cobs_encoder.CobsEncoder

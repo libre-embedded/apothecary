@@ -5,11 +5,15 @@ A module implementing unix socket communication interfaces.
 # built-in
 import asyncio
 from io import BytesIO
+from random import randbytes
 from typing import cast
 
 # third-party
 from runtimepy.codec.protocol import Protocol
 from runtimepy.net.arbiter import AppInfo
+from vcorelib.io import BinaryMessage
+from vcorelib.logging import LoggerMixin
+from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
@@ -41,6 +45,166 @@ def serialize_protocols(*protos: Protocol) -> bytes:
         return stream.getvalue()
 
 
+class QueueProtocol(asyncio.DatagramProtocol):
+    """A simple protocol for publishing to a queue."""
+
+    queue: asyncio.Queue[BinaryMessage]
+
+    def datagram_received(self, data, _) -> None:
+        """Process a message via struct receiver."""
+        self.queue.put_nowait(data)
+
+
+async def echo_test_echoer(app: AppInfo) -> int:
+    """A developmental application."""
+
+    # Boot wigwam.
+    task = list(app.search_tasks(WigwamTask))[0]
+    transport, _ = await boot_wigwam(task)
+
+    def echo_handler(stream: BytesIO) -> bool:
+        """Handle custom messages."""
+
+        with BytesIO() as out_stream:
+            out_stream.write(RECEIVER.non_struct_message_prefix)
+            out_stream.write(stream.read())
+            transport.sendto(out_stream.getvalue())
+
+        return True
+
+    RECEIVER.add_non_struct_handler(echo_handler)
+
+    while not app.stop.is_set() and task.running:
+        await asyncio.sleep(0.1)
+
+    return 0
+
+
+async def echo_test_driver(app: AppInfo) -> int:
+    """A developmental application."""
+
+    # Boot wigwam.
+    task = list(app.search_tasks(WigwamTask))[0]
+    transport, _ = await boot_wigwam(task)
+
+    queue: asyncio.Queue[bytes] = asyncio.Queue()
+
+    def queue_handler(stream: BytesIO) -> bool:
+        """Handle custom messages."""
+        queue.put_nowait(stream.read())
+        return True
+
+    RECEIVER.add_non_struct_handler(queue_handler)
+
+    idx = 0
+    while not app.stop.is_set() and task.running:
+        with BytesIO() as stream:
+            stream.write(RECEIVER.non_struct_message_prefix)
+            stream.write(f"Hello, world! {idx}".encode())
+            transport.sendto(stream.getvalue())
+
+        while not queue.empty():
+            data = queue.get_nowait()
+            app.logger.info("%s", data.decode())
+
+        await asyncio.sleep(1)
+        idx += 1
+
+    return 0
+
+
+async def serial_loopback(app: AppInfo) -> int:
+    """A developmental application."""
+
+    tasks = list(app.search_tasks(WigwamTask))
+    assert len(tasks) == 2
+
+    main, inst = await boot_wigwam(tasks[0], protocol=QueueProtocol)
+    queue: asyncio.Queue[BinaryMessage] = asyncio.Queue()
+    inst.queue = queue  # type: ignore
+
+    class EchoProtocol(asyncio.DatagramProtocol):
+        """A simple protocol for publishing to a queue."""
+
+        transport: asyncio.DatagramTransport
+
+        def datagram_received(self, data, _) -> None:
+            """Process a message via struct receiver."""
+            self.transport.sendto(data)
+
+    transport, inst = await boot_wigwam(tasks[1], protocol=EchoProtocol)
+    inst.transport = transport  # type: ignore
+
+    # use control struct to set tx interval, msg size (use random bytes)
+    # etc., measure round-trip loopback latency etc
+    log = LoggerMixin()
+    limiter = RateLimiter.from_s(1)
+    period_s = 0.01
+    latency = MovingAverage(depth=int(1 / period_s))
+    payload_size = 256
+
+    idx = 0
+    while not app.stop.is_set():
+        msg = randbytes(payload_size)
+        main.sendto(msg)
+        result = None
+        with TIMER.measure_ns() as token:
+            try:
+                result = await asyncio.wait_for(queue.get(), timeout=period_s)
+                queue.task_done()
+            except TimeoutError:
+                pass
+
+        if result:
+            if result != msg:
+                app.logger.error(
+                    "Data mismatch! msg[%d] != result[%d]",
+                    len(msg),
+                    len(result),
+                )
+            else:
+                log.governed_log(
+                    limiter,
+                    "%ss (round-trip latency)",
+                    nano_str(int(latency(TIMER.result(token))), is_time=True),
+                )
+        else:
+            log.governed_log(limiter, "timed out")
+
+        await asyncio.sleep(period_s)
+        idx += 1
+
+    return 0
+
+
+def null_protocol_handler(_: Protocol) -> None:
+    """Does nothing."""
+
+
+async def serial_telemetry(app: AppInfo) -> int:
+    """A developmental application."""
+
+    RECEIVER.add_non_struct_handler(custom_message_handler)
+
+    transports = []
+    tasks = list(app.search_tasks(WigwamTask))
+    for task in tasks:
+        transports.append(await boot_wigwam(task))
+
+    idx = 0
+    while not app.stop.is_set() and all(x.running for x in tasks):
+        for transport in transports:
+            with BytesIO() as stream:
+                stream.write(RECEIVER.non_struct_message_prefix)
+                stream.write(f"Hello, world! {idx}".encode())
+                transport[0].sendto(stream.getvalue())
+
+        await asyncio.sleep(0.1)
+        idx += 1
+
+    return 0
+
+
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
@@ -51,7 +215,7 @@ async def dev(app: AppInfo) -> int:
 
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
-    transport = await boot_wigwam(task)
+    transport, _ = await boot_wigwam(task)
 
     struct1 = Struct1.instance()
     struct1["field1"] = 5

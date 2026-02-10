@@ -25,7 +25,7 @@ def abstract_socket_name(name: str) -> bytes:
     fifo.ingest(name.encode())
     result = fifo.pop(fifo.size)
     assert result
-    return result
+    return bytes(result)
 
 
 def unix_socket(
@@ -59,12 +59,12 @@ class StructReceiverProtocol(asyncio.DatagramProtocol):
 async def boot_wigwam(
     task: WigwamTask,
     protocol: type[asyncio.DatagramProtocol] = StructReceiverProtocol,
-) -> asyncio.DatagramTransport:
+) -> tuple[asyncio.DatagramTransport, asyncio.DatagramProtocol]:
     """Boot wigwam and connect to it."""
 
     cpp_rx = str(uuid.uuid4())
     cpp_tx = str(uuid.uuid4())
-    task.extra_exec_args = ["unix", cpp_rx, cpp_tx]
+    task.extra_exec_args.extend([cpp_rx, cpp_tx])
 
     # Create listening socket.
     sock = unix_socket(abstract_socket_name(cpp_tx))
@@ -82,8 +82,6 @@ async def boot_wigwam(
         await asyncio.sleep(0.1)
 
     # Create asyncio interface.
-    (transport, _) = await asyncio.get_running_loop().create_datagram_endpoint(
+    return await asyncio.get_running_loop().create_datagram_endpoint(
         protocol, sock=sock
     )
-
-    return transport
