@@ -107,7 +107,7 @@ async def echo_test_driver(app: AppInfo) -> int:
             data = queue.get_nowait()
             app.logger.info("%s", data.decode())
 
-        await asyncio.sleep(0.01)
+        await asyncio.sleep(1)
         idx += 1
 
     return 0
