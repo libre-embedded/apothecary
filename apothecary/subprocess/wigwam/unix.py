@@ -3,12 +3,15 @@ A module implementing unix socket communication interfaces.
 """
 
 # built-in
+from argparse import Namespace
 import asyncio
 from io import BytesIO
+from os import linesep
 from random import randbytes
-from typing import cast
+from typing import Optional, cast
 
 # third-party
+from runtimepy.channel.environment.command import FieldOrChannel
 from runtimepy.codec.protocol import Protocol
 from runtimepy.net.arbiter import AppInfo
 from vcorelib.io import BinaryMessage
@@ -83,32 +86,36 @@ async def echo_test_echoer(app: AppInfo) -> int:
 async def echo_test_driver(app: AppInfo) -> int:
     """A developmental application."""
 
-    # Boot wigwam.
-    task = list(app.search_tasks(WigwamTask))[0]
-    transport, _ = await boot_wigwam(task)
-
-    queue: asyncio.Queue[bytes] = asyncio.Queue()
-
     def queue_handler(stream: BytesIO) -> bool:
         """Handle custom messages."""
-        queue.put_nowait(stream.read())
+        task.logger.info(stream.read().decode())
         return True
 
     RECEIVER.add_non_struct_handler(queue_handler)
 
-    idx = 0
-    while not app.stop.is_set() and task.running:
+    # Boot wigwam.
+    task = list(app.search_tasks(WigwamTask))[0]
+    transport, _ = await boot_wigwam(task)
+
+    async def cli(args: Namespace, _: Optional[FieldOrChannel]) -> None:
+        """Send a string message."""
         with BytesIO() as stream:
             stream.write(RECEIVER.non_struct_message_prefix)
-            stream.write(f"Hello, world! {idx}".encode())
+            # eventually remove linesep (don't use CLI parser in firmware)
+            stream.write((" ".join(args.extra) + linesep).encode())
             transport.sendto(stream.getvalue())
 
-        while not queue.empty():
-            data = queue.get_nowait()
-            app.logger.info("%s", data.decode())
+    task.command.register_custom_commands(cli)
 
-        await asyncio.sleep(1)
-        idx += 1
+    # idx = 0
+    while not app.stop.is_set() and task.running:
+        # with BytesIO() as stream:
+        #     stream.write(RECEIVER.non_struct_message_prefix)
+        #     stream.write(f"Hello, world! {idx}".encode())
+        #     transport.sendto(stream.getvalue())
+
+        await asyncio.sleep(0.1)
+        # idx += 1
 
     return 0
 
