@@ -97,25 +97,29 @@ async def echo_test_driver(app: AppInfo) -> int:
     task = list(app.search_tasks(WigwamTask))[0]
     transport, _ = await boot_wigwam(task)
 
-    async def cli(args: Namespace, _: Optional[FieldOrChannel]) -> None:
-        """Send a string message."""
+    def send_cmd(data: str) -> None:
+        """Send a string command."""
         with BytesIO() as stream:
             stream.write(RECEIVER.non_struct_message_prefix)
-            # eventually remove linesep (don't use CLI parser in firmware)
-            stream.write((" ".join(args.extra) + linesep).encode())
+            stream.write((data + linesep).encode())
             transport.sendto(stream.getvalue())
+
+    async def cli(args: Namespace, _: Optional[FieldOrChannel]) -> None:
+        """Send a string message."""
+        send_cmd(" ".join(args.extra))
 
     task.command.register_custom_commands(cli)
 
-    # idx = 0
+    idx = 0
     while not app.stop.is_set() and task.running:
         # with BytesIO() as stream:
         #     stream.write(RECEIVER.non_struct_message_prefix)
         #     stream.write(f"Hello, world! {idx}".encode())
         #     transport.sendto(stream.getvalue())
+        send_cmd(f"test {idx}")
 
-        await asyncio.sleep(0.1)
-        # idx += 1
+        await asyncio.sleep(0.5)
+        idx += 1
 
     return 0
 
