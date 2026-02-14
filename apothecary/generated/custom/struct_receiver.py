@@ -8,6 +8,7 @@ from runtimepy.codec.protocol.receiver import StructReceiver
 # internal
 from ..structs.cobs_decoder import CobsDecoder
 from ..structs.cobs_encoder import CobsEncoder
+from ..structs.mcu_decoder import McuDecoder
 from ..structs.struct1 import Struct1
 from ..structs.struct2 import Struct2
 from ..structs.struct3 import Struct3
@@ -18,8 +19,10 @@ RECEIVER = StructReceiver(
     Struct3,
     CobsDecoder,
     CobsEncoder,
+    McuDecoder,
 )
 
 # Non-control structures.
 RECEIVER.add_handler(CobsDecoder.id())
 RECEIVER.add_handler(CobsEncoder.id())
+RECEIVER.add_handler(McuDecoder.id())

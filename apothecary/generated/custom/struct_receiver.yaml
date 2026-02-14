@@ -20,3 +20,7 @@ structs:
     config:
       control: false
       protocol_factory: apothecary.generated.structs.cobs_encoder.CobsEncoder
+  - name: mcu_decoder
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.mcu_decoder.McuDecoder
