@@ -14,7 +14,9 @@ from typing import Optional, cast
 from runtimepy.channel.environment.command import FieldOrChannel
 from runtimepy.codec.protocol import Protocol
 from runtimepy.net.arbiter import AppInfo
+from vcorelib.dict import GenericStrDict
 from vcorelib.io import BinaryMessage
+from vcorelib.io.bus import BUS
 from vcorelib.logging import LoggerMixin
 from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 
@@ -110,13 +112,22 @@ async def echo_test_driver(app: AppInfo) -> int:
 
     task.command.register_custom_commands(cli)
 
+    async def bus_handler(payload: GenericStrDict) -> None:
+        """Handle a bus message."""
+
+        if "cli" in payload:
+            send_cmd(" ".join(payload["cli"]))
+
+    BUS.register_ro(task.name, bus_handler)
+
     idx = 0
     while not app.stop.is_set() and task.running:
         # with BytesIO() as stream:
         #     stream.write(RECEIVER.non_struct_message_prefix)
         #     stream.write(f"Hello, world! {idx}".encode())
         #     transport.sendto(stream.getvalue())
-        send_cmd(f"test {idx}")
+
+        # send_cmd(f"test {idx}")
 
         await asyncio.sleep(0.5)
         idx += 1
