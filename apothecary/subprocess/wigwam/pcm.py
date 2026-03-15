@@ -13,6 +13,7 @@ from vcorelib.math.constants import to_nanos
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
+from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
 from apothecary.generated.structs.stereo import Stereo
 from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
@@ -60,6 +61,9 @@ async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
     RECEIVER.add_non_struct_handler(custom_message_handler)
+
+    # Squelches log.
+    RECEIVER.add_handler(PcmControl.id())
 
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
