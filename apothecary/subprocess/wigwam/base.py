@@ -3,7 +3,11 @@ A module implementing process tasks for individual programs.
 """
 
 # built-in
+from io import BytesIO
 from pathlib import Path
+
+# third-party
+from runtimepy.codec.protocol import Protocol
 
 # internal
 from apothecary.libre_embedded.constants import LIBRE_REPOS
@@ -18,6 +22,15 @@ def get_bin(name: str, variant: str = VARIANT) -> Path:
     return LIBRE_REPOS.joinpath(
         "wigwam", "build", variant, "apps", f"{name}.elf"
     )
+
+
+def serialize_protocols(*protos: Protocol) -> bytes:
+    """Get bytes for protocol instances."""
+
+    with BytesIO() as stream:
+        for proto in protos:
+            proto.write_with_id(stream)
+        return stream.getvalue()
 
 
 class WigwamTask(ProcessTask):

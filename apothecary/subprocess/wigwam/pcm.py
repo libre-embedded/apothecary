@@ -13,10 +13,9 @@ from vcorelib.math.constants import to_nanos
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
-from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
 from apothecary.generated.structs.stereo import Stereo
-from apothecary.subprocess.wigwam.base import WigwamTask
+from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 
 BYTE_ORDER = STD_ENDIAN["little"]
@@ -60,17 +59,19 @@ def custom_message_handler(stream: io.BytesIO) -> bool:
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
-    # send to cpp on change
-    print(PcmControl)
-
     RECEIVER.add_non_struct_handler(custom_message_handler)
 
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
-    transport, inst = await boot_wigwam(task)
+    transport, _ = await boot_wigwam(task)
 
-    del transport
-    del inst
+    ctl_inst = app.structs["pcm_control"].send  # type: ignore
+
+    def forward_ctl_callback(_: float, __: float) -> None:
+        """Send structure via unix socket."""
+        transport.sendto(serialize_protocols(ctl_inst))
+
+    ctl_inst.get_primitive("frequency").register_callback(forward_ctl_callback)
 
     while not app.stop.is_set():
         await asyncio.sleep(0.1)

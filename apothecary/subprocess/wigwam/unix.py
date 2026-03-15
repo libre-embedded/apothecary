@@ -24,7 +24,7 @@ from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 from apothecary.generated.custom.struct_receiver import RECEIVER
 from apothecary.generated.structs.struct1 import Struct1
 from apothecary.generated.structs.struct2 import Struct2
-from apothecary.subprocess.wigwam.base import WigwamTask
+from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 
 
@@ -39,15 +39,6 @@ def custom_message_handler(stream: BytesIO) -> bool:
 
     RECEIVER.logger.info("custom message: %s", stream.read())
     return True
-
-
-def serialize_protocols(*protos: Protocol) -> bytes:
-    """Get bytes for protocol instances."""
-
-    with BytesIO() as stream:
-        for proto in protos:
-            proto.write_with_id(stream)
-        return stream.getvalue()
 
 
 class QueueProtocol(asyncio.DatagramProtocol):
