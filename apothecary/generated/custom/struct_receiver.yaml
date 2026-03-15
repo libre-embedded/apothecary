@@ -24,3 +24,15 @@ structs:
     config:
       control: false
       protocol_factory: apothecary.generated.structs.mcu_decoder.McuDecoder
+  - name: pcm_status
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.pcm_status.PcmStatus
+  - name: pcm_control
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.pcm_control.PcmControl
+  - name: stereo
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.stereo.Stereo

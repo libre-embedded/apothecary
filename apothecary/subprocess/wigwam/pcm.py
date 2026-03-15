@@ -7,36 +7,25 @@ import asyncio
 import io
 
 # third-party
-from runtimepy.codec.protocol import Protocol, ProtocolFactory
 from runtimepy.net.arbiter import AppInfo
-from runtimepy.primitives.byte_order import STD_ENDIAN, enum_registry
-from runtimepy.primitives.types import Int16
+from runtimepy.primitives.byte_order import STD_ENDIAN
+from vcorelib.math.constants import to_nanos
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
+from apothecary.generated.structs.pcm_control import PcmControl
+from apothecary.generated.structs.pcm_status import PcmStatus
+from apothecary.generated.structs.stereo import Stereo
 from apothecary.subprocess.wigwam.base import WigwamTask
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 
 BYTE_ORDER = STD_ENDIAN["little"]
 
 
-class PcmTimestamp(ProtocolFactory):
-    """No description."""
-
-    protocol = Protocol(enum_registry(), byte_order=BYTE_ORDER)
-
-    @classmethod
-    def initialize(cls, protocol: Protocol) -> None:
-        """
-        Initialize this protocol.
-        """
-
-        protocol.add_field("seconds", kind="uint64")
-        protocol.add_field("nanoseconds", kind="uint32")
-        protocol.add_field("buffered_points", kind="uint32")
-
-
-TIMESTAMP = PcmTimestamp.singleton()
+TIMESTAMP = PcmStatus.singleton()
+STEREO = Stereo.singleton()
+SAMPLE_RATE = 48000
+SAMPLE_DT = to_nanos(1 / SAMPLE_RATE)
 
 
 def custom_message_handler(stream: io.BytesIO) -> bool:
@@ -45,6 +34,15 @@ def custom_message_handler(stream: io.BytesIO) -> bool:
     # Parse timestamp.
     TIMESTAMP.from_stream(stream)
 
+    # Compute nanosecond timestamp for this segment.
+    # pylint: disable=unsubscriptable-object
+    timestamp_ns = (
+        to_nanos(int(TIMESTAMP["seconds"]))
+        + int(TIMESTAMP["nanoseconds"])
+        + to_nanos(int(TIMESTAMP["buffered_points"]) / SAMPLE_RATE)
+    )
+    # pylint: enable=unsubscriptable-object
+
     # Determine number of audio sample points.
     curr = stream.tell()
     stream.seek(0, io.SEEK_END)
@@ -52,27 +50,18 @@ def custom_message_handler(stream: io.BytesIO) -> bool:
     stream.seek(curr)
 
     # Parse points.
-    channels: tuple[list[int], list[int]] = ([], [])
     for _ in range(num_points):
-        # write to a primitive with a timestamp instead
-        channels[0].append(Int16.read(stream, byte_order=BYTE_ORDER))
-        # write to a primitive with a timestamp instead
-        channels[1].append(Int16.read(stream, byte_order=BYTE_ORDER))
-
-    RECEIVER.logger.info(
-        "%d.%d[%d] [%d][%d]",
-        TIMESTAMP["seconds"],
-        TIMESTAMP["nanoseconds"],
-        TIMESTAMP["buffered_points"],
-        len(channels[0]),
-        len(channels[1]),
-    )
+        STEREO.from_stream(stream, timestamp_ns=timestamp_ns)
+        timestamp_ns += SAMPLE_DT
 
     return True
 
 
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
+
+    # send to cpp on change
+    print(PcmControl)
 
     RECEIVER.add_non_struct_handler(custom_message_handler)
 
