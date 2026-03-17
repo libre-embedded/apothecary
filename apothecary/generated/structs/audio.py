@@ -7,7 +7,7 @@ from runtimepy.codec.protocol import Protocol, ProtocolFactory
 from runtimepy.primitives.byte_order import STD_ENDIAN, enum_registry
 
 
-class Stereo(ProtocolFactory):
+class Audio(ProtocolFactory):
     """
     No description.
     """
@@ -26,10 +26,7 @@ class Stereo(ProtocolFactory):
         """
 
         protocol.add_field(
-            "left",
+            "sample",
             kind="int16",
-        )
-        protocol.add_field(
-            "right",
-            kind="int16",
+            array_length=2,
         )

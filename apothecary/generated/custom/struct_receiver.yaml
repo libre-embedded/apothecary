@@ -32,7 +32,7 @@ structs:
     config:
       control: true
       protocol_factory: apothecary.generated.structs.pcm_control.PcmControl
-  - name: stereo
+  - name: audio
     config:
       control: false
-      protocol_factory: apothecary.generated.structs.stereo.Stereo
+      protocol_factory: apothecary.generated.structs.audio.Audio

@@ -15,9 +15,9 @@ from vcorelib.math.constants import to_nanos
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
 from apothecary.generated.enums.sample_rate import SampleRate
+from apothecary.generated.structs.audio import Audio
 from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
-from apothecary.generated.structs.stereo import Stereo
 from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 
@@ -26,7 +26,7 @@ def create_custom_message_handler() -> NonStructHandler:
     """Create audio sample data handler."""
 
     timestamp = PcmStatus.singleton()
-    stereo = Stereo.singleton()
+    stereo = Audio.singleton()
     sample_rate = SampleRate.default()
     assert sample_rate is not None
     sample_dt = to_nanos(1 / sample_rate.value)
