@@ -32,7 +32,7 @@ class SampleRate(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 7
+        return 6
 
     @classmethod
     def default(cls: type[T]) -> Optional[T]:

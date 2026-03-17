@@ -66,4 +66,4 @@ class WebSocketOpCode(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 14
+        return 13

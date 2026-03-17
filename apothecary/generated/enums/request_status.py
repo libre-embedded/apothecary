@@ -203,4 +203,4 @@ class RequestStatus(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 10
+        return 9
