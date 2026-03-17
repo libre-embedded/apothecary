@@ -20,6 +20,7 @@ from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
 from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
 from apothecary.subprocess.wigwam.boot import boot_wigwam
+from apothecary.util import PROC, aread_str
 
 
 def create_custom_message_handler() -> NonStructHandler:
@@ -72,6 +73,19 @@ async def dev(app: AppInfo) -> int:
 
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
+
+    # Find sound card index number.
+    contents = {}
+    for line in (
+        await aread_str(
+            PROC.joinpath("asound", str(task.config["card"]), "pcm0p", "info")
+        )
+    ).split("\n")[:-1]:
+        key, val = line.split(":")
+        contents[key] = val
+
+    task.extra_exec_args.append(f"hw:{contents['card']},0")
+
     transport, _ = await boot_wigwam(task)
 
     ctl_inst = app.structs["pcm_control"].send  # type: ignore
