@@ -6,61 +6,66 @@ A module implementing an interface for PCM audio development.
 import asyncio
 import io
 
+from runtimepy.codec.protocol.receiver import NonStructHandler
+
 # third-party
 from runtimepy.net.arbiter import AppInfo
-from runtimepy.primitives.byte_order import STD_ENDIAN
 from vcorelib.math.constants import to_nanos
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
+from apothecary.generated.enums.sample_rate import SampleRate
 from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
 from apothecary.generated.structs.stereo import Stereo
 from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 
-BYTE_ORDER = STD_ENDIAN["little"]
 
+def create_custom_message_handler() -> NonStructHandler:
+    """Create audio sample data handler."""
 
-TIMESTAMP = PcmStatus.singleton()
-STEREO = Stereo.singleton()
-SAMPLE_RATE = 48000
-SAMPLE_DT = to_nanos(1 / SAMPLE_RATE)
+    timestamp = PcmStatus.singleton()
+    stereo = Stereo.singleton()
+    sample_rate = SampleRate.default()
+    assert sample_rate is not None
+    sample_dt = to_nanos(1 / sample_rate.value)
 
+    def custom_message_handler(stream: io.BytesIO) -> bool:
+        """Handle custom messages."""
 
-def custom_message_handler(stream: io.BytesIO) -> bool:
-    """Handle custom messages."""
+        # Parse timestamp.
+        timestamp.from_stream(stream)
 
-    # Parse timestamp.
-    TIMESTAMP.from_stream(stream)
+        # Compute nanosecond timestamp for this segment.
+        # pylint: disable=unsubscriptable-object
+        timestamp_ns = (
+            to_nanos(int(timestamp["seconds"]))
+            + int(timestamp["nanoseconds"])
+            + to_nanos(int(timestamp["buffered_points"]) / sample_rate.value)
+        )
+        # pylint: enable=unsubscriptable-object
 
-    # Compute nanosecond timestamp for this segment.
-    # pylint: disable=unsubscriptable-object
-    timestamp_ns = (
-        to_nanos(int(TIMESTAMP["seconds"]))
-        + int(TIMESTAMP["nanoseconds"])
-        + to_nanos(int(TIMESTAMP["buffered_points"]) / SAMPLE_RATE)
-    )
-    # pylint: enable=unsubscriptable-object
+        # Determine number of audio sample points.
+        curr = stream.tell()
+        stream.seek(0, io.SEEK_END)
+        num_points = (stream.tell() - curr) // 4  # 2 * sizeof(int16)
+        stream.seek(curr)
 
-    # Determine number of audio sample points.
-    curr = stream.tell()
-    stream.seek(0, io.SEEK_END)
-    num_points = (stream.tell() - curr) // 4  # 2 * sizeof(int16)
-    stream.seek(curr)
+        # Parse points.
+        for _ in range(num_points):
+            stereo.from_stream(stream, timestamp_ns=timestamp_ns)
+            timestamp_ns += sample_dt
 
-    # Parse points.
-    for _ in range(num_points):
-        STEREO.from_stream(stream, timestamp_ns=timestamp_ns)
-        timestamp_ns += SAMPLE_DT
+        return True
 
-    return True
+    return custom_message_handler
 
 
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
-    RECEIVER.add_non_struct_handler(custom_message_handler)
+    RECEIVER.add_non_struct_handler(create_custom_message_handler())
 
     # Squelches log.
     RECEIVER.add_handler(PcmControl.id())
