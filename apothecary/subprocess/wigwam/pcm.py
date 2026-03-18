@@ -42,27 +42,22 @@ class PrimitiveSampler:
         self.batch_size = batch_size
         self.hanning = np.hanning(self.batch_size)
         self.frequencies = rfftfreq(self.batch_size, 1 / sample_rate)
-        self.reset()
 
         bounds = self.primitives[0].kind.int_bounds
         assert bounds is not None
         self.normal_divisor = float(bounds.max + 1)
+
+        self.index: int = 0
+        self.channels: list[np.typing.NDArray[np.int_]] = [
+            np.zeros(self.batch_size, dtype=int)
+            for _ in range(len(self.primitives))
+        ]
 
     @property
     def chunk_size(self) -> int:
         """Determine the size of audio sample chunks in bytes."""
 
         return len(self.primitives) * self.primitives[0].kind.size
-
-    def reset(self) -> None:
-        """Reset channel data."""
-
-        # use array of np arrays
-        self.index: int = 0
-        self.channels: list[np.typing.NDArray[np.int_]] = [
-            np.zeros(self.batch_size, dtype=int)
-            for _ in range(len(self.primitives))
-        ]
 
     def sample(self) -> Optional[list[np.typing.NDArray[np.float64]]]:
         """Collect a sample."""
@@ -81,7 +76,7 @@ class PrimitiveSampler:
                 )
                 for x in self.channels
             ]
-            self.reset()
+            self.index = 0
 
         return result
 
