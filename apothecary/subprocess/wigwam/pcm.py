@@ -6,9 +6,8 @@ A module implementing an interface for PCM audio development.
 import asyncio
 import io
 
-from runtimepy.codec.protocol.receiver import NonStructHandler
-
 # third-party
+from runtimepy.codec.protocol.receiver import NonStructHandler
 from runtimepy.net.arbiter import AppInfo
 from vcorelib.math.constants import to_nanos
 
@@ -18,9 +17,12 @@ from apothecary.generated.enums.sample_rate import SampleRate
 from apothecary.generated.structs.audio import Audio
 from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
-from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
+from apothecary.subprocess.wigwam.base import (
+    WigwamTask,
+    app_struct_forwards,
+)
 from apothecary.subprocess.wigwam.boot import boot_wigwam
-from apothecary.util import PROC, aread_str
+from apothecary.util import parse_proc_file
 
 
 def create_custom_message_handler() -> NonStructHandler:
@@ -75,27 +77,13 @@ async def dev(app: AppInfo) -> int:
     task = list(app.search_tasks(WigwamTask))[0]
 
     # Find sound card index number.
-    contents = {}
-    for line in (
-        await aread_str(
-            PROC.joinpath("asound", str(task.config["card"]), "pcm0p", "info")
-        )
-    ).split("\n")[:-1]:
-        key, val = line.split(":")
-        contents[key] = val
-
+    contents = await parse_proc_file(
+        "asound", str(task.config["card"]), "pcm0p", "info"
+    )
     task.extra_exec_args.append(f"hw:{contents['card']},0")
 
     transport, _ = await boot_wigwam(task)
-
-    ctl_inst = app.structs["pcm_control"].send  # type: ignore
-
-    def forward_ctl_callback(_: float, __: float) -> None:
-        """Send structure via unix socket."""
-        transport.sendto(serialize_protocols(ctl_inst))
-
-    for channel in ctl_inst.names.names:
-        ctl_inst.get_primitive(channel).register_callback(forward_ctl_callback)
+    app_struct_forwards(app, transport, "pcm_control")
 
     idx = 0
     while not app.stop.is_set():
