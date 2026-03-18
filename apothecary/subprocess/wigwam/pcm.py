@@ -28,6 +28,11 @@ from apothecary.subprocess.wigwam.base import (
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 from apothecary.util import parse_proc_file
 
+IntSampleBuffer = np.typing.NDArray[np.int_]
+FftResult = tuple[
+    np.typing.NDArray[np.float64], list[np.typing.NDArray[np.float64]]
+]
+
 
 class PrimitiveSampler:
     """A class implementing an interface for runtime FFT computation."""
@@ -48,7 +53,7 @@ class PrimitiveSampler:
         self.normal_divisor = float(bounds.max + 1)
 
         self.index: int = 0
-        self.channels: list[np.typing.NDArray[np.int_]] = [
+        self.channels: list[IntSampleBuffer] = [
             np.zeros(self.batch_size, dtype=int)
             for _ in range(len(self.primitives))
         ]
@@ -59,7 +64,7 @@ class PrimitiveSampler:
 
         return len(self.primitives) * self.primitives[0].kind.size
 
-    def sample(self) -> Optional[list[np.typing.NDArray[np.float64]]]:
+    def sample(self) -> Optional[FftResult]:
         """Collect a sample."""
 
         result = None
@@ -70,12 +75,16 @@ class PrimitiveSampler:
 
         # Forward (normalized) sample batch.
         if self.index == self.batch_size:
-            result = [
-                rfft(
-                    (x.astype(np.float64) / self.normal_divisor) * self.hanning
-                )
-                for x in self.channels
-            ]
+            result = (
+                self.frequencies,
+                [
+                    rfft(
+                        (x.astype(np.float64) / self.normal_divisor)
+                        * self.hanning
+                    )
+                    for x in self.channels
+                ],
+            )
             self.index = 0
 
         return result
