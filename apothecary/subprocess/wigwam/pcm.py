@@ -94,17 +94,19 @@ async def dev(app: AppInfo) -> int:
         """Send structure via unix socket."""
         transport.sendto(serialize_protocols(ctl_inst))
 
-    ctl_inst.get_primitive("frequency").register_callback(forward_ctl_callback)
+    for channel in ctl_inst.names.names:
+        ctl_inst.get_primitive(channel).register_callback(forward_ctl_callback)
 
     idx = 0
     while not app.stop.is_set():
         await asyncio.sleep(0.12)
 
         if idx > 0 and idx % 60 == 0:
-            with io.BytesIO() as stream:
-                stream.write(RECEIVER.non_struct_message_prefix)
-                stream.write(f"hello, world! (apothecary) {idx}".encode())
-                transport.sendto(stream.getvalue())
+            app.logger.info("mark=%d", idx)
+            # with io.BytesIO() as stream:
+            #     stream.write(RECEIVER.non_struct_message_prefix)
+            #     stream.write(f"hello, world! (apothecary) {idx}".encode())
+            #     transport.sendto(stream.getvalue())
 
         idx += 1
 
