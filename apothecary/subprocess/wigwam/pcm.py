@@ -5,10 +5,14 @@ A module implementing an interface for PCM audio development.
 # built-in
 import asyncio
 import io
+from typing import Optional
 
 # third-party
+import numpy as np
 from runtimepy.codec.protocol.receiver import NonStructHandler
 from runtimepy.net.arbiter import AppInfo
+from runtimepy.primitives.int import SignedInt
+from scipy.fft import rfft, rfftfreq
 from vcorelib.math.constants import to_nanos
 
 # internal
@@ -25,14 +29,81 @@ from apothecary.subprocess.wigwam.boot import boot_wigwam
 from apothecary.util import parse_proc_file
 
 
-def create_custom_message_handler() -> NonStructHandler:
+class PrimitiveSampler:
+    """A class implementing an interface for runtime FFT computation."""
+
+    def __init__(
+        self, primitives: list[SignedInt], batch_size: int, sample_rate: int
+    ) -> None:
+        """Initialize this instance."""
+
+        self.primitives = primitives
+        assert len(self.primitives)
+        self.batch_size = batch_size
+        self.hanning = np.hanning(self.batch_size)
+        self.frequencies = rfftfreq(self.batch_size, 1 / sample_rate)
+        self.reset()
+
+        bounds = self.primitives[0].kind.int_bounds
+        assert bounds is not None
+        self.normal_divisor = float(bounds.max + 1)
+
+    @property
+    def chunk_size(self) -> int:
+        """Determine the size of audio sample chunks in bytes."""
+
+        return len(self.primitives) * self.primitives[0].kind.size
+
+    def reset(self) -> None:
+        """Reset channel data."""
+
+        # use array of np arrays
+        self.index: int = 0
+        self.channels: list[np.typing.NDArray[np.int_]] = [
+            np.zeros(self.batch_size, dtype=int)
+            for _ in range(len(self.primitives))
+        ]
+
+    def sample(self) -> Optional[list[np.typing.NDArray[np.float64]]]:
+        """Collect a sample."""
+
+        result = None
+
+        for chan, prim in enumerate(self.primitives):
+            self.channels[chan][self.index] = prim.raw.value
+        self.index += 1
+
+        # Forward (normalized) sample batch.
+        if self.index == self.batch_size:
+            result = [
+                rfft(
+                    (x.astype(np.float64) / self.normal_divisor) * self.hanning
+                )
+                for x in self.channels
+            ]
+            self.reset()
+
+        return result
+
+
+def create_custom_message_handler(
+    sample_rate: SampleRate, frame_rate: int
+) -> NonStructHandler:
     """Create audio sample data handler."""
 
     timestamp = PcmStatus.singleton()
-    stereo = Audio.singleton()
-    sample_rate = SampleRate.default()
+    audio = Audio.singleton()
     assert sample_rate is not None
     sample_dt = to_nanos(1 / sample_rate.value)
+
+    sampler = PrimitiveSampler(
+        # pylint: disable=protected-access
+        audio._regular_fields["sample"],  # type: ignore
+        # pylint: enable=protected-access
+        sample_rate.value // frame_rate,
+        sample_rate.value,
+    )
+    chunk_size = sampler.chunk_size
 
     def custom_message_handler(stream: io.BytesIO) -> bool:
         """Handle custom messages."""
@@ -52,13 +123,17 @@ def create_custom_message_handler() -> NonStructHandler:
         # Determine number of audio sample points.
         curr = stream.tell()
         stream.seek(0, io.SEEK_END)
-        num_points = (stream.tell() - curr) // 4  # 2 * sizeof(int16)
+        num_points = (stream.tell() - curr) // chunk_size
         stream.seek(curr)
 
         # Parse points.
         for _ in range(num_points):
-            stereo.from_stream(stream, timestamp_ns=timestamp_ns)
+            audio.from_stream(stream, timestamp_ns=timestamp_ns)
             timestamp_ns += sample_dt
+
+            result = sampler.sample()
+            if result:  # forward data
+                pass
 
         return True
 
@@ -68,7 +143,10 @@ def create_custom_message_handler() -> NonStructHandler:
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
-    RECEIVER.add_non_struct_handler(create_custom_message_handler())
+    frame_rate = 60  # needs source of truth
+    RECEIVER.add_non_struct_handler(
+        create_custom_message_handler(SampleRate.default(), frame_rate)
+    )
 
     # Squelches log.
     RECEIVER.add_handler(PcmControl.id())

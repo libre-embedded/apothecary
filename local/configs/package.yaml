@@ -10,6 +10,7 @@ requirements:
   - svgen>=0.8.1
   - google-api-python-client
   - oauth2client
+  - scipy
 dev_requirements:
   - ifgen
   - types-markdown
@@ -29,4 +30,7 @@ mypy_local: |
   ignore_missing_imports = True
 
   [mypy-oauth2client.*]
+  ignore_missing_imports = True
+
+  [mypy-scipy.*]
   ignore_missing_imports = True

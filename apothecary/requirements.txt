@@ -4,3 +4,4 @@ runtimepy
 svgen>=0.8.1
 google-api-python-client
 oauth2client
+scipy
