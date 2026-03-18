@@ -23,14 +23,14 @@ RECEIVER = StructReceiver(
     CobsDecoder,
     CobsEncoder,
     McuDecoder,
+    Audio,
     PcmStatus,
     PcmControl,
-    Audio,
 )
 
 # Non-control structures.
 RECEIVER.add_handler(CobsDecoder.id())
 RECEIVER.add_handler(CobsEncoder.id())
 RECEIVER.add_handler(McuDecoder.id())
-RECEIVER.add_handler(PcmStatus.id())
 RECEIVER.add_handler(Audio.id())
+RECEIVER.add_handler(PcmStatus.id())

@@ -18,7 +18,7 @@ class PcmControl(ProtocolFactory):
 
     protocol = Protocol(
         enum_registry(Note, WaveShape),
-        identifier=8,
+        identifier=9,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
     )
@@ -36,6 +36,7 @@ class PcmControl(ProtocolFactory):
         protocol.add_field(
             "shape",
             enum="WaveShape",
+            array_length=2,
         )
         protocol.add_field(
             "note",

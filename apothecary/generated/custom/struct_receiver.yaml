@@ -24,6 +24,10 @@ structs:
     config:
       control: false
       protocol_factory: apothecary.generated.structs.mcu_decoder.McuDecoder
+  - name: audio
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.audio.Audio
   - name: pcm_status
     config:
       control: false
@@ -32,7 +36,3 @@ structs:
     config:
       control: true
       protocol_factory: apothecary.generated.structs.pcm_control.PcmControl
-  - name: audio
-    config:
-      control: false
-      protocol_factory: apothecary.generated.structs.audio.Audio

@@ -14,7 +14,7 @@ class Audio(ProtocolFactory):
 
     protocol = Protocol(
         enum_registry(),
-        identifier=9,
+        identifier=7,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
     )
