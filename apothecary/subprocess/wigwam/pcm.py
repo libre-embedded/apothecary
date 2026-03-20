@@ -13,6 +13,7 @@ from runtimepy.codec.protocol.receiver import NonStructHandler
 from runtimepy.net.arbiter import AppInfo
 from runtimepy.primitives.int import SignedInt
 from scipy.fft import rfft, rfftfreq
+from vcorelib.io.bus import BUS
 from vcorelib.math.constants import to_nanos
 
 # internal
@@ -78,10 +79,11 @@ class PrimitiveSampler:
             result = (
                 self.frequencies,
                 [
-                    rfft(
+                    rfft(  # pylint: disable=no-member
                         (x.astype(np.float64) / self.normal_divisor)
-                        * self.hanning
-                    )
+                        * self.hanning,
+                        overwrite_x=True,
+                    ).real
                     for x in self.channels
                 ],
             )
@@ -91,7 +93,7 @@ class PrimitiveSampler:
 
 
 def create_custom_message_handler(
-    sample_rate: SampleRate, frame_rate: int
+    queue: asyncio.Queue[FftResult], sample_rate: SampleRate, frame_rate: int
 ) -> NonStructHandler:
     """Create audio sample data handler."""
 
@@ -136,8 +138,8 @@ def create_custom_message_handler(
             timestamp_ns += sample_dt
 
             result = sampler.sample()
-            if result:  # forward data
-                pass
+            if result:
+                queue.put_nowait(result)
 
         return True
 
@@ -147,9 +149,13 @@ def create_custom_message_handler(
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
-    frame_rate = 60  # needs source of truth
+    queue: asyncio.Queue[FftResult] = asyncio.Queue()
     RECEIVER.add_non_struct_handler(
-        create_custom_message_handler(SampleRate.default(), frame_rate)
+        create_custom_message_handler(
+            queue,
+            SampleRate.default(),
+            60,  # needs source of truth
+        )
     )
 
     # Squelches log.
@@ -167,17 +173,11 @@ async def dev(app: AppInfo) -> int:
     transport, _ = await boot_wigwam(task)
     app_struct_forwards(app, transport, "pcm_control")
 
-    idx = 0
     while not app.stop.is_set():
-        await asyncio.sleep(0.12)
-
-        if idx > 0 and idx % 60 == 0:
-            app.logger.info("mark=%d", idx)
-            # with io.BytesIO() as stream:
-            #     stream.write(RECEIVER.non_struct_message_prefix)
-            #     stream.write(f"hello, world! (apothecary) {idx}".encode())
-            #     transport.sendto(stream.getvalue())
-
-        idx += 1
+        try:
+            result = await asyncio.wait_for(queue.get(), timeout=0.1)
+            await BUS.send_ro("ui_fft", {"axis": result[0], "data": result[1]})
+        except TimeoutError:
+            pass
 
     return 0
