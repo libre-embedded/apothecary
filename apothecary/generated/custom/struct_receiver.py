@@ -15,6 +15,7 @@ from ..structs.pcm_status import PcmStatus
 from ..structs.struct1 import Struct1
 from ..structs.struct2 import Struct2
 from ..structs.struct3 import Struct3
+from ..structs.wave_control import WaveControl
 
 RECEIVER = StructReceiver(
     Struct1,
@@ -25,6 +26,7 @@ RECEIVER = StructReceiver(
     McuDecoder,
     Audio,
     PcmStatus,
+    WaveControl,
     PcmControl,
 )
 

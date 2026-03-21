@@ -106,4 +106,4 @@ class EventSubscription(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 9
+        return 10

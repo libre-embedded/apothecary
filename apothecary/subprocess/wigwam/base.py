@@ -6,6 +6,7 @@ A module implementing process tasks for individual programs.
 from asyncio import DatagramTransport
 from io import BytesIO
 from pathlib import Path
+from typing import Callable
 
 # third-party
 from runtimepy.codec.protocol import Protocol
@@ -39,7 +40,9 @@ def app_struct_forwards(
 
 
 def setup_transport_forward(
-    proto: Protocol, transport: DatagramTransport
+    proto: Protocol,
+    transport: DatagramTransport,
+    callback: Callable[[float, float], None] = None,
 ) -> None:
     """Set up transport forwarding."""
 
@@ -47,8 +50,17 @@ def setup_transport_forward(
         """Send structure via unix socket."""
         transport.sendto(serialize_protocols(proto))
 
+    if callback is None:
+        callback = forward_ctl_callback
+
     for channel in proto.names.names:
-        proto.get_primitive(channel).register_callback(forward_ctl_callback)
+        if channel in proto.serializables:
+            for instance in proto.serializables[channel]:
+                setup_transport_forward(
+                    instance, transport, callback=callback  # type: ignore
+                )
+        else:
+            proto.get_primitive(channel).register_callback(callback)
 
 
 def serialize_protocols(*protos: Protocol) -> bytes:

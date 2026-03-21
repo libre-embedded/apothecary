@@ -7,8 +7,7 @@ from runtimepy.codec.protocol import Protocol, ProtocolFactory
 from runtimepy.primitives.byte_order import STD_ENDIAN, enum_registry
 
 # internal
-from ..enums.note import Note
-from ..enums.wave_shape import WaveShape
+from .wave_control import WaveControl
 
 
 class PcmControl(ProtocolFactory):
@@ -17,8 +16,8 @@ class PcmControl(ProtocolFactory):
     """
 
     protocol = Protocol(
-        enum_registry(Note, WaveShape),
-        identifier=9,
+        enum_registry(),
+        identifier=10,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
     )
@@ -30,19 +29,7 @@ class PcmControl(ProtocolFactory):
         """
 
         protocol.add_field(
-            "enable",
-            kind="bool",
-        )
-        protocol.add_field(
-            "shape",
-            enum="WaveShape",
+            "channel",
+            serializable=WaveControl.instance(),
             array_length=2,
-        )
-        protocol.add_field(
-            "note",
-            enum="Note",
-        )
-        protocol.add_field(
-            "octave_offset",
-            kind="int8",
         )

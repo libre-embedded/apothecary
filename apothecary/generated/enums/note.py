@@ -54,7 +54,7 @@ class Note(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 8
+        return 9
 
     @classmethod
     def default(cls: type[T]) -> T:

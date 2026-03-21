@@ -176,7 +176,8 @@ async def dev(app: AppInfo) -> int:
     while not app.stop.is_set():
         try:
             result = await asyncio.wait_for(queue.get(), timeout=0.1)
-            await BUS.send_ro("ui_fft", {"axis": result[0], "data": result[1]})
+            del result
+            # await BUS.send_ro("ui_fft", {"axis": result[0], "data": result[1]})
         except TimeoutError:
             pass
 

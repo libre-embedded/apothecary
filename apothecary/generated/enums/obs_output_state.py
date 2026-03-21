@@ -66,4 +66,4 @@ class ObsOutputState(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 12
+        return 13

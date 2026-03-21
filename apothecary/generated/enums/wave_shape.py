@@ -26,7 +26,7 @@ class WaveShape(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 7
+        return 8
 
     @classmethod
     def default(cls: type[T]) -> T:

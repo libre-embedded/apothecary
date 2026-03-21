@@ -32,6 +32,10 @@ structs:
     config:
       control: false
       protocol_factory: apothecary.generated.structs.pcm_status.PcmStatus
+  - name: wave_control
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.wave_control.WaveControl
   - name: pcm_control
     config:
       control: true

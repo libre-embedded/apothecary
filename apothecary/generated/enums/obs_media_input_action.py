@@ -56,4 +56,4 @@ class ObsMediaInputAction(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 13
+        return 14

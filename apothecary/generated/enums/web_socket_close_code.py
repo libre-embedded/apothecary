@@ -90,4 +90,4 @@ class WebSocketCloseCode(RuntimeIntEnum):
         Get this enumeration's integer identifier.
         """
 
-        return 14
+        return 15
