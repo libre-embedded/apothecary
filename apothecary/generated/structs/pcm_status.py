@@ -14,7 +14,7 @@ class PcmStatus(ProtocolFactory):
 
     protocol = Protocol(
         enum_registry(),
-        identifier=8,
+        identifier=9,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
     )

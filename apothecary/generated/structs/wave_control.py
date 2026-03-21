@@ -18,7 +18,7 @@ class WaveControl(ProtocolFactory):
 
     protocol = Protocol(
         enum_registry(Note, WaveShape),
-        identifier=9,
+        identifier=10,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
     )

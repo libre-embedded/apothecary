@@ -28,6 +28,11 @@ structs:
     config:
       control: false
       protocol_factory: apothecary.generated.structs.audio.Audio
+  - name: audio_frame_data
+    config:
+      control: false
+      protocol_factory: 
+        apothecary.generated.structs.audio_frame_data.AudioFrameData
   - name: pcm_status
     config:
       control: false

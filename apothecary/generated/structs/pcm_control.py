@@ -17,7 +17,7 @@ class PcmControl(ProtocolFactory):
 
     protocol = Protocol(
         enum_registry(),
-        identifier=10,
+        identifier=11,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
     )

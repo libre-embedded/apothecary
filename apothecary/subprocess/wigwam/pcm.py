@@ -18,6 +18,7 @@ from vcorelib.math.constants import to_nanos
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
+from apothecary.generated.enums.frame_rate import FrameRate
 from apothecary.generated.enums.sample_rate import SampleRate
 from apothecary.generated.structs.audio import Audio
 from apothecary.generated.structs.pcm_control import PcmControl
@@ -93,7 +94,9 @@ class PrimitiveSampler:
 
 
 def create_custom_message_handler(
-    queue: asyncio.Queue[FftResult], sample_rate: SampleRate, frame_rate: int
+    queue: asyncio.Queue[FftResult],
+    sample_rate: SampleRate,
+    frame_rate: FrameRate,
 ) -> NonStructHandler:
     """Create audio sample data handler."""
 
@@ -106,7 +109,7 @@ def create_custom_message_handler(
         # pylint: disable=protected-access
         audio._regular_fields["sample"],  # type: ignore
         # pylint: enable=protected-access
-        sample_rate.value // frame_rate,
+        sample_rate.value // frame_rate.value,
         sample_rate.value,
     )
     chunk_size = sampler.chunk_size
@@ -152,9 +155,7 @@ async def dev(app: AppInfo) -> int:
     queue: asyncio.Queue[FftResult] = asyncio.Queue()
     RECEIVER.add_non_struct_handler(
         create_custom_message_handler(
-            queue,
-            SampleRate.default(),
-            60,  # needs source of truth
+            queue, SampleRate.default(), FrameRate.default()
         )
     )
 
@@ -176,8 +177,9 @@ async def dev(app: AppInfo) -> int:
     while not app.stop.is_set():
         try:
             result = await asyncio.wait_for(queue.get(), timeout=0.1)
-            del result
-            # await BUS.send_ro("ui_fft", {"axis": result[0], "data": result[1]})
+            await BUS.send_ro(
+                "ui_fft", {"axis": result[0], "data": result[1]}, null_ok=True
+            )
         except TimeoutError:
             pass
 

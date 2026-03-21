@@ -7,6 +7,7 @@ from runtimepy.codec.protocol.receiver import StructReceiver
 
 # internal
 from ..structs.audio import Audio
+from ..structs.audio_frame_data import AudioFrameData
 from ..structs.cobs_decoder import CobsDecoder
 from ..structs.cobs_encoder import CobsEncoder
 from ..structs.mcu_decoder import McuDecoder
@@ -25,6 +26,7 @@ RECEIVER = StructReceiver(
     CobsEncoder,
     McuDecoder,
     Audio,
+    AudioFrameData,
     PcmStatus,
     WaveControl,
     PcmControl,
@@ -35,4 +37,5 @@ RECEIVER.add_handler(CobsDecoder.id())
 RECEIVER.add_handler(CobsEncoder.id())
 RECEIVER.add_handler(McuDecoder.id())
 RECEIVER.add_handler(Audio.id())
+RECEIVER.add_handler(AudioFrameData.id())
 RECEIVER.add_handler(PcmStatus.id())
