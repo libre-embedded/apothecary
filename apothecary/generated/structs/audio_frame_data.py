@@ -29,15 +29,18 @@ class AudioFrameData(ProtocolFactory):
         """
 
         protocol.add_field(
-            "volume",  # 'mono' mix volume
+            "volume",
             kind="double",
+            description="'mono' mix volume",
         )
         protocol.add_field(
-            "balance",  # based on first two channels
+            "balance",
             kind="double",
+            description="based on first two channels",
         )
         protocol.add_field(
-            "channel",  # per-channel analysis
+            "channel",
             serializable=AudioChannelData.instance(),
             array_length=2,
+            description="per-channel analysis",
         )

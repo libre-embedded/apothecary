@@ -26,7 +26,8 @@ class Audio(ProtocolFactory):
         """
 
         protocol.add_field(
-            "sample",  # audio sample point for all channels
+            "sample",
             kind="int16",
             array_length=2,
+            description="audio sample point for all channels",
         )

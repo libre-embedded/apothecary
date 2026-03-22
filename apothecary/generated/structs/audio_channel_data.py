@@ -26,14 +26,17 @@ class AudioChannelData(ProtocolFactory):
         """
 
         protocol.add_field(
-            "volume",  # average point magnitude
+            "volume",
             kind="double",
+            description="average point magnitude",
         )
         protocol.add_field(
-            "peak",  # peak absolute point value
+            "peak",
             kind="double",
+            description="peak absolute point value",
         )
         protocol.add_field(
-            "clip",  # true if point clipped peak during frame
+            "clip",
             kind="bool",
+            description="true if point clipped peak during frame",
         )
