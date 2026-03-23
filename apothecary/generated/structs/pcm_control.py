@@ -32,7 +32,7 @@ class PcmControl(ProtocolFactory):
             "gain",
             kind="double",
             default=1.0,
-            config={"max_val": 1.5, "min_val": 0.0, "step": 0.01},
+            config={"max_val": 1.5, "min_val": 0.0, "step": 150},
         )
         protocol.add_field(
             "channel",
