@@ -31,7 +31,7 @@ class PcmControl(ProtocolFactory):
         protocol.add_field(
             "gain_db",
             kind="double",
-            default=1.0,
+            default=0.0,
             config={"max_val": 12.0, "min_val": -60.0, "step": 288},
         )
         protocol.add_field(
