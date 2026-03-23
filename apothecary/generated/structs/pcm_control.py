@@ -29,6 +29,12 @@ class PcmControl(ProtocolFactory):
         """
 
         protocol.add_field(
+            "gain",
+            kind="double",
+            default=1.0,
+            config={"max_val": 1.5, "min_val": 0.0, "step": 0.01},
+        )
+        protocol.add_field(
             "channel",
             serializable=WaveControl.instance(),
             array_length=2,

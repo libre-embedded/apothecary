@@ -43,7 +43,14 @@ class WaveControl(ProtocolFactory):
             enum="Note",
         )
         protocol.add_field(
+            "gain",
+            kind="double",
+            default=1.0,
+            config={"max_val": 1.5, "min_val": 0.0, "step": 0.01},
+        )
+        protocol.add_field(
             "octave_offset",
             kind="int8",
             default=0,
+            config={"max_val": 6, "min_val": -4},
         )
