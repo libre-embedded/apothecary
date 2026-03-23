@@ -9,7 +9,7 @@ from typing import cast
 
 # third-party
 from runtimepy.codec.protocol import Protocol
-from runtimepy.net.arbiter import AppInfo
+from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
 
 # internal
 from apothecary.libre_embedded.constants import LIBRE_REPOS
@@ -29,13 +29,16 @@ def get_bin(name: str, variant: str = VARIANT) -> Path:
 
 def app_struct_forwards(
     app: AppInfo, transport: DatagramTransport, *names: str
-) -> dict[str, ProtocolSend]:
+) -> dict[str, tuple[ProtocolSend, RuntimeStruct]]:
     """Set up struct forwarding."""
 
     return {
-        x: setup_transport_forward(
-            app.structs[x].send,  # type: ignore
-            transport,
+        x: (
+            setup_transport_forward(
+                cast(RuntimeStruct, app.structs[x]).send,  # type: ignore
+                transport,
+            ),
+            cast(RuntimeStruct, app.structs[x]),
         )
         for x in names
     }

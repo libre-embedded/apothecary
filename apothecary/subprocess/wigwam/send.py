@@ -10,6 +10,7 @@ from typing import Iterator
 
 # third-party
 from runtimepy.codec.protocol import Protocol
+from runtimepy.codec.protocol.base import ProtocolPrimitive
 
 
 def serialize_protocols(*protos: Protocol) -> bytes:
@@ -38,9 +39,16 @@ class ProtocolSend:
 
         self.callback = forward_callback
 
+    def send(self, data: dict[str, ProtocolPrimitive]) -> None:
+        """Send new data."""
+
+        with self.context():
+            for name, value in data.items():
+                self.proto[name] = value
+
     @contextmanager
     def context(self) -> Iterator[None]:
-        """self."""
+        """Forward data only after context ends."""
 
         self.single_channel = False
         try:

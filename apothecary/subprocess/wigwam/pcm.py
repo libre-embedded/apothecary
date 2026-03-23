@@ -9,8 +9,9 @@ from typing import Optional
 
 # third-party
 import numpy as np
+from runtimepy.codec.protocol.base import ProtocolPrimitive
 from runtimepy.codec.protocol.receiver import NonStructHandler
-from runtimepy.net.arbiter import AppInfo
+from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
 from runtimepy.primitives.int import SignedInt
 from scipy.fft import rfft, rfftfreq
 from vcorelib.io.bus import BUS
@@ -28,6 +29,7 @@ from apothecary.subprocess.wigwam.base import (
     app_struct_forwards,
 )
 from apothecary.subprocess.wigwam.boot import boot_wigwam
+from apothecary.subprocess.wigwam.send import ProtocolSend
 from apothecary.util import parse_proc_file
 
 IntSampleBuffer = np.typing.NDArray[np.int_]
@@ -149,6 +151,30 @@ def create_custom_message_handler(
     return custom_message_handler
 
 
+async def music(
+    send: ProtocolSend, struct: RuntimeStruct, stop: asyncio.Event
+) -> None:
+    """todo"""
+
+    one_beat = 0.5
+
+    sequence: list[tuple[dict[str, ProtocolPrimitive], float]] = [
+        ({"channel.0.enable": True, "channel.1.enable": True}, one_beat),
+        ({"channel.0.enable": False, "channel.1.enable": False}, one_beat),
+    ]
+
+    try:
+        while not stop.is_set():
+            for item in sequence:
+                with send.context():
+                    for name, value in item[0].items():
+                        struct.env[f"tx.{name}"] = value
+                await asyncio.sleep(item[1])
+    except KeyError as exc:
+        struct.logger.exception(exc)
+        stop.set()
+
+
 async def dev(app: AppInfo) -> int:
     """A developmental application."""
 
@@ -173,12 +199,9 @@ async def dev(app: AppInfo) -> int:
 
     transport, _ = await boot_wigwam(task)
     name = "pcm_control"
-    send = app_struct_forwards(app, transport, name)[name]
+    send, struct = app_struct_forwards(app, transport, name)[name]
 
-    # build sequences that use send.context()
-    print(send)
-    # with send.context():
-    #     pass
+    music_task = asyncio.create_task(music(send, struct, app.stop))
 
     while not app.stop.is_set():
         try:
@@ -188,5 +211,7 @@ async def dev(app: AppInfo) -> int:
             )
         except TimeoutError:
             pass
+
+    await music_task
 
     return 0
