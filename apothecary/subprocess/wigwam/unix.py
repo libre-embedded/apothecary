@@ -24,8 +24,9 @@ from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 from apothecary.generated.custom.struct_receiver import RECEIVER
 from apothecary.generated.structs.struct1 import Struct1
 from apothecary.generated.structs.struct2 import Struct2
-from apothecary.subprocess.wigwam.base import WigwamTask, serialize_protocols
+from apothecary.subprocess.wigwam.base import WigwamTask
 from apothecary.subprocess.wigwam.boot import boot_wigwam
+from apothecary.subprocess.wigwam.send import serialize_protocols
 
 
 def print_protocol_handler(proto: Protocol) -> None:

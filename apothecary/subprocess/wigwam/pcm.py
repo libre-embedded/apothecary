@@ -172,7 +172,13 @@ async def dev(app: AppInfo) -> int:
     task.extra_exec_args.append(f"hw:{contents['card']},0")
 
     transport, _ = await boot_wigwam(task)
-    app_struct_forwards(app, transport, "pcm_control")
+    name = "pcm_control"
+    send = app_struct_forwards(app, transport, name)[name]
+
+    # build sequences that use send.context()
+    print(send)
+    # with send.context():
+    #     pass
 
     while not app.stop.is_set():
         try:
