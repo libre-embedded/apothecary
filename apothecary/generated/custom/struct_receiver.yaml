@@ -46,6 +46,10 @@ structs:
     config:
       control: true
       protocol_factory: apothecary.generated.structs.wave_control.WaveControl
+  - name: phonon
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.phonon.Phonon
   - name: pcm_control
     config:
       control: true

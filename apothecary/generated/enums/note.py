@@ -15,7 +15,14 @@ class Note(RuntimeIntEnum):
     No description.
     """
 
-    C = 0
+    A = 0
+    BB = auto()
+    """
+    As
+    """
+
+    B = auto()
+    C = auto()
     DB = auto()
     """
     Cs
@@ -40,13 +47,6 @@ class Note(RuntimeIntEnum):
     Gs
     """
 
-    A = auto()
-    BB = auto()
-    """
-    As
-    """
-
-    B = auto()
 
     @classmethod
     def id(cls) -> Optional[int]:
@@ -62,6 +62,6 @@ class Note(RuntimeIntEnum):
         Get a possible default value for this enumeration.
         """
 
-        result = cls.normalize("C")
+        result = cls.normalize("A")
         assert result is not None
         return result

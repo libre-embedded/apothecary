@@ -46,7 +46,7 @@ class WaveControl(ProtocolFactory):
             "gain_db",
             kind="double",
             default=0.0,
-            config={"max_val": 12.0, "min_val": -60.0, "step": 288},
+            config={"max_val": 12.0, "min_val": -40.0, "step": 208},
         )
         protocol.add_field(
             "octave_offset",

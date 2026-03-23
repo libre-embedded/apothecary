@@ -14,6 +14,7 @@ from ..structs.cobs_encoder import CobsEncoder
 from ..structs.mcu_decoder import McuDecoder
 from ..structs.pcm_control import PcmControl
 from ..structs.pcm_status import PcmStatus
+from ..structs.phonon import Phonon
 from ..structs.struct1 import Struct1
 from ..structs.struct2 import Struct2
 from ..structs.struct3 import Struct3
@@ -31,6 +32,7 @@ RECEIVER = StructReceiver(
     AudioFrameData,
     PcmStatus,
     WaveControl,
+    Phonon,
     PcmControl,
 )
 
