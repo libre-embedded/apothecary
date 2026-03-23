@@ -29,10 +29,10 @@ class PcmControl(ProtocolFactory):
         """
 
         protocol.add_field(
-            "gain",
+            "gain_db",
             kind="double",
             default=1.0,
-            config={"max_val": 1.5, "min_val": 0.0, "step": 150},
+            config={"max_val": 12.0, "min_val": -60.0, "step": 288},
         )
         protocol.add_field(
             "channel",
