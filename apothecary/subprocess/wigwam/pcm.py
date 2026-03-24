@@ -220,26 +220,56 @@ async def music_phonon(
 ) -> None:
     """Create sound via phonons."""
 
-    main_freq = 432
+    main_freq = 432.0
+
+    base_duration = 0.125
 
     sequence = SequenceSender(
         send,
         struct,
         init={
-            "gain_db": -6.0,
-            "duration": 0.5,
+            "gain_db": -3.0,
+            "duration": base_duration,
             "frequency": main_freq,
+            # TRIANGLE, SQUARE, SAWTOOTH
             "shape": WaveShape.default(),
         },
     )
 
+    ratios = [
+        1 / 1,
+        9 / 8,
+        5 / 4,
+        4 / 3,
+        3 / 2,
+        5 / 3,
+        7 / 4,  # blue note?
+        15 / 8,
+        2 / 1,
+    ]
+
     while not stop.is_set():
-        sequence.sequence(
-            {"frequency": main_freq},
-            {"frequency": (main_freq / 2) * 5 / 4},
-            {"frequency": (main_freq / 2) * 3 / 2},
-        )
-        await asyncio.sleep(1.0)
+
+        sequence.sequence({"frequency": main_freq * ratios[0]})
+        if not stop.is_set():
+            await asyncio.sleep(base_duration)
+
+        for ratio in ratios[1:-1]:
+            sequence.sequence({"frequency": main_freq * ratio})
+            if not stop.is_set():
+                await asyncio.sleep(base_duration)
+
+        sequence.sequence({"frequency": main_freq * ratios[-1]})
+        if not stop.is_set():
+            await asyncio.sleep(base_duration)
+
+        for ratio in reversed(ratios[1:-1]):
+            sequence.sequence({"frequency": main_freq * ratio})
+            if not stop.is_set():
+                await asyncio.sleep(base_duration)
+
+        # could make main_freq random
+        main_freq *= 1 + (1 / 12)
 
 
 async def dev(app: AppInfo) -> int:
