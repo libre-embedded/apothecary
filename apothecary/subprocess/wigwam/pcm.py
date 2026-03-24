@@ -236,8 +236,8 @@ async def music_phonon(
     while not stop.is_set():
         sequence.sequence(
             {"frequency": main_freq},
-            {"frequency": main_freq / 2},
-            {"frequency": main_freq / 1.5},
+            {"frequency": (main_freq / 2) * 5 / 4},
+            {"frequency": (main_freq / 2) * 3 / 2},
         )
         await asyncio.sleep(1.0)
 
