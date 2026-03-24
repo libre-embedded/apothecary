@@ -7,7 +7,6 @@ from runtimepy.codec.protocol import Protocol, ProtocolFactory
 from runtimepy.primitives.byte_order import STD_ENDIAN, enum_registry
 
 # internal
-from ..enums.note import Note
 from ..enums.wave_shape import WaveShape
 
 
@@ -17,7 +16,7 @@ class Phonon(ProtocolFactory):
     """
 
     protocol = Protocol(
-        enum_registry(Note, WaveShape),
+        enum_registry(WaveShape),
         identifier=12,
         identifier_primitive="uint8",
         byte_order=STD_ENDIAN["little"],
@@ -39,15 +38,10 @@ class Phonon(ProtocolFactory):
             kind="double",
         )
         protocol.add_field(
+            "frequency",
+            kind="double",
+        )
+        protocol.add_field(
             "shape",
             enum="WaveShape",
-        )
-        protocol.add_field(
-            "note",
-            enum="Note",
-        )
-        protocol.add_field(
-            "octave_offset",
-            kind="int8",
-            default=0,
         )

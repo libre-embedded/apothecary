@@ -9,6 +9,7 @@ from typing import Optional
 
 # third-party
 import numpy as np
+from runtimepy.channel.environment.base import ChannelValue
 from runtimepy.codec.protocol.base import ProtocolPrimitive
 from runtimepy.codec.protocol.receiver import NonStructHandler
 from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
@@ -21,6 +22,7 @@ from vcorelib.math.constants import to_nanos
 from apothecary.generated.custom.struct_receiver import RECEIVER
 from apothecary.generated.enums.frame_rate import FrameRate
 from apothecary.generated.enums.sample_rate import SampleRate
+from apothecary.generated.enums.wave_shape import WaveShape
 from apothecary.generated.structs.audio import Audio
 from apothecary.generated.structs.pcm_control import PcmControl
 from apothecary.generated.structs.pcm_status import PcmStatus
@@ -154,7 +156,7 @@ def create_custom_message_handler(
 async def music(
     send: ProtocolSend, struct: RuntimeStruct, stop: asyncio.Event
 ) -> None:
-    """todo"""
+    """Create sound via 'pcm_control' structure."""
 
     one_beat = 0.5
 
@@ -173,6 +175,71 @@ async def music(
     except KeyError as exc:
         struct.logger.exception(exc)
         stop.set()
+
+
+class SequenceSender:
+    """A class capable of sending struct sequences."""
+
+    def __init__(
+        self,
+        send: ProtocolSend,
+        struct: RuntimeStruct,
+        init: dict[str, ChannelValue] = None,
+    ) -> None:
+        """Initialize this instance."""
+
+        self.send = send
+        self.struct = struct
+
+        if init:
+            self.update(init)
+
+    def update(self, data: dict[str, ChannelValue]) -> None:
+        """Set values from a dictionary."""
+
+        with self.send.context(send=False):
+            for key, value in data.items():
+                self[key] = value
+
+    def sequence(self, *datas: dict[str, ChannelValue]) -> None:
+        """Send a sequence of struct instances."""
+
+        with io.BytesIO() as stream:
+            for data in datas:
+                self.update(data)
+                self.send.proto.write_with_id(stream)
+            self.send.transport.sendto(stream.getvalue())
+
+    def __setitem__(self, key: str, value: ChannelValue) -> None:
+        """Set a channel value."""
+        self.struct.env[f"tx.{key}"] = value
+
+
+async def music_phonon(
+    send: ProtocolSend, struct: RuntimeStruct, stop: asyncio.Event
+) -> None:
+    """Create sound via phonons."""
+
+    main_freq = 432
+
+    sequence = SequenceSender(
+        send,
+        struct,
+        init={
+            "gain_db": -6.0,
+            "duration": 0.5,
+            "frequency": main_freq,
+            "shape": WaveShape.default(),
+        },
+    )
+
+    while not stop.is_set():
+        sequence.sequence(
+            {"frequency": main_freq},
+            {"frequency": main_freq / 2},
+            {"frequency": main_freq / 1.5},
+        )
+        await asyncio.sleep(1.0)
 
 
 async def dev(app: AppInfo) -> int:
@@ -198,10 +265,10 @@ async def dev(app: AppInfo) -> int:
     task.extra_exec_args.append(f"hw:{contents['card']},0")
 
     transport, _ = await boot_wigwam(task)
-    name = "pcm_control"
-    send, struct = app_struct_forwards(app, transport, name)[name]
 
-    music_task = asyncio.create_task(music(send, struct, app.stop))
+    name = "phonon"
+    send, struct = app_struct_forwards(app, transport, name)[name]
+    music_task = asyncio.create_task(music_phonon(send, struct, app.stop))
 
     while not app.stop.is_set():
         try:

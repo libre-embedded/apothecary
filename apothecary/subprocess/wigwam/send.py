@@ -47,14 +47,15 @@ class ProtocolSend:
                 self.proto[name] = value
 
     @contextmanager
-    def context(self) -> Iterator[None]:
+    def context(self, send: bool = True) -> Iterator[None]:
         """Forward data only after context ends."""
 
         self.single_channel = False
         try:
             yield
         finally:
-            self.forward()
+            if send:
+                self.forward()
             self.single_channel = True
 
     def forward(self) -> None:
