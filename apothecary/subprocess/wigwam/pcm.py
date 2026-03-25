@@ -228,7 +228,7 @@ async def music_phonon(
         send,
         struct,
         init={
-            "gain_db": -3.0,
+            "gain_db": -10.0,
             "duration": base_duration,
             "frequency": main_freq,
             # TRIANGLE, SQUARE, SAWTOOTH
@@ -269,7 +269,7 @@ async def music_phonon(
                 await asyncio.sleep(base_duration)
 
         # could make main_freq random
-        main_freq *= 1 + (1 / 12)
+        # main_freq *= 1 + (1 / 12)
 
 
 async def dev(app: AppInfo) -> int:
@@ -297,7 +297,9 @@ async def dev(app: AppInfo) -> int:
     transport, _ = await boot_wigwam(task)
 
     name = "phonon"
-    send, struct = app_struct_forwards(app, transport, name)[name]
+    send, struct = app_struct_forwards(app, transport, name, "pcm_control")[
+        name
+    ]
     music_task = asyncio.create_task(music_phonon(send, struct, app.stop))
 
     while not app.stop.is_set():
