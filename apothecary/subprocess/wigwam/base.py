@@ -69,4 +69,4 @@ class WigwamTask(ProcessTask):
 
     auto_start = False
 
-    exec_args = [str(get_bin("wigwam"))]
+    exec_args = ["chrt", "-f", "99", str(get_bin("wigwam"))]

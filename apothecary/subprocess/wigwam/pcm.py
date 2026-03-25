@@ -32,7 +32,7 @@ from apothecary.subprocess.wigwam.base import (
 )
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 from apothecary.subprocess.wigwam.send import ProtocolSend
-from apothecary.util import parse_proc_file
+from apothecary.util import parse_proc_file, proc_path_exists
 
 IntSampleBuffer = np.typing.NDArray[np.int_]
 FftResult = tuple[
@@ -220,7 +220,7 @@ async def music_phonon(
 ) -> None:
     """Create sound via phonons."""
 
-    main_freq = 432.0
+    main_freq = 432.0 / 2.0
 
     base_duration = 0.125
 
@@ -228,7 +228,7 @@ async def music_phonon(
         send,
         struct,
         init={
-            "gain_db": -10.0,
+            "gain_db": -20.0,
             "duration": base_duration,
             "frequency": main_freq,
             # TRIANGLE, SQUARE, SAWTOOTH
@@ -288,11 +288,14 @@ async def dev(app: AppInfo) -> int:
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
 
-    # Find sound card index number.
-    contents = await parse_proc_file(
-        "asound", str(task.config["card"]), "pcm0p", "info"
+    # Fallback to HDMI interface.
+    card = "IQaudIODAC"
+    if not proc_path_exists("asound", card):
+        card = str(task.config.get("card", "vc4hdmi0"))
+    contents = await parse_proc_file("asound", card, "pcm0p", "info")
+    task.extra_exec_args.append(
+        f"{'plug' if 'hdmi' in card else ''}hw:{contents['card']},0"
     )
-    task.extra_exec_args.append(f"hw:{contents['card']},0")
 
     transport, _ = await boot_wigwam(task)
 
