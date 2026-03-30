@@ -24,3 +24,33 @@ structs:
     config:
       control: false
       protocol_factory: apothecary.generated.structs.mcu_decoder.McuDecoder
+  - name: audio
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.audio.Audio
+  - name: audio_channel_data
+    config:
+      control: false
+      protocol_factory: 
+        apothecary.generated.structs.audio_channel_data.AudioChannelData
+  - name: audio_frame_data
+    config:
+      control: false
+      protocol_factory: 
+        apothecary.generated.structs.audio_frame_data.AudioFrameData
+  - name: pcm_status
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.pcm_status.PcmStatus
+  - name: wave_control
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.wave_control.WaveControl
+  - name: phonon
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.phonon.Phonon
+  - name: pcm_control
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.pcm_control.PcmControl

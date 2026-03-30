@@ -63,6 +63,22 @@ async def aread_str(path: Path) -> str:
     return (await read_binary(path)).decode()
 
 
+def proc_path_exists(*path: str) -> bool:
+    """Determine if some /proc/ path exists."""
+    return PROC.joinpath(*path).exists()
+
+
+async def parse_proc_file(*path: str) -> dict[str, str]:
+    """Parse a linux proc file."""
+
+    contents = {}
+    for line in (await aread_str(PROC.joinpath(*path))).split("\n")[:-1]:
+        key, val = line.split(":")
+        contents[key] = val.strip()
+
+    return contents
+
+
 def read_str(path: Path) -> str:
     """Read file contents as a string."""
 
