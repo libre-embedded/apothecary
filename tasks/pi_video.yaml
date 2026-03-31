@@ -1,0 +1,12 @@
+---
+includes:
+  - common.yaml
+  - /opt/libre-embedded/config/video_server_ports.yaml
+
+clients:
+  - factory: tcp_json
+    name: record_tcp_json
+    kwargs: {host: rpi5-record, port: "$tcp_json"}
+
+app:
+  - apothecary.rpi.record
