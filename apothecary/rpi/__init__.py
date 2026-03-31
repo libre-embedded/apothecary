@@ -52,7 +52,7 @@ async def record(app: AppInfo) -> int:
     await remote_cmd(conn, "gpioset", "-t0", "GPIO27=1")
 
     # next: attempt to connect to DUT (also with TcpJsonMessageConnection?)
-    app.logger.info(app.config["dut_hostname"])
+    app.logger.info("%s:%d", app.config["dut_hostname"], app.ports["tcp_json"])
     await asyncio.sleep(5)
 
     # Turn off relay.
