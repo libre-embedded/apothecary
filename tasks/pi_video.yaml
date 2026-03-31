@@ -8,5 +8,8 @@ clients:
     name: record_tcp_json
     kwargs: {host: rpi5-record, port: "$tcp_json"}
 
+config:
+  dut_hostname: rpi5-liberator
+
 app:
   - apothecary.rpi.record
