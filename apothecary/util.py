@@ -3,6 +3,8 @@ A module implementing uncategorized utilities.
 """
 
 # built-in
+from asyncio.subprocess import PIPE
+from logging import INFO, getLogger
 from pathlib import Path
 
 # third-party
@@ -10,12 +12,17 @@ from runtimepy.net.arbiter.config import ConfigObject
 from runtimepy.net.server import RuntimepyServerConnection
 from runtimepy.util import read_binary
 from vcorelib import DEFAULT_ENCODING
+from vcorelib.asyncio.cli import run_command, run_shell
+from vcorelib.dict import GenericStrDict
+from vcorelib.io.bus import BUS
 
 # internal
+from apothecary import PKG_NAME
 from apothecary.libre_embedded.constants import LIBRE, LIBRE_STR, ROOT
 
 SYS = ROOT.joinpath("sys")
 PROC = ROOT.joinpath("proc")
+LOG = getLogger(__name__)
 
 
 def libre_repo_path(
@@ -37,6 +44,44 @@ def disable_ui_psutil(data: ConfigObject) -> None:
         if struct["name"] == "ui":
             struct_cfg = struct.setdefault("config", {})
             struct_cfg["psutil"] = False
+
+
+def add_lan_bus_messages(_: ConfigObject) -> None:
+    """Add capabilities to LAN deployments."""
+
+    async def handler(payload: GenericStrDict, outbox: GenericStrDict) -> None:
+        """Handle a bus message."""
+
+        stdin = payload.get("stdin")
+        if stdin:
+            stdin = stdin.encode()
+
+        if payload.get("shell", False):
+            result = await run_shell(
+                LOG,
+                *payload.get("args", []),
+                stdin=stdin,
+                stdout=PIPE,
+                stderr=PIPE,
+                level=payload.get("level", INFO),
+            )
+        else:
+            result = await run_command(
+                LOG,
+                *payload.get("args", []),
+                stdin=stdin,
+                stdout=PIPE,
+                stderr=PIPE,
+                level=payload.get("level", INFO),
+            )
+
+        outbox["returncode"] = result.proc.returncode
+        if result.stdout:
+            outbox["stdout"] = result.stdout.decode()
+        if result.stderr:
+            outbox["stderr"] = result.stderr.decode()
+
+    BUS.register("exec", PKG_NAME, handler)
 
 
 def add_web_server_paths(_: ConfigObject) -> None:
