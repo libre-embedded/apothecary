@@ -48,6 +48,9 @@ async def record(app: AppInfo) -> int:
 
     conn = app.single(pattern="record", kind=TcpJsonMessageConnection)
 
+    # connect relay to a power channel, create video control struct, then
+    # use channel-value setting to control
+
     # Turn on relay.
     await remote_cmd(conn, "gpioset", "-t0", "GPIO27=1")
 
