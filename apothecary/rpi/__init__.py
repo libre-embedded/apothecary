@@ -52,9 +52,12 @@ async def command_queue_handler(
     """Process remote commands."""
 
     while not stop.is_set():
+        cmds = []
         while not queue.empty():
-            # need to group these tasks together
-            await remote_cmd(conn, *queue.get_nowait())
+            cmds.append(queue.get_nowait())
+
+        if cmds:
+            await asyncio.gather(*(remote_cmd(conn, *x) for x in cmds))
 
         # need to await queue and stop at same time
         await asyncio.sleep(0.1)
@@ -81,20 +84,24 @@ async def record(app: AppInfo) -> int:
 
     cast(BoolChannel, struct.env[name][0]).raw.register_callback(power_handler)
 
-    # connect relay to a power channel, create video control struct, then
-    # use channel-value setting to control
+    # Start commanding interface.
+    task = asyncio.create_task(command_queue_handler(app.stop, conn, queue))
 
     # Turn on relay.
-    # await remote_cmd(conn, "gpioset", "-t0", "GPIO27=1")
+    struct.env[name] = True
 
     # next: attempt to connect to DUT (also with TcpJsonMessageConnection?)
     app.logger.info("%s:%d", app.config["dut_hostname"], app.ports["tcp_json"])
-    # await asyncio.sleep(5)
+    await asyncio.sleep(5)
 
     # Turn off relay.
-    # await remote_cmd(conn, "gpioset", "-t0", "GPIO27=0")
+    struct.env[name] = False
 
-    # Test channel interface.
-    await command_queue_handler(app.stop, conn, queue)
+    # better way to do this?
+    while not queue.empty():
+        await asyncio.sleep(0.1)
+
+    app.stop.set()
+    await task
 
     return 0
