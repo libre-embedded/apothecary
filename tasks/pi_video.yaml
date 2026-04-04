@@ -12,7 +12,7 @@ structs:
   - name: record
     config:
       channels:
-        power_gpio: {type: bool}
+        power_gpio: {type: bool, commandable: true}
 
 config:
   dut_hostname: rpi5-liberator
