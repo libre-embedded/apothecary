@@ -4,6 +4,7 @@ A module implementing interfaces for Raspberry Pi projects.
 
 # built-in
 import asyncio
+from contextlib import suppress
 from typing import Optional, cast
 
 # third-party
@@ -14,10 +15,12 @@ from runtimepy.net.arbiter.tcp.json import TcpJsonMessageConnection
 # internal
 from apothecary import PKG_NAME
 
+RemoteCommandResult = tuple[bool, Optional[str], Optional[str]]
+
 
 async def remote_cmd(
     conn: TcpJsonMessageConnection, *args: str, strict: bool = True
-) -> tuple[bool, Optional[str], Optional[str]]:
+) -> RemoteCommandResult:
     """Issue a remote command."""
 
     result = (
@@ -51,27 +54,48 @@ async def command_queue_handler(
 ) -> None:
     """Process remote commands."""
 
-    while not stop.is_set():
-        cmds = []
-        while not queue.empty():
-            cmds.append(queue.get_nowait())
+    queue_task: Optional[asyncio.Task[list[str]]] = None
 
-        if cmds:
-            await asyncio.gather(*(remote_cmd(conn, *x) for x in cmds))
+    stop_task = asyncio.create_task(stop.wait())
 
-        # need to await queue and stop at same time
-        await asyncio.sleep(0.1)
+    cmd_tasks: list[asyncio.Task[RemoteCommandResult]] = []
+
+    while not stop_task.done():
+        if queue_task is None:
+            queue_task = asyncio.create_task(queue.get())
+
+        done, _ = await asyncio.wait(
+            [queue_task, stop_task] + cmd_tasks,  # type: ignore
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+
+        for task in done:
+            if task in cmd_tasks:
+                cmd_tasks.remove(task)  # type: ignore
+                queue.task_done()
+                # could log result
+
+        # Start remote command.
+        if queue_task in done:
+            with suppress(asyncio.queues.QueueShutDown):
+                cmd_tasks.append(
+                    asyncio.create_task(remote_cmd(conn, *queue_task.result()))
+                )
+            queue_task = None
 
 
 async def record(app: AppInfo) -> int:
     """Record a Raspberry Pi demo."""
 
     name = "record"
-    conn = app.single(pattern=name, kind=TcpJsonMessageConnection)
     struct = list(app.search_structs(RuntimeStruct, pattern=name))[0]
-
     queue: asyncio.Queue[list[str]] = asyncio.Queue()
 
+    # Start commanding interface.
+    conn = app.single(pattern=name, kind=TcpJsonMessageConnection)
+    task = asyncio.create_task(command_queue_handler(app.stop, conn, queue))
+
+    # Set up power control interface.
     name = "power_gpio"
     power_gpio: int = app.config[name]  # type: ignore
 
@@ -84,23 +108,34 @@ async def record(app: AppInfo) -> int:
 
     cast(BoolChannel, struct.env[name][0]).raw.register_callback(power_handler)
 
-    # Start commanding interface.
-    task = asyncio.create_task(command_queue_handler(app.stop, conn, queue))
+    # set up obs
+
+    # (begin application)
 
     # Turn on relay.
     struct.env[name] = True
+    await queue.join()
+
+    # Wait for device to boot.
+    dut_hostname = str(app.config["dut_hostname"])
+    # while (
+    #     not app.stop.is_set()
+    # and not (await remote_cmd(conn, "ping", dut_hostname, strict=False))[0]
+    # ):
+    #     await asyncio.sleep(0.5)
+
+    # switch obs scene (open loop delay?)
+
+    # wait for ping to respond
 
     # next: attempt to connect to DUT (also with TcpJsonMessageConnection?)
-    app.logger.info("%s:%d", app.config["dut_hostname"], app.ports["tcp_json"])
-    await asyncio.sleep(5)
+    app.logger.info("%s:%d", dut_hostname, app.ports["tcp_json"])
+    await asyncio.sleep(1)
 
-    # Turn off relay.
+    # Turn off relay and shut down application.
     struct.env[name] = False
-
-    # better way to do this?
-    while not queue.empty():
-        await asyncio.sleep(0.1)
-
+    await queue.join()
+    queue.shutdown()
     app.stop.set()
     await task
 
