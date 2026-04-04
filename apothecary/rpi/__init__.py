@@ -4,10 +4,11 @@ A module implementing interfaces for Raspberry Pi projects.
 
 # built-in
 import asyncio
-from typing import Optional
+from typing import Optional, cast
 
 # third-party
-from runtimepy.net.arbiter.info import AppInfo
+from runtimepy.channel import BoolChannel
+from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
 from runtimepy.net.arbiter.tcp.json import TcpJsonMessageConnection
 
 # internal
@@ -43,22 +44,57 @@ async def remote_cmd(
     )
 
 
+async def command_queue_handler(
+    stop: asyncio.Event,
+    conn: TcpJsonMessageConnection,
+    queue: asyncio.Queue[list[str]],
+) -> None:
+    """Process remote commands."""
+
+    while not stop.is_set():
+        while not queue.empty():
+            # need to group these tasks together
+            await remote_cmd(conn, *queue.get_nowait())
+
+        # need to await queue and stop at same time
+        await asyncio.sleep(0.1)
+
+
 async def record(app: AppInfo) -> int:
     """Record a Raspberry Pi demo."""
 
-    conn = app.single(pattern="record", kind=TcpJsonMessageConnection)
+    name = "record"
+    conn = app.single(pattern=name, kind=TcpJsonMessageConnection)
+    struct = list(app.search_structs(RuntimeStruct, pattern=name))[0]
+
+    queue: asyncio.Queue[list[str]] = asyncio.Queue()
+
+    name = "power_gpio"
+    power_gpio: int = app.config[name]  # type: ignore
+
+    def power_handler(_: bool, new: bool) -> None:
+        """Publish to a queue."""
+
+        queue.put_nowait(
+            ["gpioset", "-t0", f"GPIO{power_gpio}={'1' if new else '0'}"]
+        )
+
+    cast(BoolChannel, struct.env[name][0]).raw.register_callback(power_handler)
 
     # connect relay to a power channel, create video control struct, then
     # use channel-value setting to control
 
     # Turn on relay.
-    await remote_cmd(conn, "gpioset", "-t0", "GPIO27=1")
+    # await remote_cmd(conn, "gpioset", "-t0", "GPIO27=1")
 
     # next: attempt to connect to DUT (also with TcpJsonMessageConnection?)
     app.logger.info("%s:%d", app.config["dut_hostname"], app.ports["tcp_json"])
-    await asyncio.sleep(5)
+    # await asyncio.sleep(5)
 
     # Turn off relay.
-    await remote_cmd(conn, "gpioset", "-t0", "GPIO27=0")
+    # await remote_cmd(conn, "gpioset", "-t0", "GPIO27=0")
+
+    # Test channel interface.
+    await command_queue_handler(app.stop, conn, queue)
 
     return 0

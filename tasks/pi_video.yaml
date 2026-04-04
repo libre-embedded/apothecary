@@ -8,8 +8,15 @@ clients:
     name: record_tcp_json
     kwargs: {host: rpi5-record, port: "$tcp_json"}
 
+structs:
+  - name: record
+    config:
+      channels:
+        power_gpio: {type: bool}
+
 config:
   dut_hostname: rpi5-liberator
+  power_gpio: 27
 
 app:
   - apothecary.rpi.record
