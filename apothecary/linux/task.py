@@ -55,7 +55,7 @@ class LinuxTask(ArbiterTask, LogCaptureMixin, AsyncCommandProcessingMixin):
         daemon: str
         for daemon in self.config.get("wait_for_daemons", []):  # type: ignore
             while not await pgrep(self.logger, daemon):
-                await asyncio.sleep(0.5)
+                await asyncio.sleep(0.25)
 
         async def hide_mouse(
             _: Namespace, __: Optional[FieldOrChannel]
