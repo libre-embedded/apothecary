@@ -87,9 +87,7 @@ class LinuxTask(ArbiterTask, LogCaptureMixin, AsyncCommandProcessingMixin):
         # Compute bandwidth stats.
         ProcessState.register_enum(self.env.enums)
         self.to_poll.append(await setup_stat(self.logger, self.env))
-        self.to_poll.append(
-            await setup_stat(self.logger, self.env, str(os.getpid()))
-        )
+        self.to_poll.append(await setup_stat(self.logger, self.env, "self"))
 
         self.to_poll.append(await setup_meminfo(self.logger, self.env))
 

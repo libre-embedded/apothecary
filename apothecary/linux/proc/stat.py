@@ -71,20 +71,17 @@ class Stat(ProcFile):
         self.util = {}
         self.util_avg = {}
         self.averages = {}
+        self.is_pid_stat = bool(path)
         for line in await self.lines():
             parts = line.split()
-            label = parts[0]
+            label = parts[0] if not self.is_pid_stat else path[0]
 
             # /proc/stat or /proc/{pid}/stat
-            self.is_pid_stat = bool(path and label == path[0])
             if label.startswith("cpu") or self.is_pid_stat:
                 self.util[label] = Float()
                 self.util_avg[label] = Float()
                 self.averages[label] = MovingAverage()
                 with env.names_pushed(label):
-                    env.float_channel("percent", kind=self.util[label])
-                    env.float_channel("percent.avg", kind=self.util_avg[label])
-
                     if self.is_pid_stat:
                         self.state = cast(
                             UnsignedInt, create(ProcessState.primitive())
@@ -92,6 +89,11 @@ class Stat(ProcFile):
                         env.channel("state", self.state, enum="ProcessState")
                         self.processor = Uint8()
                         env.channel("cpu", self.processor)
+                    else:
+                        env.float_channel("percent", kind=self.util[label])
+                        env.float_channel(
+                            "percent.avg", kind=self.util_avg[label]
+                        )
 
     def update_pid_counts(self, line: list[str]) -> None:
         """Update PID-specific CPU utilization tracking."""
