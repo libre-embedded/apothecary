@@ -22,7 +22,7 @@ from apothecary.linux.keyboard import setup_keyboard_toggle
 from apothecary.linux.pid import pgrep
 from apothecary.linux.proc.loadavg import setup_loadavg
 from apothecary.linux.proc.meminfo import setup_meminfo
-from apothecary.linux.proc.stat import setup_stat
+from apothecary.linux.proc.stat import ProcessState, setup_stat
 from apothecary.linux.proc.uptime import setup_uptime
 from apothecary.linux.sys.backlight import setup_backlight_controllers
 from apothecary.linux.sys.thermal import setup_thermal_controllers
@@ -83,7 +83,14 @@ class LinuxTask(ArbiterTask, LogCaptureMixin, AsyncCommandProcessingMixin):
         self.to_poll += await setup_thermal_controllers(self.logger, self.env)
         self.to_poll.append(await setup_loadavg(self.logger, self.env))
         self.to_poll.append(await setup_uptime(self.logger, self.env))
+
+        # Compute bandwidth stats.
+        ProcessState.register_enum(self.env.enums)
         self.to_poll.append(await setup_stat(self.logger, self.env))
+        self.to_poll.append(
+            await setup_stat(self.logger, self.env, str(os.getpid()))
+        )
+
         self.to_poll.append(await setup_meminfo(self.logger, self.env))
 
         # get current process's stats (config option?)
@@ -110,3 +117,17 @@ class Linux(TaskFactory[LinuxTask]):
     """A Linux task factory."""
 
     kind = LinuxTask
+
+
+async def file_watch(app: AppInfo) -> int:
+    """
+    An implementation for testing behaviors when attempting to watch
+    text-file contents.
+    """
+
+    # get the 'linux' task
+
+    # create a temp file, register it to task log watching
+    await app.stop.wait()
+
+    return 0

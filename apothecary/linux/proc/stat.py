@@ -2,14 +2,44 @@
 A module implementing an interface for using /proc/stat data at runtime.
 """
 
+# built-in
+from enum import auto
+from typing import cast
+
 # third-party
 from runtimepy.channel.environment import ChannelEnvironment
-from runtimepy.primitives import Float
+from runtimepy.enum.registry import RuntimeIntEnum
+from runtimepy.primitives import Float, Uint8, UnsignedInt, create
 from vcorelib.logging import LoggerType
 from vcorelib.math.analysis.average import MovingAverage
 
 # internal
 from apothecary.linux.proc.file import ProcFile
+
+
+class ProcessState(RuntimeIntEnum):
+    """An enumeration for Linux process states (man proc_pid_stat)."""
+
+    RUNNING = auto()
+    SLEEPING = auto()
+    DISK = auto()
+    ZOMBIE = auto()
+    SIG_STOP = auto()
+    TRACE_STOP = auto()
+    DEAD = auto()
+    IDLE = auto()
+
+
+PROC_STATE_MAP = {
+    "R": ProcessState.RUNNING,
+    "S": ProcessState.SLEEPING,
+    "D": ProcessState.DISK,
+    "Z": ProcessState.ZOMBIE,
+    "T": ProcessState.SIG_STOP,
+    "t": ProcessState.TRACE_STOP,
+    "X": ProcessState.DEAD,
+    "I": ProcessState.IDLE,
+}
 
 
 class Stat(ProcFile):
@@ -24,8 +54,11 @@ class Stat(ProcFile):
     util: dict[str, Float]
     util_avg: dict[str, Float]
     averages: dict[str, MovingAverage]
+    is_pid_stat: bool
+    state: UnsignedInt
+    processor: Uint8
 
-    async def init_env(self, env: ChannelEnvironment) -> None:
+    async def init_env(self, env: ChannelEnvironment, *path: str) -> None:
         """Initialize a channel environment with this instance."""
 
         self.idle_count = {}
@@ -41,13 +74,31 @@ class Stat(ProcFile):
         for line in await self.lines():
             parts = line.split()
             label = parts[0]
-            if label.startswith("cpu"):
+
+            # /proc/stat or /proc/{pid}/stat
+            self.is_pid_stat = bool(path and label == path[0])
+            if label.startswith("cpu") or self.is_pid_stat:
                 self.util[label] = Float()
                 self.util_avg[label] = Float()
                 self.averages[label] = MovingAverage()
                 with env.names_pushed(label):
                     env.float_channel("percent", kind=self.util[label])
                     env.float_channel("percent.avg", kind=self.util_avg[label])
+
+                    if self.is_pid_stat:
+                        self.state = cast(
+                            UnsignedInt, create(ProcessState.primitive())
+                        )
+                        env.channel("state", self.state, enum="ProcessState")
+                        self.processor = Uint8()
+                        env.channel("cpu", self.processor)
+
+    def update_pid_counts(self, line: list[str]) -> None:
+        """Update PID-specific CPU utilization tracking."""
+
+        # Update state.
+        self.state.value = PROC_STATE_MAP[line[0]].value
+        self.processor.value = int(line[36])
 
     def update_counts(self, line: list[str]) -> None:
         """Update CPU utilization tracking."""
@@ -82,13 +133,17 @@ class Stat(ProcFile):
 
         for line in await self.lines():
             parts = line.split()
-            if parts[0].startswith("cpu"):
+            if self.is_pid_stat:
+                self.update_pid_counts(parts[2:])
+            elif parts[0].startswith("cpu"):
                 self.update_counts(parts)
 
 
-async def setup_stat(logger: LoggerType, env: ChannelEnvironment) -> Stat:
+async def setup_stat(
+    logger: LoggerType, env: ChannelEnvironment, *path: str
+) -> Stat:
     """Create an uptime instance."""
 
-    result = Stat(logger, "stat")
-    await result.init_env(env)
+    result = Stat(logger, *path, "stat")
+    await result.init_env(env, *path)
     return result
