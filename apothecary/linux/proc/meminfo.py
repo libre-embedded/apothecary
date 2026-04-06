@@ -31,6 +31,7 @@ class Meminfo(ProcFile):
 
         lines = (await self.lines())[:3]
 
+        # 100(1 - (MemAvailable / MemTotal))
         self.percent.value = (
             1 - (int(lines[2].split()[1]) / int(lines[0].split()[1]))
         ) * 100

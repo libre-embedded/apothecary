@@ -115,17 +115,3 @@ class Linux(TaskFactory[LinuxTask]):
     """A Linux task factory."""
 
     kind = LinuxTask
-
-
-async def file_watch(app: AppInfo) -> int:
-    """
-    An implementation for testing behaviors when attempting to watch
-    text-file contents.
-    """
-
-    # get the 'linux' task
-
-    # create a temp file, register it to task log watching
-    await app.stop.wait()
-
-    return 0

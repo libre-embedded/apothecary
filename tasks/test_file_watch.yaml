@@ -1,9 +1,0 @@
----
-includes:
-  - common.yaml
-
-factories: [{name: apothecary.linux.task.Linux}]
-tasks: [{name: linux, factory: Linux, period_s: 0.1}]
-
-app:
-  - apothecary.linux.task.file_watch
