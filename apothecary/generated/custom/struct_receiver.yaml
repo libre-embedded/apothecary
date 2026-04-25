@@ -1,12 +1,16 @@
 ---
 structs:
+  - name: actionable
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.actionable.Actionable
   - name: struct1
     config:
       control: true
       protocol_factory: apothecary.generated.structs.struct1.Struct1
   - name: struct2
     config:
-      control: true
+      control: false
       protocol_factory: apothecary.generated.structs.struct2.Struct2
   - name: struct3
     config:
