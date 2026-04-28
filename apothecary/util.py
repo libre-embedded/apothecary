@@ -15,6 +15,7 @@ from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command, run_shell
 from vcorelib.dict import GenericStrDict
 from vcorelib.io.bus import BUS
+from vcorelib.logging import LoggerType
 
 # internal
 from apothecary import PKG_NAME
@@ -46,42 +47,50 @@ def disable_ui_psutil(data: ConfigObject) -> None:
             struct_cfg["psutil"] = False
 
 
+async def exec_payload(
+    payload: GenericStrDict, outbox: GenericStrDict, logger: LoggerType = None
+) -> None:
+    """Handle command execution from dictionary data."""
+
+    stdin = payload.get("stdin")
+    if stdin:
+        stdin = stdin.encode()
+
+    if logger is None:
+        logger = LOG
+
+    if payload.get("shell", False):
+        result = await run_shell(
+            logger,
+            *payload.get("args", []),
+            stdin=stdin,
+            stdout=PIPE,
+            stderr=PIPE,
+            level=payload.get("level", INFO),
+        )
+    else:
+        result = await run_command(
+            logger,
+            *payload.get("args", []),
+            stdin=stdin,
+            stdout=PIPE,
+            stderr=PIPE,
+            level=payload.get("level", INFO),
+        )
+
+    outbox["returncode"] = result.proc.returncode
+    if result.stdout:
+        outbox["stdout"] = result.stdout.decode()
+        logger.info(outbox["stdout"])
+    if result.stderr:
+        outbox["stderr"] = result.stderr.decode()
+        logger.warning(outbox["stderr"])
+
+
 def add_lan_bus_messages(_: ConfigObject) -> None:
     """Add capabilities to LAN deployments."""
 
-    async def handler(payload: GenericStrDict, outbox: GenericStrDict) -> None:
-        """Handle a bus message."""
-
-        stdin = payload.get("stdin")
-        if stdin:
-            stdin = stdin.encode()
-
-        if payload.get("shell", False):
-            result = await run_shell(
-                LOG,
-                *payload.get("args", []),
-                stdin=stdin,
-                stdout=PIPE,
-                stderr=PIPE,
-                level=payload.get("level", INFO),
-            )
-        else:
-            result = await run_command(
-                LOG,
-                *payload.get("args", []),
-                stdin=stdin,
-                stdout=PIPE,
-                stderr=PIPE,
-                level=payload.get("level", INFO),
-            )
-
-        outbox["returncode"] = result.proc.returncode
-        if result.stdout:
-            outbox["stdout"] = result.stdout.decode()
-        if result.stderr:
-            outbox["stderr"] = result.stderr.decode()
-
-    BUS.register("exec", PKG_NAME, handler)
+    BUS.register("exec", PKG_NAME, exec_payload)
 
 
 def add_web_server_paths(_: ConfigObject) -> None:

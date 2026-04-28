@@ -29,6 +29,7 @@ from apothecary.generated.structs.struct2 import Struct2
 from apothecary.subprocess.wigwam.base import WigwamTask, app_struct_forwards
 from apothecary.subprocess.wigwam.boot import boot_wigwam
 from apothecary.subprocess.wigwam.send import serialize_protocols
+from apothecary.util import exec_payload
 
 
 def print_protocol_handler(proto: Protocol) -> None:
@@ -113,6 +114,9 @@ async def echo_test_driver(app: AppInfo) -> int:
 
         if "cli" in payload:
             send_cmd(" ".join(payload["cli"]))
+
+        if "exec" in payload:
+            await exec_payload(payload["exec"], {}, logger=task.logger)
 
     BUS.register_ro(task.name, bus_handler)
 
