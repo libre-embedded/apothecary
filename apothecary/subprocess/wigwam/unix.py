@@ -23,6 +23,7 @@ from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
 from apothecary.generated.structs.actionable import Actionable
+from apothecary.generated.structs.rgb_demo import RgbDemo
 from apothecary.generated.structs.struct1 import Struct1
 from apothecary.generated.structs.struct2 import Struct2
 from apothecary.subprocess.wigwam.base import WigwamTask, app_struct_forwards
@@ -113,10 +114,11 @@ async def echo_test_driver(app: AppInfo) -> int:
 
     BUS.register_ro(task.name, bus_handler)
 
-    app_struct_forwards(app, transport, "actionable")
+    app_struct_forwards(app, transport, "actionable", "rgb_demo")
 
     # Squelches log.
     RECEIVER.add_handler(Actionable.id())
+    RECEIVER.add_handler(RgbDemo.id())
 
     idx = 0
     while not app.stop.is_set() and task.running:

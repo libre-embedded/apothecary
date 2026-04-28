@@ -1,5 +1,13 @@
 ---
 structs:
+  - name: rgb
+    config:
+      control: false
+      protocol_factory: apothecary.generated.structs.rgb.Rgb
+  - name: rgb_demo
+    config:
+      control: true
+      protocol_factory: apothecary.generated.structs.rgb_demo.RgbDemo
   - name: actionable
     config:
       control: true
