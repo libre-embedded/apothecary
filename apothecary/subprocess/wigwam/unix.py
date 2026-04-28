@@ -82,12 +82,13 @@ async def echo_test_echoer(app: AppInfo) -> int:
 async def echo_test_driver(app: AppInfo) -> int:
     """A developmental application."""
 
-    def queue_handler(stream: BytesIO) -> bool:
+    def log_custom_message(stream: BytesIO) -> bool:
         """Handle custom messages."""
-        task.logger.info(stream.read().decode())
+        task.logger.info(stream.read().decode().rstrip())
         return True
 
-    RECEIVER.add_non_struct_handler(queue_handler)
+    # Log custom messages.
+    RECEIVER.add_non_struct_handler(log_custom_message)
 
     # Boot wigwam.
     task = list(app.search_tasks(WigwamTask))[0]
@@ -95,6 +96,7 @@ async def echo_test_driver(app: AppInfo) -> int:
 
     def send_cmd(data: str) -> None:
         """Send a string command."""
+        app.logger.info("Sending command string '%s'.", data)
         with BytesIO() as stream:
             stream.write(RECEIVER.non_struct_message_prefix)
             stream.write((data + linesep).encode())
@@ -120,7 +122,6 @@ async def echo_test_driver(app: AppInfo) -> int:
     RECEIVER.add_handler(Actionable.id())
     RECEIVER.add_handler(RgbDemo.id())
 
-    idx = 0
     while not app.stop.is_set() and task.running:
         # with BytesIO() as stream:
         #     stream.write(RECEIVER.non_struct_message_prefix)
@@ -129,8 +130,7 @@ async def echo_test_driver(app: AppInfo) -> int:
 
         # send_cmd(f"test {idx}")
 
-        await asyncio.sleep(0.5)
-        idx += 1
+        await asyncio.sleep(0.1)
 
     return 0
 
