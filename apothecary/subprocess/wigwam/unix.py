@@ -120,9 +120,9 @@ async def echo_test_driver(app: AppInfo) -> int:
 
     BUS.register_ro(task.name, bus_handler)
 
+    # rather than just forwarding, need to be paced based on the feedback
+    # structs
     app_struct_forwards(app, transport, "actionable", "rgb_demo")
-
-    # Squelches log.
     RECEIVER.add_handler(Actionable.id())
     RECEIVER.add_handler(RgbDemo.id())
 

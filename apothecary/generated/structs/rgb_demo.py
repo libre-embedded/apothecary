@@ -31,5 +31,5 @@ class RgbDemo(ProtocolFactory):
         protocol.add_field(
             "leds",
             serializable=Rgb.instance(),
-            array_length=5,
+            array_length=16,
         )
