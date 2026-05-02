@@ -13,12 +13,18 @@ from typing import Optional, cast
 # third-party
 from runtimepy.channel.environment.command import FieldOrChannel
 from runtimepy.codec.protocol import Protocol
-from runtimepy.net.arbiter import AppInfo
+from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
 from vcorelib.dict import GenericStrDict
 from vcorelib.io import BinaryMessage
 from vcorelib.io.bus import BUS
 from vcorelib.logging import LoggerMixin
-from vcorelib.math import TIMER, MovingAverage, RateLimiter, nano_str
+from vcorelib.math import (
+    TIMER,
+    MovingAverage,
+    RateLimiter,
+    RateTracker,
+    nano_str,
+)
 
 # internal
 from apothecary.generated.custom.struct_receiver import RECEIVER
@@ -80,7 +86,49 @@ async def echo_test_echoer(app: AppInfo) -> int:
     return 0
 
 
-async def echo_test_driver(app: AppInfo) -> int:
+class FeedbackStructSender:
+    """
+    A class implementing an interface for pacing struct-message sends based
+    on received feedback messages.
+    """
+
+    def __init__(self, identifier: int, struct: RuntimeStruct) -> None:
+        """Initialize this instance."""
+
+        self.logger = struct.logger
+        assert struct.send is not None and struct.recv is not None
+        self.send_struct = struct.send
+        self.queue: asyncio.Queue[bytes] = asyncio.Queue()
+
+        def struct_handler(recv: Protocol) -> None:
+            """Takes no action."""
+            self.queue.put_nowait(serialize_protocols(recv))
+
+        RECEIVER.add_handler(identifier, struct_handler)
+
+    async def send(
+        self, transport: asyncio.DatagramTransport, timeout: float
+    ) -> bool:
+        """Send a struct instance and wait for feedback."""
+
+        result = False
+
+        raw = serialize_protocols(self.send_struct)
+        transport.sendto(raw)
+        try:
+            recv = await asyncio.wait_for(self.queue.get(), timeout)
+            result = raw == recv
+            if not result:
+                self.logger.warning("Feedback did not match command.")
+        except TimeoutError:
+            self.logger.warning("Command timed-out after %fs.", timeout)
+
+        return result
+
+
+async def echo_test_driver(  # pylint: disable=too-many-locals
+    app: AppInfo,
+) -> int:
     """A developmental application."""
 
     def log_custom_message(stream: BytesIO) -> bool:
@@ -120,21 +168,46 @@ async def echo_test_driver(app: AppInfo) -> int:
 
     BUS.register_ro(task.name, bus_handler)
 
-    # rather than just forwarding, need to be paced based on the feedback
-    # structs
-    app_struct_forwards(app, transport, "actionable", "rgb_demo")
+    sender = FeedbackStructSender(
+        RgbDemo.id(), cast(RuntimeStruct, app.structs["rgb_demo"])
+    )
+
+    app_struct_forwards(app, transport, "actionable")
     RECEIVER.add_handler(Actionable.id())
-    RECEIVER.add_handler(RgbDemo.id())
 
+    # run cmd forward / feedback pacer main loop
+
+    rgb_demo = app.structs["rgb_demo"]
+    leds = rgb_demo.send.serializables["leds"]  # type: ignore
+
+    curr = 0
+    incr = 1
+    rate = RateTracker()
+    average = MovingAverage()
+    max_rate = 0.0
+    color = "red"
     while not app.stop.is_set() and task.running:
-        # with BytesIO() as stream:
-        #     stream.write(RECEIVER.non_struct_message_prefix)
-        #     stream.write(f"Hello, world! {idx}".encode())
-        #     transport.sendto(stream.getvalue())
+        for idx in range(16):
+            leds[idx][color] = curr
 
-        # send_cmd(f"test {idx}")
+        if await sender.send(transport, 0.25):
+            new_rate = average(rate())
+            if new_rate > max_rate:
+                max_rate = new_rate
+                app.logger.info("max rate detected: %f", max_rate)
 
-        await asyncio.sleep(0.1)
+            curr += incr
+            if curr in (0, 32):
+                app.logger.info("%f", new_rate)
+                incr *= -1
+
+                if incr == 1:
+                    if color == "red":
+                        color = "blue"
+                    elif color == "blue":
+                        color = "green"
+                    elif color == "green":
+                        color = "red"
 
     return 0
 
