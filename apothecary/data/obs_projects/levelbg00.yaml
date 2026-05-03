@@ -16,18 +16,26 @@ config:
   # not recored yet
   # music: cod01_instrumental
 
+  disable_viewer: true
   clips:
-    - [1370, 2448]
-    - [3105, 8995]
+    - [1370, 1594]
+    - [2090, 2359]
+    - [3105, 4520]
     - [10624, 12572]
+    - [13299, 14036]
+    - [15489, 17882]
+    - [19840, 20406]
+    - [22144, 23279]
+    - [28564, 29955]
+    - [38528, 39165]
 
 port_overrides:
   # useful for 'tasks.clips.viewer'
   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
-  # - tasks.clips.cutter
-  # - tasks.clips.combiner
+  # - tasks.clips.viewer
+  # - tasks.clips.duo_cutter
+  - tasks.clips.duo_combiner
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
@@ -85,6 +93,13 @@ structs:
           variant: success
           payload:
             count: true
+        - key: *key
+          icon: skip-start
+          text: Start
+          variant: primary
+          payload:
+            count: true
+            goto_start: true
         - key: *key
           icon: skip-end
           text: End

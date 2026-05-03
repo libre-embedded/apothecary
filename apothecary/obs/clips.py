@@ -154,6 +154,7 @@ class ObsClips(RuntimeStruct):
     playing: bool
     cursor_scalar: Uint8
     kind: VideoType
+    clips: list[tuple[int, int]]
 
     async def pause(self) -> None:
         """Pause media."""
@@ -183,7 +184,7 @@ class ObsClips(RuntimeStruct):
         else:
             await self.play()
 
-    def count_clips(self) -> int:
+    def count_clips(self) -> tuple[int, int]:
         """Count clip durations and log information."""
 
         config = ARBITER.decode(
@@ -198,15 +199,19 @@ class ObsClips(RuntimeStruct):
             includes_key=DEFAULT_INCLUDES_KEY,
         ).data["config"]
 
-        clips: list[tuple[int, int]] = config["clips"]  # type: ignore
+        self.clips = config["clips"]  # type: ignore
 
-        count_clips(self.fps, *clips, logger=self.logger)
+        count_clips(self.fps, *self.clips, logger=self.logger)
 
-        return clips[-1][1]
+        return self.clips[0][0], self.clips[-1][1]
 
     def init_env(self) -> None:  # pylint: disable=too-many-statements
         """Initialize this sample environment."""
 
+        if self.app.config.get("disable_viewer"):
+            return
+
+        self.clips = [(0, 0)]
         self.collector = ClipCollector(
             self.app, *self.config.get("path", ["cod", "raw"])  # type: ignore
         )
@@ -283,9 +288,11 @@ class ObsClips(RuntimeStruct):
                 await self.refresh_sources()
 
             if payload.get("count"):
-                last_frame = self.count_clips()
+                first_frame, last_frame = self.count_clips()
                 if payload.get("goto_end"):
                     self.cursor.value = int(last_frame * 1000 / self.fps)
+                if payload.get("goto_start"):
+                    self.cursor.value = int(first_frame * 1000 / self.fps)
 
         BUS.register_ro("clips", clips_handler)
 
@@ -321,6 +328,9 @@ class ObsClips(RuntimeStruct):
 
     async def async_init_env(self) -> None:
         """Initialize this environment."""
+
+        if self.app.config.get("disable_viewer"):
+            return
 
         await self.film.init()
 

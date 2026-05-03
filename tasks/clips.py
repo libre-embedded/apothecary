@@ -3,6 +3,7 @@ A module implementing automation for recording sub-clips from raw recordings.
 """
 
 # built-in
+import asyncio
 from pathlib import Path
 
 # third-party
@@ -372,14 +373,16 @@ async def cod_final(app: AppInfo) -> int:
     return 0
 
 
-async def combiner(app: AppInfo) -> int:
+async def combine_clips(
+    recordings_dir: str, output_name: str, app: AppInfo
+) -> None:
     """Combine clips."""
 
     base = app_videos_path(app)
-    recordings = list(base.joinpath("recordings").iterdir())
+    recordings = list(base.joinpath(recordings_dir).iterdir())
     assert len(recordings) == len(app.config_param("clips", [], strict=True))
 
-    output = base.joinpath("concatenated.avi")
+    output = base.joinpath(f"{output_name}.avi")
 
     # Create concatenated video if necessary.
     if not output.is_file():
@@ -405,6 +408,30 @@ async def combiner(app: AppInfo) -> int:
                     str(output),
                 )
             ).proc.returncode == 0
+
+
+async def duo_combiner(app: AppInfo) -> int:
+    """Combine clips."""
+
+    await asyncio.gather(
+        *(
+            combine_clips(f"{source}_full_clips", source, app)
+            for source in ["dps1", "healer1"]
+        )
+    )
+
+    # handle audio
+    # await extract_audio(app.logger, source, output)
+    # await animate_game(app)
+
+    return 0
+
+
+async def combiner(app: AppInfo) -> int:
+    """Combine clips."""
+
+    output = "concatenated"
+    await combine_clips("recordings", output, app)
 
     # Extract audio and create animations.
     await handle_game_audio(app)
@@ -441,19 +468,13 @@ async def count(app: AppInfo) -> int:
     return 0
 
 
-async def cutter(app: AppInfo) -> int:
-    """Cut clips."""
+async def create_cut_source(main: Path, app: AppInfo, **kwargs) -> None:
+    """Create recordings for configured clips using provided video source."""
 
-    assert (await count(app)) == 0
-
-    main = None
-    for item in app_videos_path(app).iterdir():
-        if item.name.endswith(".avi"):
-            main = item
-            break
-    assert main is not None
-
-    async with obs_film(app, kind=VideoType.STANDARD) as (film, prefix):
+    async with obs_film(app, kind=VideoType.STANDARD, **kwargs) as (
+        film,
+        prefix,
+    ):
         scene = "clips"
         await film.add_scene(scene, switch=True)
 
@@ -481,6 +502,36 @@ async def cutter(app: AppInfo) -> int:
             builder.record_actions[segment[1]] = False
 
         await film.conn.batch(*builder.build())
+
+
+async def cutter(app: AppInfo) -> int:
+    """Cut clips."""
+
+    assert (await count(app)) == 0
+
+    # Use first file found.
+    main = None
+    for item in app_videos_path(app).iterdir():
+        if item.name.endswith(".avi"):
+            main = item
+            break
+    assert main is not None
+
+    await create_cut_source(main, app)
+
+    return 0
+
+
+async def duo_cutter(app: AppInfo) -> int:
+    """Cut clips."""
+
+    base = app_videos_path(app)
+    for source in ["dps1_full", "healer1_full"]:
+        await create_cut_source(
+            base.joinpath(f"{source}.avi"),
+            app,
+            recordings_name=f"{source}_clips",
+        )
 
     return 0
 
