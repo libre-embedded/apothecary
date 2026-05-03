@@ -12,6 +12,7 @@ from vcorelib.dict.cache import FileCache
 
 # internal
 from apothecary.audio.sample import logo_graphic
+from apothecary.gak.tasks import generate_intro_outro
 from apothecary.obs.context import (
     app_common_path,
     app_videos_path,
@@ -390,85 +391,6 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                 data[key] = task.result()
 
     return 0
-
-
-async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
-    """A developmental application."""
-
-    fps = app.config_param("fps", 0, strict=True)
-
-    intro_project = app.config_param("intro_project", "", strict=True)
-    intro_duration = app.config_param("intro_duration_s", 0, strict=True)
-
-    canvas_width = app.config_param("canvas_width", 0, strict=True)
-    canvas_height = app.config_param("canvas_height", 0, strict=True)
-    suffix = app.config_param("animation_suffix", "", strict=True)
-
-    base = app_videos_path(app)
-
-    # Always generate both variants so just verify they're the correct ones.
-    variants = [
-        ("16x9-circle", canvas_width, canvas_height),
-        ("16x9-circle-yellow", canvas_width, canvas_height),
-        ("8x9-circle", canvas_width // 2, canvas_height),
-        ("8x9-circle-yellow", canvas_width // 2, canvas_height),
-    ]
-    intro_tasks = []
-    outro_tasks = []
-    for variant, width, height in variants:
-        output = base.joinpath(f"intro-{variant}.{suffix}")
-        if not output.is_file():
-            intro_tasks.append(
-                logo_graphic(
-                    output,
-                    SvgenConfig(project=intro_project),
-                    variant,
-                    fps,
-                    width,
-                    height,
-                    frame_data=intro_frame_data_meta,
-                    raw=time_percent(
-                        fps,
-                        intro_duration,
-                        intro_linger_s=app.config_param(
-                            "intro_linger_s", None
-                        ),
-                    ),
-                )
-            )
-
-        output = base.joinpath(f"outro-{variant}.{suffix}")
-        if not output.is_file():
-            outro_tasks.append(
-                logo_graphic(
-                    output,
-                    SvgenConfig(
-                        project=app.config_param(
-                            "outro_project", intro_project
-                        )
-                    ),
-                    variant,
-                    fps,
-                    width,
-                    height,
-                    frame_data=outro_frame_data_meta,
-                    raw=time_percent(
-                        fps,
-                        app.config_param("outro_duration_s", intro_duration),
-                        outro_linger_s=app.config_param(
-                            "outro_linger_s", None
-                        ),
-                    ),
-                )
-            )
-
-    # only way to get the num frames currently
-    assert intro_tasks
-    assert outro_tasks
-
-    return (await asyncio.gather(*intro_tasks))[0], (
-        await asyncio.gather(*outro_tasks)
-    )[0]
 
 
 async def generate(app: AppInfo) -> int:

@@ -271,6 +271,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     img_dir: Path = None,
     raw: AnimationData = None,
     strategy: FrameDataStrategy = FrameDataStrategy.BALANCE_VOLUME,
+    dry_run: bool = False,
 ) -> int:
     """Generate a logo graphic animation."""
 
@@ -299,6 +300,9 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             strategy=strategy,
         )
         num_frames = len(frames)
+
+        if dry_run:
+            return num_frames
 
         tasks: list[asyncio.Task[Optional[bytes]]] = []
         gen_idx: int = 0

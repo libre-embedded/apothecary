@@ -24,6 +24,7 @@ from apothecary.gak.obs import (
     setup_healer_dps,
     setup_healer_scene,
 )
+from apothecary.gak.tasks import action_time_s, generate_intro_outro
 from apothecary.obs import (
     MAX_SLEEP_FRAMES,
     ObsActions,
@@ -36,7 +37,6 @@ from apothecary.obs.context import app_videos_path, obs_film, recording_scope
 from apothecary.obs.film import PLAY, AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
-from tasks.intro import generate_intro_outro
 
 SCENES = {
     "Healer Full": setup_healer_scene,
@@ -247,7 +247,7 @@ class WowFilmInfo(NamedTuple):
     outro_scene: str
     outro_source: str
     outro_frames: int
-    action_time_s: int
+    action_time_s: float
     do_intro: bool = True
     do_transitions: bool = True
     do_outro: bool = True
@@ -608,9 +608,7 @@ async def build_quad(app: AppInfo) -> int:
             )
 
             # Sleep for action duration.
-            sleep_count = int(
-                app.config_param("action_time_s", 0, strict=True) * fps
-            )
+            sleep_count = int(await action_time_s(app) * fps)
             while sleep_count > 0:
                 iteration = min(sleep_count, MAX_SLEEP_FRAMES)
                 actions.append(sleep_frames(iteration)[1])
@@ -641,10 +639,7 @@ async def prod_base(
 ) -> int:
     """Base interface for production recording tasks."""
 
-    intro_frames = app.config_param("intro_frames", 0)
-    outro_frames = app.config_param("outro_frames", 0)
-    if not intro_frames or not outro_frames:
-        intro_frames, outro_frames = await generate_intro_outro(app)
+    intro_frames, outro_frames = await generate_intro_outro(app)
 
     fps = app.config_param("fps", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
@@ -770,9 +765,7 @@ async def prod_base(
             *(build_media_input_action(PLAY, name=x)[1] for x in sources),
             # Startup delay then record + intro, transitions and stop
             # record.
-            sleep_frames(
-                round(app.config_param("startup_s", 0, strict=True) * fps)
-            )[1],
+            sleep_frames(round(app.config_param("startup_s", 0) * fps))[1],
             *(
                 build_media_input_action(PLAY, name=x)[1]
                 for x in intro_sources
@@ -804,7 +797,7 @@ async def prod_base(
                 outro_scene,
                 outro_source,
                 outro_frames,
-                app.config_param("action_time_s", 0),
+                await action_time_s(app),
                 do_intro=do_intro,
                 do_transitions=do_transitions,
                 do_outro=do_outro,

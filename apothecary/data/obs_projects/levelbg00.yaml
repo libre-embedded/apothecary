@@ -1,11 +1,22 @@
 ---
 includes:
   - base.yaml
-  - cod_base.yaml
+  - healer_intro.yaml
 
 config:
   videos_subdir: &slug levelbg00
   asset_subdir: *slug
+
+  # note: manually remove intro/outro files when re-configuring duration
+  intro_duration_s: 2
+  outro_duration_s: 8
+  source_frames: 10685  # bypass re-count frames
+
+  # - "D/H"
+  actions: []
+
+  # frame index -> scene name
+  frame_actions: {}
 
   youtube_name: todo
   # font_scalar: 0.8
@@ -33,12 +44,13 @@ port_overrides:
   # useful for 'tasks.clips.viewer'
   runtimepy_http_server: 8001
 app:
+  # clip workflow
   # - tasks.clips.viewer
   # - tasks.clips.duo_cutter
-  - tasks.clips.duo_combiner
-  # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  # - tasks.clips.duo_combiner
+  # wow video workflow
+  # - apothecary.gak.tasks.compute_action_time
+  - tasks.obs.prod
 
 structs:
   - name: clips

@@ -1,9 +1,9 @@
 [DESIGN]
 max-parents=14
-max-args=15
+max-args=16
 max-attributes=13
 max-locals=17
-max-positional-arguments=15
+max-positional-arguments=16
 
 [MESSAGES CONTROL]
 disable=too-few-public-methods,duplicate-code

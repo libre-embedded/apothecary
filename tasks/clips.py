@@ -420,10 +420,6 @@ async def duo_combiner(app: AppInfo) -> int:
         )
     )
 
-    # handle audio
-    # await extract_audio(app.logger, source, output)
-    # await animate_game(app)
-
     return 0
 
 
