@@ -508,7 +508,6 @@ async def viewer(app: AppInfo) -> int:
 
     # Wait for stop button press.
     clips = list(app.search_structs(ObsClips))[0]
-    await clips.async_init_env()  # libre-embedded/runtimepy/pull/340
     await clips.exit.wait()
 
     return 0

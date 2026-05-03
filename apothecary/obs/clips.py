@@ -6,7 +6,7 @@ A module implementing interfaces for capturing sub-clips with OBS.
 from argparse import Namespace
 import asyncio
 from pathlib import Path
-from typing import Optional
+from typing import Optional, cast
 
 # third-party
 from runtimepy.channel.environment.base import FieldOrChannel
@@ -119,6 +119,7 @@ class ObsClips(RuntimeStruct):
     sources: list[str]
     playing: bool
     cursor_scalar: Uint8
+    kind: VideoType
 
     async def pause(self) -> None:
         """Pause media."""
@@ -159,15 +160,17 @@ class ObsClips(RuntimeStruct):
         self.film = ObsFilm(
             self.app.stack, self.app.single(kind=ObsWebsocketConnection)
         )
+        self.kind = VideoType[
+            cast(str, self.config.get("video_type", "standard")).upper()
+        ]
 
         self.fps = self.app.config_param("fps", 0, strict=True)
         self.playing = False
+        self.sources = []
 
         async def do_exit(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the exit signal."""
             self.exit.set()
-
-        self.sources = ["overlay", "clip"]
 
         async def play(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the exit signal."""
@@ -265,10 +268,7 @@ class ObsClips(RuntimeStruct):
 
         await self.film.init()
 
-        # make this config driven
-        # kind = VideoType.FOURK
-        kind = VideoType.STANDARD
-        await kind.apply(self.app, self.film)
+        await self.kind.apply(self.app, self.film)
 
         await self.film.add_scene(SCENE, switch=True)
         await self.refresh_sources()
@@ -285,8 +285,9 @@ class ObsClips(RuntimeStruct):
         # Avoid race.
         await asyncio.sleep(0.5)
 
+        source = "clip"
         await self.film.create_input(
-            "clip",
+            source,
             "ffmpeg_source",
             scene=SCENE,
             local_file=self.collector.current_windows,
@@ -298,25 +299,15 @@ class ObsClips(RuntimeStruct):
             volume=0.5,
             lock=True,
         )
-        await self.film.create_input(
-            "overlay",
-            "ffmpeg_source",
-            scene=SCENE,
-            local_file=self.collector.overlay_windows,
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            mute=True,
-            tracks=[],
-            lock=True,
-        )
+        self.sources.append(source)
+
         _, item_id = await self.film.create_input(
             "text",
             "text_gdiplus_v3",
             scene=SCENE,
             mute=True,
             tracks=[],
-            color=4278255360,
+            color=4278255360,  # 0xff00ff00
             font={
                 "face": "Cascadia Code",
                 "flags": 0,
@@ -329,6 +320,65 @@ class ObsClips(RuntimeStruct):
         await self.film.set_transform(
             item_id, scene=SCENE, positionX=32, positionY=32, lock=True
         )
+
+        if self.kind is VideoType.DOUBLE and self.collector.next_source():
+            source = "clip1"
+            _, item_id = await self.film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=SCENE,
+                local_file=self.collector.current_windows,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+                tracks=[1],
+                volume=0.5,
+            )
+            x_offset = self.kind.width_height(self.app)[0] // 2
+            await self.film.set_transform(
+                item_id, scene=SCENE, positionX=x_offset, lock=True
+            )
+            self.sources.append(source)
+
+            _, item_id = await self.film.create_input(
+                "text1",
+                "text_gdiplus_v3",
+                scene=SCENE,
+                mute=True,
+                tracks=[],
+                color=4278255360,  # 0xff00ff00
+                font={
+                    "face": "Cascadia Code",
+                    "flags": 0,
+                    "size": 48,
+                    "style": "Regular",
+                },
+                opacity=60,
+                text=self.collector.current,
+            )
+            await self.film.set_transform(
+                item_id,
+                scene=SCENE,
+                positionX=32 + x_offset,
+                positionY=32,
+                lock=True,
+            )
+
+        source = "overlay"
+        await self.film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=SCENE,
+            local_file=self.collector.overlay_windows,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            mute=True,
+            tracks=[],
+            lock=True,
+        )
+        self.sources.append(source)
 
         await self.set_cursor()
 

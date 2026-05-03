@@ -25,6 +25,8 @@ class VideoType(Enum):
     FULL_SHORT = auto()
     # Audio recording.
     MINI = auto()
+    # For viewing duo footage as a double-wide canvas.
+    DOUBLE = auto()
 
     @property
     def aspect_str(self) -> str:
@@ -38,6 +40,8 @@ class VideoType(Enum):
                 numerator //= 2
             case VideoType.FULL_SHORT:
                 denominator, numerator = numerator, denominator
+            case VideoType.DOUBLE:
+                numerator *= 2
 
         return f"{numerator}x{denominator}"
 
@@ -57,6 +61,8 @@ class VideoType(Enum):
             case VideoType.MINI:
                 width //= 2
                 height //= 2
+            case VideoType.DOUBLE:
+                width *= 2
         return width, height
 
     def video_settings(self, app: AppInfo) -> dict[str, Any]:
