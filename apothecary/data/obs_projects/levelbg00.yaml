@@ -13,10 +13,13 @@ config:
 
   youtube_keywords: []
 
-  clips: ["dps1", "healer1"]
-
   # not recored yet
   # music: cod01_instrumental
+
+  clips:
+    - [1370, 2448]
+    - [3105, 8995]
+    - [10624, 12572]
 
 port_overrides:
   # useful for 'tasks.clips.viewer'
@@ -40,42 +43,55 @@ structs:
 
         For workflows that require gathering sub clips.
       buttons:
-        - key: clips
+        - key: &key clips
           icon: play
           text: Toggle
           variant: success
           payload:
             toggle: true
-        - key: clips
+        - key: *key
           icon: rewind
           text: Decrement
           variant: primary
           payload:
             decrement: true
-        - key: clips
+        - key: *key
           icon: fast-forward
           text: Increment
           variant: primary
           payload:
             increment: true
-        - key: clips
+        - key: *key
           icon: skip-backward
           text: Previous
           variant: secondary
           payload:
             previous: true
-        - key: clips
+        - key: *key
           icon: skip-forward
           text: Next
           variant: secondary
           payload:
             next: true
-        - key: clips
+        - key: *key
           icon: arrow-repeat
           text: Reset
           variant: warning
           payload:
             reset: true
+        - key: *key
+          icon: clock-history
+          text: Count
+          variant: success
+          payload:
+            count: true
+        - key: *key
+          icon: skip-end
+          text: End
+          variant: primary
+          payload:
+            count: true
+            goto_end: true
 
         - key: app
           icon: x-octagon

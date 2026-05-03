@@ -1,20 +1,10 @@
 ---
 includes:
-  - common.yaml
-  - obs_websocket.yaml
+  # - common.yaml
+  # - obs_websocket.yaml
+  # - package://apothecary/includes/clip_struct.yaml
   - package://apothecary/obs_projects/base.yaml
-  - package://apothecary/includes/clip_struct.yaml
-
-config:
-  clips:
-    "2025-10-28_19-22-32":
-      - "todo-todo"  # shotty slide clip / mini kill streak early in game
-      - "todo-todo"  # last life on bolt action
-    "2025-10-28_19-46-45":
-      - "todo-todo"  # 1st round best play life + play of round
-      - "11:15-13:42"  # 2nd play of round
-    "2025-10-28_20-29-44":
-      - "todo-1:35"  # end when killstreak rocket hits
 
 app:
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
+  - tasks.clips.count

@@ -14,9 +14,15 @@ from runtimepy.channel.environment.command.parser import ChannelCommand
 from runtimepy.net.arbiter.info import AppInfo, RuntimeStruct
 from runtimepy.primitives import Uint8, Uint32
 from vcorelib.dict import GenericStrDict
+from vcorelib.io import ARBITER, DEFAULT_INCLUDES_KEY
 from vcorelib.io.bus import BUS
+from vcorelib.logging import LoggerType
+from vcorelib.math import nano_str
+from vcorelib.math.constants import to_nanos
+from vcorelib.paths import find_file
 
 # internal
+from apothecary import PKG_NAME
 from apothecary.obs import ObsWebsocketConnection, build_media_input_action
 from apothecary.obs.context import (
     app_windows_common,
@@ -108,6 +114,34 @@ CURSOR_ERROR_MAX_MS = 50
 CURSOR_INCR_AMOUNT = 2150  # ~128 frame minimum it seems
 
 
+def count_clips(
+    fps: int, *clips: tuple[int, int], logger: LoggerType = None
+) -> float:
+    """Count configured clip duration."""
+
+    duration = 0.0
+    for idx, segment in enumerate(clips):
+        current = segment[1] - segment[0]
+        duration += current
+        if logger is not None:
+            logger.info(
+                "%d (%d) - %ss",
+                idx,
+                round((segment[0] / fps) * 1000),
+                nano_str(to_nanos(current / fps), True),
+            )
+
+    # convert to seconds
+    duration /= fps
+
+    if logger is not None:
+        logger.info(
+            "Total clip time: %ss.", nano_str(to_nanos(duration), True)
+        )
+
+    return duration
+
+
 class ObsClips(RuntimeStruct):
     """A struct implementing garbage-collection interfaces."""
 
@@ -149,7 +183,28 @@ class ObsClips(RuntimeStruct):
         else:
             await self.play()
 
-    def init_env(self) -> None:
+    def count_clips(self) -> int:
+        """Count clip durations and log information."""
+
+        config = ARBITER.decode(
+            find_file(
+                f"package://{PKG_NAME}/obs_projects"
+                f"/{self.collector.assets.name}.yaml",
+                strict=True,
+                logger=self.logger,
+            ),
+            logger=self.logger,
+            require_success=True,
+            includes_key=DEFAULT_INCLUDES_KEY,
+        ).data["config"]
+
+        clips: list[tuple[int, int]] = config["clips"]  # type: ignore
+
+        count_clips(self.fps, *clips, logger=self.logger)
+
+        return clips[-1][1]
+
+    def init_env(self) -> None:  # pylint: disable=too-many-statements
         """Initialize this sample environment."""
 
         self.collector = ClipCollector(
@@ -186,19 +241,13 @@ class ObsClips(RuntimeStruct):
 
         async def cursor(_: Namespace, __: Optional[FieldOrChannel]) -> None:
             """Set the cursor position."""
-
             await self.set_cursor()
 
-            error: int = self.env.value("overlay_cursor")  # type: ignore
-            cursor: int = self.env.value("cursor")  # type: ignore
-            error -= cursor
+        async def count(_: Namespace, __: Optional[FieldOrChannel]) -> None:
+            """Set the cursor position."""
+            self.count_clips()
 
-            # Adjust cursor if necessary.
-            if abs(error) > CURSOR_ERROR_MAX_MS:
-                self.logger.info("Adjusting cursor by %d ms.", error)
-                self.cursor.increment(error)
-
-        self._setup_async_commands(do_exit, play, pause, cursor, toggle)
+        self._setup_async_commands(do_exit, play, pause, cursor, toggle, count)
 
         self.cursor_scalar = Uint8()
         self.env.int_channel(
@@ -211,6 +260,8 @@ class ObsClips(RuntimeStruct):
             amount = CURSOR_INCR_AMOUNT * self.cursor_scalar.value
 
             current: int = self.env.value("clip_cursor")  # type: ignore
+
+            self.logger.debug(payload)
 
             if payload.get("toggle"):
                 await self.toggle()
@@ -230,6 +281,11 @@ class ObsClips(RuntimeStruct):
             if payload.get("reset"):
                 self.cursor.value = 0
                 await self.refresh_sources()
+
+            if payload.get("count"):
+                last_frame = self.count_clips()
+                if payload.get("goto_end"):
+                    self.cursor.value = int(last_frame * 1000 / self.fps)
 
         BUS.register_ro("clips", clips_handler)
 
@@ -412,6 +468,15 @@ class ObsClips(RuntimeStruct):
         )
         await asyncio.sleep(0.1)
         await self.update_cursor_info()
+
+        error: int = self.env.value("overlay_cursor")  # type: ignore
+        cursor: int = self.env.value("cursor")  # type: ignore
+        error -= cursor
+
+        # Adjust cursor if necessary.
+        if abs(error) > CURSOR_ERROR_MAX_MS:
+            self.logger.info("Adjusting cursor by %d ms.", error)
+            self.cursor.increment(error)
 
     def poll(self) -> None:
         """

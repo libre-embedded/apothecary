@@ -10,15 +10,13 @@ from experimental_lowqa.prompts import async_boolean_select
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
-from vcorelib.math import nano_str
-from vcorelib.math.constants import to_nanos
 from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.audio.path import extract_audio
 from apothecary.gak.obs import BORDER_PX
 from apothecary.obs.animations import AnimationManager
-from apothecary.obs.clips import ObsClips
+from apothecary.obs.clips import ObsClips, count_clips
 from apothecary.obs.context import (
     app_common_path,
     app_videos_path,
@@ -432,26 +430,10 @@ async def handle_game_audio(app: AppInfo) -> int:
 async def count(app: AppInfo) -> int:
     """Count configured clip duration."""
 
-    fps = app.config_param("fps", 1, strict=True)
-
-    duration = 0.0
-    for idx, segment in enumerate(
-        app.config_param("clips", [[0, 0]], strict=True)
-    ):
-        current = segment[1] - segment[0]
-        duration += current
-        app.logger.info(
-            "%d (%d) - %ss",
-            idx,
-            round((segment[0] / fps) * 1000),
-            nano_str(to_nanos(current / fps), True),
-        )
-
-    # convert to seconds
-    duration /= fps
-
-    app.logger.info(
-        "Total clip time: %ss.", nano_str(to_nanos(duration), True)
+    duration = count_clips(
+        app.config_param("fps", 1, strict=True),
+        *app.config_param("clips", [[0, 0]], strict=True),  # type: ignore
+        logger=app.logger,
     )
 
     assert duration <= MAX_SHORT_S, duration
