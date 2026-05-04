@@ -1,9 +1,10 @@
 ---
 config:
   # need params to move logo out of way of map
+  healthbar_y_offset: &healthbar_y_offset 116
   scene_setup_kwargs:
     "H/D":
-      healthbar_y_offset: &healthbar_y_offset 116
+      healthbar_y_offset: *healthbar_y_offset
     "D/H":
       healthbar_y_offset: *healthbar_y_offset
     "DPS Full":

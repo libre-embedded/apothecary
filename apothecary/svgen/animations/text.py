@@ -123,6 +123,6 @@ def overlay_frame_data_meta_no_percent(
             )
             y_pos += size
 
-        return {"text": texts, "opacity": 0.6}
+        return {"text": texts, "opacity": 0.8}
 
     return frame_data

@@ -38,11 +38,21 @@ config:
     9202: Healer Full
     9990: DPS Full
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: Kingdom Flag Capture
+  font_scalar: 0.8
+  x_offset: -112
 
-  youtube_keywords: []
+  youtube_keywords:
+    - Templar
+    - Retribution
+    - Paladin
+    - Voidweaver
+    - Shadow
+    - Priest
+    - Twin Peaks
+    - 10v10
+    - Random Battleground
+    - Leveling
 
   game_volume_offset: -0.1
   music: levelbg00.wav
@@ -64,9 +74,9 @@ config:
     - [28564, 29955]
     - [38528, 39165]
 
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+# port_overrides:
+#   # useful for 'tasks.clips.viewer'
+#   runtimepy_http_server: 8001
 app:
   # clip workflow
   # - tasks.clips.viewer
@@ -74,10 +84,18 @@ app:
   # - tasks.clips.duo_combiner
   # wow video workflow
   # - apothecary.gak.tasks.compute_action_time
-  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.audio.generate_all
   # - tasks.obs.build_quad
+  # - tasks.intro.generate_common_intro_outro
+  # - tasks.intro.generate_common_overlay
+  # - tasks.thumbnail.wow_thumbnail
+  - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube_wow
+  # - tasks.wow.irradiated_full
 
 structs:
   - name: clips

@@ -1,3 +1,5 @@
+# pylint: disable=too-many-lines
+
 """
 A module implementing interfaces for recording YouTube shorts.
 """
@@ -15,6 +17,7 @@ from apothecary.gak.obs import (
     OPACITY,
     X_OFFSET,
 )
+from apothecary.gak.tasks import action_time_s, generate_intro_outro
 from apothecary.obs import (
     ObsActions,
     build_media_input_action,
@@ -33,6 +36,7 @@ from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S
+from tasks.obs import handle_inner_transitions
 
 # pylint: disable=too-many-statements, too-many-locals
 
@@ -661,7 +665,12 @@ async def healer_short(
         )
         main_sources.append(source)
         await film.set_transform(
-            item_id, scene=scene, lock=True, positionX=X_OFFSET, **CROP_KWARGS
+            item_id,
+            scene=scene,
+            lock=True,
+            positionX=X_OFFSET,
+            positionY=BORDER_PX + app.config_param("healthbar_y_offset", 0),
+            **CROP_KWARGS,
         )
         await film.create_source_filter(
             "Opacity",
@@ -669,6 +678,8 @@ async def healer_short(
             source=source,
             opacity=OPACITY,
         )
+
+        intro_frames, outro_frames = await generate_intro_outro(app)
 
         # Intro movie.
         intro_source = "Intro Animation"
@@ -708,13 +719,7 @@ async def healer_short(
         )
 
         # Load timings.
-        startup_frames = round(
-            app.config_param("startup_s", 0, strict=True) * fps
-        )
-        action_frames = app.config_param(
-            "intro_frames", 0, strict=True
-        ) + round(app.config_param("action_time_s", 0, strict=True) * fps)
-        outro_frames = app.config_param("outro_frames", 0, strict=True)
+        action_frames = intro_frames + round(await action_time_s(app) * fps)
 
         # Reduce action time and increase startup time until movie is within
         # limit.
@@ -728,25 +733,37 @@ async def healer_short(
             # Play main sources (tied to game).
             *(build_media_input_action(PLAY, name=x)[1] for x in main_sources),
             # Start intro sources (music assets and intro movie).
-            *list(fsleep(startup_frames)),
+            *list(fsleep(round(app.config_param("startup_s", 0) * fps))),
             *(
                 build_media_input_action(PLAY, name=x)[1]
                 for x in intro_sources
             ),
         ]
 
-        actions.extend(list(fsleep(extra_startup_frames)))
-        actions.append(build_media_input_action(PLAY, name=intro_source)[1])
+        builder = ObsActionBuilder(fps)
+        await handle_inner_transitions(
+            app,
+            builder,
+            film,
+            asset_prefix,
+            suffix,
+            0,
+            is_short=True,
+            short_scene=scene,
+        )
+
+        builder.sleep(extra_startup_frames)
+
+        builder.source_action(intro_source)
 
         with recording_scope(actions):
             # Wait for full intro and main body.
-            actions.extend(list(fsleep(action_frames)))
+            builder.sleep(action_frames)
 
             # Play outro last.
-            actions.append(
-                build_media_input_action(PLAY, name=outro_source)[1]
-            )
-            actions.extend(list(fsleep(outro_frames)))
+            builder.source_action(outro_source)
+            actions.extend(builder.build())
+            actions.extend(fsleep(outro_frames))
 
         await film.conn.batch(*actions, sleep_frames(fps)[1])
 
@@ -895,7 +912,12 @@ async def dps_short(app: AppInfo) -> int:
         )
         main_sources.append(source)
         await film.set_transform(
-            item_id, scene=scene, lock=True, positionX=X_OFFSET, **CROP_KWARGS
+            item_id,
+            scene=scene,
+            lock=True,
+            positionX=X_OFFSET,
+            positionY=BORDER_PX + app.config_param("healthbar_y_offset", 0),
+            **CROP_KWARGS,
         )
         await film.create_source_filter(
             "Opacity",
@@ -903,6 +925,8 @@ async def dps_short(app: AppInfo) -> int:
             source=source,
             opacity=OPACITY,
         )
+
+        intro_frames, outro_frames = await generate_intro_outro(app)
 
         # Intro movie.
         intro_source = "Intro Animation"
@@ -942,13 +966,7 @@ async def dps_short(app: AppInfo) -> int:
         )
 
         # Load timings.
-        startup_frames = round(
-            app.config_param("startup_s", 0, strict=True) * fps
-        )
-        action_frames = app.config_param(
-            "intro_frames", 0, strict=True
-        ) + round(app.config_param("action_time_s", 0, strict=True) * fps)
-        outro_frames = app.config_param("outro_frames", 0, strict=True)
+        action_frames = intro_frames + round(await action_time_s(app) * fps)
 
         # Reduce action time and increase startup time until movie is within
         # limit.
@@ -962,25 +980,37 @@ async def dps_short(app: AppInfo) -> int:
             # Play main sources (tied to game).
             *(build_media_input_action(PLAY, name=x)[1] for x in main_sources),
             # Start intro sources (music assets and intro movie).
-            *list(fsleep(startup_frames)),
+            *list(fsleep(round(app.config_param("startup_s", 0) * fps))),
             *(
                 build_media_input_action(PLAY, name=x)[1]
                 for x in intro_sources
             ),
         ]
 
-        actions.extend(list(fsleep(extra_startup_frames)))
-        actions.append(build_media_input_action(PLAY, name=intro_source)[1])
+        builder = ObsActionBuilder(fps)
+        await handle_inner_transitions(
+            app,
+            builder,
+            film,
+            asset_prefix,
+            suffix,
+            0,
+            is_short=True,
+            short_scene=scene,
+        )
+
+        builder.sleep(extra_startup_frames)
+
+        builder.source_action(intro_source)
 
         with recording_scope(actions):
             # Wait for full intro and main body.
-            actions.extend(list(fsleep(action_frames)))
+            builder.sleep(action_frames)
 
             # Play outro last.
-            actions.append(
-                build_media_input_action(PLAY, name=outro_source)[1]
-            )
-            actions.extend(list(fsleep(outro_frames)))
+            builder.source_action(outro_source)
+            actions.extend(builder.build())
+            actions.extend(fsleep(outro_frames))
 
         await film.conn.batch(*actions, sleep_frames(fps)[1])
 

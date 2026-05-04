@@ -181,8 +181,20 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
             outro_frame_data_meta,
         ),
         (
+            "8x9-circle",
+            (cfg_width // 2, cfg_height),
+            intro_frame_data_meta,
+            outro_frame_data_meta,
+        ),
+        (
             "16x9-circle-yellow",
             (cfg_width, cfg_height),
+            intro_frame_data_meta,
+            outro_frame_data_meta,
+        ),
+        (
+            "8x9-circle-yellow",
+            (cfg_width // 2, cfg_height),
             intro_frame_data_meta,
             outro_frame_data_meta,
         ),

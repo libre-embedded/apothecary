@@ -1,3 +1,5 @@
+# pylint: disable=too-many-lines
+
 """
 A module implementing OBS-related tasks.
 
@@ -608,7 +610,7 @@ async def build_quad(app: AppInfo) -> int:
             )
 
             # Sleep for action duration.
-            sleep_count = int(await action_time_s(app) * fps)
+            sleep_count = round(await action_time_s(app) * fps)
             while sleep_count > 0:
                 iteration = min(sleep_count, MAX_SLEEP_FRAMES)
                 actions.append(sleep_frames(iteration)[1])
@@ -655,6 +657,8 @@ async def handle_inner_transitions(
     asset_prefix: str,
     suffix: str,
     intro_frames: int,
+    is_short: bool = False,
+    short_scene: str = None,
 ) -> None:
     """Add inner-transition sources and schedule transition restarts."""
 
@@ -663,35 +667,51 @@ async def handle_inner_transitions(
     if not clips:
         return
 
-    for scene in SCENES:
-        if "Full" in scene:
-            # Determine animation variant.
-            variant = ""
-            if scene == app.config_param("intro_scene", "", strict=True):
-                variant = app.config_param("intro_variant", "", strict=True)
-            elif scene == app.config_param("outro_scene", "", strict=True):
-                variant = app.config_param("outro_variant", "", strict=True)
-            assert variant
+    async def add_transitions(scene: str, variant: str) -> None:
+        """Add transitions based on scene and variant."""
 
-            source = f"{scene} Inner Transition"
-            await film.create_input(
-                source,
-                "ffmpeg_source",
-                scene=scene,
-                local_file=f"{asset_prefix}..\\common\\"
-                f"inner\\{variant}-0p5.{suffix}",
-                lock=True,
-                restart_on_activate=False,
-                hw_decode=True,
-                mute=True,
-                stop=True,
-                tracks=[],
-            )
+        source = f"{scene} Inner Transition"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{asset_prefix}..\\common\\"
+            f"inner\\{variant}-0p5.{suffix}",
+            lock=True,
+            restart_on_activate=False,
+            hw_decode=True,
+            mute=True,
+            stop=True,
+            tracks=[],
+        )
 
-            for frame in wow_inner_transition_points(intro_frames, 61, clips):
-                app.logger.info("inner: %d", frame)
-                builder.source_actions.setdefault(frame, [])
-                builder.source_actions[frame].append((source, RESTART))
+        for frame in wow_inner_transition_points(intro_frames, 61, clips):
+            app.logger.info("inner: %d", frame)
+            builder.source_actions.setdefault(frame, [])
+            builder.source_actions[frame].append((source, RESTART))
+
+    if is_short:
+        assert short_scene
+        await add_transitions(
+            short_scene,
+            "8x9-circle" if "Healer" in short_scene else "8x9-circle-yellow",
+        )
+    else:
+        for scene in SCENES:
+            if "Full" in scene:
+                # Determine animation variant.
+                variant = ""
+                if scene == app.config_param("intro_scene", "", strict=True):
+                    variant = app.config_param(
+                        "intro_variant", "", strict=True
+                    )
+                elif scene == app.config_param("outro_scene", "", strict=True):
+                    variant = app.config_param(
+                        "outro_variant", "", strict=True
+                    )
+                assert variant
+
+                await add_transitions(scene, variant)
 
 
 async def prod_base(
