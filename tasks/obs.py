@@ -8,7 +8,7 @@ blob/master/docs/generated/protocol.md#enums
 # built-in
 import asyncio
 from contextlib import AsyncExitStack
-from typing import Any, NamedTuple
+from typing import Any, Iterator, NamedTuple
 
 # third-party
 from quasimoto.wave.reader import WaveReader
@@ -34,7 +34,7 @@ from apothecary.obs import (
     sleep_frames,
 )
 from apothecary.obs.context import app_videos_path, obs_film, recording_scope
-from apothecary.obs.film import PLAY, AudioMonitorType, ObsFilm
+from apothecary.obs.film import PLAY, RESTART, AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 
@@ -628,6 +628,72 @@ async def build_quad(app: AppInfo) -> int:
     return 0
 
 
+def wow_inner_transition_points(
+    offset: int, animation_duration: int, clips: list[tuple[int, int]]
+) -> Iterator[int]:
+    """Get the frame indices that inner transitions need to be centered on."""
+
+    frame_index = 0
+
+    for start, end in clips[:-1]:
+        delta = (end - start) - 3  # concatenated video artifact
+
+        full = min(animation_duration // 2, delta)
+        frame_index += delta - full
+
+        result = frame_index - offset
+        assert result >= 0
+        yield result
+
+        frame_index += full
+
+
+async def handle_inner_transitions(
+    app: AppInfo,
+    builder: ObsActionBuilder,
+    film: ObsFilm,
+    asset_prefix: str,
+    suffix: str,
+    intro_frames: int,
+) -> None:
+    """Add inner-transition sources and schedule transition restarts."""
+
+    clips: list[tuple[int, int]] = app.config_param("clips", [])
+
+    if not clips:
+        return
+
+    for scene in SCENES:
+        if "Full" in scene:
+            # Determine animation variant.
+            variant = ""
+            if scene == app.config_param("intro_scene", "", strict=True):
+                variant = app.config_param("intro_variant", "", strict=True)
+            elif scene == app.config_param("outro_scene", "", strict=True):
+                variant = app.config_param("outro_variant", "", strict=True)
+            assert variant
+
+            source = f"{scene} Inner Transition"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{asset_prefix}..\\common\\"
+                f"inner\\{variant}-0p5.{suffix}",
+                lock=True,
+                restart_on_activate=False,
+                hw_decode=True,
+                mute=True,
+                stop=True,
+                tracks=[],
+            )
+
+            for frame in wow_inner_transition_points(intro_frames, 61, clips):
+                app.logger.info("inner: %d", frame)
+                builder.source_actions.setdefault(frame, [])
+                builder.source_actions[frame].append((source, RESTART))
+
+
 async def prod_base(
     app: AppInfo,
     linear_actions: list[str | float | int],
@@ -754,6 +820,10 @@ async def prod_base(
         builder.linear(*linear_actions)
         builder.transitions.update(app.config_param("frame_actions", {}))
 
+        await handle_inner_transitions(
+            app, builder, film, asset_prefix, suffix, intro_frames
+        )
+
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
         pre_record = [
             # disable preview (???)
@@ -821,7 +891,7 @@ async def prod(app: AppInfo) -> int:
 
     return await prod_base(
         app,
-        app.config_param("actions", [0, ""], strict=True),
+        app.config_param("actions", []),
         False,  # should never use overlay here
         app.config_param("do_intro", True),
         app.config_param("do_transitions", True),

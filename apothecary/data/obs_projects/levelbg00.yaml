@@ -13,7 +13,7 @@ config:
   source_frames: 10685  # bypass re-count frames
 
   # - "D/H"
-  actions: []
+  # actions: []
 
   # frame index -> scene name
   frame_actions: {}
@@ -50,7 +50,9 @@ app:
   # - tasks.clips.duo_combiner
   # wow video workflow
   # - apothecary.gak.tasks.compute_action_time
-  - tasks.obs.prod
+  # - tasks.obs.prod
+  # - tasks.audio.generate_all
+  - tasks.obs.build_quad
 
 structs:
   - name: clips
