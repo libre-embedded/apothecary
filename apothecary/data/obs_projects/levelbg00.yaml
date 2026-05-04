@@ -18,7 +18,25 @@ config:
   #  - "D/H"
 
   # frame index -> scene name
-  frame_actions: {}
+  frame_actions:
+    432: H/D
+    882: DPS Full
+    2102: H/D
+    2700: DPS Full
+    3045: Healer Full
+    3770: DPS Full
+    4761: D/H
+    4949: H/D
+    5373: Healer Full
+    5546: D/H
+    5897: Healer Full
+    6888: H/D
+    7118: DPS Full
+    7670: D/H
+    7953: DPS Full
+    8743: D/H
+    9202: Healer Full
+    9990: DPS Full
 
   youtube_name: todo
   # font_scalar: 0.8
@@ -26,8 +44,12 @@ config:
 
   youtube_keywords: []
 
-  # not recored yet
-  # music: cod01_instrumental
+  game_volume_offset: -0.1
+  music: levelbg00.wav
+
+  # drums were at 90% for mix
+  # music_volume: 0.9
+  # record_audio: true
 
   disable_viewer: true
   clips:
@@ -52,9 +74,10 @@ app:
   # - tasks.clips.duo_combiner
   # wow video workflow
   # - apothecary.gak.tasks.compute_action_time
+  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.audio.generate_all
-  - tasks.obs.build_quad
+  # - tasks.obs.build_quad
 
 structs:
   - name: clips

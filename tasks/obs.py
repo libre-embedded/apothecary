@@ -900,6 +900,7 @@ async def prod(app: AppInfo) -> int:
         app.config_param("do_intro", True),
         app.config_param("do_transitions", True),
         app.config_param("do_outro", True),
+        record_audio=app.config_param("record_audio", False),
     )
 
 
