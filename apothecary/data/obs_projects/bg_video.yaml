@@ -1,0 +1,12 @@
+---
+config:
+  # need params to move logo out of way of map
+  scene_setup_kwargs:
+    "H/D":
+      healthbar_y_offset: &healthbar_y_offset 116
+    "D/H":
+      healthbar_y_offset: *healthbar_y_offset
+    "DPS Full":
+      game_logo_x_offset: &game_logo_x_offset 368
+    "Healer Full":
+      game_logo_x_offset: *game_logo_x_offset

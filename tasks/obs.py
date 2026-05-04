@@ -728,6 +728,9 @@ async def prod_base(
     ):
         # Set up scenes and sources.
         sources = []
+        scene_setup_kwargs: dict[str, dict[str, Any]] = app.config_param(
+            "scene_setup_kwargs", {}
+        )
         for name, method in SCENES.items():
             sources.extend(
                 await method(  # type: ignore
@@ -735,6 +738,7 @@ async def prod_base(
                     name,
                     asset_prefix,
                     game_volume=game_volume,
+                    **scene_setup_kwargs.get(name, {}),
                 )
             )
 
@@ -905,12 +909,16 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
     async with obs_film(app) as (film, asset_prefix):
         # Set up scenes and sources.
         sources = []
+        scene_setup_kwargs: dict[str, dict[str, Any]] = app.config_param(
+            "scene_setup_kwargs", {}
+        )
         for name, method in SCENES.items():
             sources.extend(
                 await method(  # type: ignore
                     film,
                     name,
                     asset_prefix,
+                    **scene_setup_kwargs.get(name, {}),
                 )
             )
 

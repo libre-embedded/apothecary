@@ -20,6 +20,7 @@ async def setup_healer_scene(
     asset: str = DEFAULT_HEALER,
     transition_duration: int = None,
     game_volume: float = None,
+    game_logo_x_offset: int = 0,
 ) -> list[str]:
     """Set up the fullscreen healer scene."""
 
@@ -73,7 +74,7 @@ async def setup_healer_scene(
     await film.set_transform(
         item_id,
         scene=scene,
-        positionX=1664 - BORDER_PX,
+        positionX=1664 - (BORDER_PX + game_logo_x_offset),
         positionY=BORDER_PX,
         lock=True,
     )
@@ -103,6 +104,7 @@ async def setup_dps_scene(
     asset: str = DEFAULT_DPS,
     transition_duration: int = None,
     game_volume: float = None,
+    game_logo_x_offset: int = 0,
 ) -> list[str]:
     """Set up the fullscreen healer scene."""
 
@@ -155,7 +157,7 @@ async def setup_dps_scene(
     await film.set_transform(
         item_id,
         scene=scene,
-        positionX=1664 - BORDER_PX,
+        positionX=1664 - (BORDER_PX + game_logo_x_offset),
         positionY=BORDER_PX,
         lock=True,
     )
@@ -179,13 +181,12 @@ async def setup_dps_scene(
 
 
 CROP_KWARGS: dict[str, Any] = {
-    "cropLeft": 143,
-    "cropRight": 1552,
-    "cropTop": 871,
-    "cropBottom": 153,
-    "positionY": BORDER_PX,
+    "cropLeft": 130,
+    "cropRight": 1570,
+    "cropTop": 876,
+    "cropBottom": 152,
 }
-X_OFFSET = 365
+X_OFFSET = 369
 OPACITY = 0.6
 
 
@@ -195,6 +196,7 @@ async def healer_dps_healthbars(
     asset_prefix: str,
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
+    y_offset: int = 0,
 ) -> list[str]:
     """Add health bar overlays for H/D scene."""
 
@@ -218,6 +220,7 @@ async def healer_dps_healthbars(
         scene=scene,
         lock=True,
         positionX=X_OFFSET,
+        positionY=BORDER_PX + y_offset,
         **CROP_KWARGS,
     )
     await film.create_source_filter(
@@ -245,6 +248,7 @@ async def healer_dps_healthbars(
         scene=scene,
         lock=True,
         positionX=X_OFFSET + 960,
+        positionY=BORDER_PX + y_offset,
         **CROP_KWARGS,
     )
     await film.create_source_filter(
@@ -262,6 +266,7 @@ async def setup_healer_dps(
     dps: str = DEFAULT_DPS,
     transition_duration: int = None,
     game_volume: float = None,
+    healthbar_y_offset: int = 0,
 ) -> list[str]:
     """Set up healer/dps scene."""
 
@@ -405,7 +410,12 @@ async def setup_healer_dps(
 
     video_sources.extend(
         await healer_dps_healthbars(
-            film, scene, asset_prefix, healer=healer, dps=dps
+            film,
+            scene,
+            asset_prefix,
+            healer=healer,
+            dps=dps,
+            y_offset=healthbar_y_offset,
         )
     )
 
@@ -418,6 +428,7 @@ async def dps_healer_healthbars(
     asset_prefix: str,
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
+    y_offset: int = 0,
 ) -> list[str]:
     """Add health bar overlays for D/H scene."""
 
@@ -437,7 +448,12 @@ async def dps_healer_healthbars(
     )
     video_sources.append(source)
     await film.set_transform(
-        item_id, scene=scene, lock=True, positionX=X_OFFSET, **CROP_KWARGS
+        item_id,
+        scene=scene,
+        lock=True,
+        positionX=X_OFFSET,
+        positionY=BORDER_PX + y_offset,
+        **CROP_KWARGS,
     )
     await film.create_source_filter(
         "Opacity", "color_filter_v2", source=source, opacity=OPACITY
@@ -461,6 +477,7 @@ async def dps_healer_healthbars(
         scene=scene,
         lock=True,
         positionX=X_OFFSET + 960,
+        positionY=BORDER_PX + y_offset,
         **CROP_KWARGS,
     )
     await film.create_source_filter(
@@ -481,6 +498,7 @@ async def setup_dps_healer(
     dps: str = DEFAULT_DPS,
     transition_duration: int = None,
     game_volume: float = None,
+    healthbar_y_offset: int = 0,
 ) -> list[str]:
     """Create dps/healer scene."""
 
@@ -624,7 +642,12 @@ async def setup_dps_healer(
 
     video_sources.extend(
         await dps_healer_healthbars(
-            film, scene, asset_prefix, healer=healer, dps=dps
+            film,
+            scene,
+            asset_prefix,
+            healer=healer,
+            dps=dps,
+            y_offset=healthbar_y_offset,
         )
     )
 
