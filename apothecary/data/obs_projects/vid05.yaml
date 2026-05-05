@@ -35,7 +35,8 @@ config:
 # use 'proj' target
 app:
   # - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
-  - tasks.publish.upload_youtube_wow
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
+  - tasks.wow.irradiated_full
