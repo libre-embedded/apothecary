@@ -89,7 +89,9 @@ async def irradiated_upload(app: AppInfo) -> int:
         desc_parts = [desc]
 
         if name == "irradiated_main":
-            desc_parts.append(youtube_url(results["short"]["id"], short=True))
+            desc_parts.append(
+                youtube_url(results["irradiated_short"]["id"], short=True)
+            )
 
         results[name] = await async_upload(
             path,
