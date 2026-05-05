@@ -90,12 +90,14 @@ app:
   # - tasks.intro.generate_common_intro_outro
   # - tasks.intro.generate_common_overlay
   # - tasks.thumbnail.wow_thumbnail
-  - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
-  - tasks.publish.upload_youtube_wow
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
   # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.irradiated_upload
 
 structs:
   - name: clips

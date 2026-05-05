@@ -77,8 +77,8 @@ async def irradiated_upload(app: AppInfo) -> int:
     keywords.extend(DEFAULT_KEYWORDS.copy())
 
     videos = {
-        "short": f"{base} || Irradiated",
-        "main": f"{base} = Irradiated",
+        "irradiated_short": f"{base} || Irradiated",
+        "irradiated_main": f"{base} = Irradiated",
     }
 
     results: dict[str, dict[str, Any]] = {}
@@ -88,7 +88,7 @@ async def irradiated_upload(app: AppInfo) -> int:
 
         desc_parts = [desc]
 
-        if name == "main":
+        if name == "irradiated_main":
             desc_parts.append(youtube_url(results["short"]["id"], short=True))
 
         results[name] = await async_upload(
@@ -102,7 +102,7 @@ async def irradiated_upload(app: AppInfo) -> int:
     assert await irradiated_thumbnail(app) == 0
     await async_thumbnail(
         app_videos_path(app).joinpath("thumbnail", "variant0.png"),
-        results["main"]["id"],
+        results["irradiated_main"]["id"],
     )
 
     return 0
@@ -123,7 +123,7 @@ async def irradiated_upscale(app: AppInfo) -> int:
     out_dir = proj_dir.joinpath("cuts")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    output = out_dir.joinpath(f"main{VIDEO_SUFFIX}")
+    output = out_dir.joinpath(f"irradiated_main{VIDEO_SUFFIX}")
     if not output.is_file():
         tasks.append(
             run_command(
@@ -143,7 +143,7 @@ async def irradiated_upscale(app: AppInfo) -> int:
             )
         )
 
-    output = out_dir.joinpath(f"short{VIDEO_SUFFIX}")
+    output = out_dir.joinpath(f"irradiated_short{VIDEO_SUFFIX}")
     if not output.is_file():
         tasks.append(
             run_command(

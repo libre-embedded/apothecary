@@ -3,6 +3,7 @@ A module implementing OBS-settings management interfaces.
 """
 
 # built-in
+import asyncio
 from enum import Enum, auto
 from typing import Any
 
@@ -88,6 +89,7 @@ class VideoType(Enum):
         # Apply settings if necessary.
         if settings != film.video_settings:
             await film.conn.obs_request("SetVideoSettings", data=settings)
+            await asyncio.sleep(2)
             await film.get_video_settings(log=False)
 
         assert settings == film.video_settings, (settings, film.video_settings)
