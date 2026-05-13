@@ -23,9 +23,13 @@ from apothecary.obs.context import (
 from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
-from apothecary.svgen.animations.logo import corner_frame_data_meta
+from apothecary.svgen.animations.logo import (
+    background_frame_data_meta,
+    corner_frame_data_meta,
+)
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import (
+    animated_background_config,
     animated_background_monochrome_config,
 )
 from apothecary.video import VIDEO_SUFFIX
@@ -332,9 +336,18 @@ async def irradiated_animations(app: AppInfo) -> int:
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
 
+    background_kwargs = {
+        "compose": animated_background_monochrome_config,
+        "frame_data": irradiated_frame_data_meta,
+        "filter_depth": 3 * filter_depth,
+        "audio": audio,
+    }
+
     if app.config_param("grayscale", False):
         variant = "black"
         logo_variant = "white"
+        background_kwargs["compose"] = animated_background_config
+        background_kwargs["frame_data"] = background_frame_data_meta
     else:
         variant = (
             "yellow"
@@ -356,10 +369,7 @@ async def irradiated_animations(app: AppInfo) -> int:
                 fps,
                 width,
                 height,
-                compose=animated_background_monochrome_config,
-                frame_data=irradiated_frame_data_meta,
-                audio=audio,
-                filter_depth=3 * filter_depth,
+                **background_kwargs,  # type: ignore
             )
         )
 
@@ -373,10 +383,7 @@ async def irradiated_animations(app: AppInfo) -> int:
                 fps,
                 height,
                 width,
-                compose=animated_background_monochrome_config,
-                frame_data=irradiated_frame_data_meta,
-                audio=audio,
-                filter_depth=3 * filter_depth,
+                **background_kwargs,  # type: ignore
             )
         )
 

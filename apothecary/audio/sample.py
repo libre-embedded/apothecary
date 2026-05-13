@@ -275,6 +275,8 @@ async def logo_graphic(  # pylint: disable=too-many-locals
 ) -> int:
     """Generate a logo graphic animation."""
 
+    logger.info("%dx%dpx %dfps (%s) %s", width, height, fps, variant, output)
+
     with ExitStack() as stack:
         # Generate a sample audio file if no other audio data source was
         # provided.
