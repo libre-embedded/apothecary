@@ -9,6 +9,7 @@ config:
   # font_scalar: 0.8
   x_offset: -96
   youtube_name: Beat to Quarters
+  youtube_name_suffix: ""
 
   grayscale: true
 

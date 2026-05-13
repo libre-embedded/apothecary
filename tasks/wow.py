@@ -76,9 +76,10 @@ async def irradiated_upload(app: AppInfo) -> int:
     keywords.extend(MUSIC_KEYWORDS.copy())
     keywords.extend(DEFAULT_KEYWORDS.copy())
 
+    name_suffix = app.config_param("youtube_name_suffix", " Irradiated")
     videos = {
-        "irradiated_short": f"{base} || Irradiated",
-        "irradiated_main": f"{base} = Irradiated",
+        "irradiated_short": f"{base} ||{name_suffix}",
+        "irradiated_main": f"{base} ={name_suffix}",
     }
 
     results: dict[str, dict[str, Any]] = {}
