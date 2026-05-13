@@ -1,0 +1,18 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug we_shall_beat_to_quarters
+  asset_subdir: *slug
+
+  # font_scalar: 0.8
+  # x_offset: -96
+  youtube_name: Beat to Quarters
+
+  grayscale: true
+
+app:
+  # - tasks.intro.generate_common_intro_outro
+  - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_horizontal

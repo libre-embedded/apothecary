@@ -331,11 +331,17 @@ async def irradiated_animations(app: AppInfo) -> int:
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
 
-    variant = (
-        "yellow"
-        if app.config_param("intro_variant", "", strict=True) == "16x9-circle"
-        else "purple"
-    )
+    if app.config_param("grayscale", False):
+        variant = "black"
+        logo_variant = "white"
+    else:
+        variant = (
+            "yellow"
+            if app.config_param("intro_variant", "", strict=True)
+            == "16x9-circle"
+            else "purple"
+        )
+        logo_variant = "purple" if variant == "yellow" else "yellow"
 
     tasks = []
 
@@ -381,7 +387,7 @@ async def irradiated_animations(app: AppInfo) -> int:
             logo_graphic(
                 output,
                 SvgenConfig(project="guild"),
-                "purple" if variant == "yellow" else "yellow",
+                logo_variant,
                 fps,
                 logo_width,
                 logo_width,
