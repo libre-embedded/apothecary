@@ -7,12 +7,16 @@ config:
   asset_subdir: *slug
 
   # font_scalar: 0.8
-  # x_offset: -96
+  x_offset: -96
   youtube_name: Beat to Quarters
 
   grayscale: true
 
 app:
   # - tasks.intro.generate_common_intro_outro
-  - tasks.wow.irradiated_animations
-  - tasks.wow.irradiated_horizontal
+  # - tasks.wow.irradiated_thumbnail
+  # - tasks.wow.irradiated_animations
+  # - tasks.wow.irradiated_horizontal
+  - tasks.wow.irradiated_vertical
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.irradiated_upload
