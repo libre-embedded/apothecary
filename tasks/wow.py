@@ -34,7 +34,7 @@ from apothecary.svgen.symbols.background import (
 )
 from apothecary.video import VIDEO_SUFFIX
 from apothecary.video.measure import count_frames
-from apothecary.youtube import async_thumbnail, async_upload
+from apothecary.youtube import MAX_SHORT_S, async_thumbnail, async_upload
 from tasks.publish import (
     DEFAULT_DESCRIPTION,
     DEFAULT_KEYWORDS,
@@ -263,26 +263,35 @@ async def irradiated_base(  # pylint: disable=too-many-locals
         await film.pause_and_cursor(fps, *sources)
 
         intro_outro_name = f"{'9x16' if is_portrait else '16x9'}-wh-2.{suffix}"
-        animations.builder.source_action(
-            animations.stage_source("intro", intro_outro_name), action=RESTART
-        )
+        intro = animations.stage_source("intro", intro_outro_name)
         outro = animations.stage_source("outro", intro_outro_name)
         await animations.add_staged_sources()
 
-        animations.builder.record_action(True)
+        # Play animations and audio.
         animations.builder.source_action(*sources)
 
         num_frames = await count_frames(
             app_videos_path(app).joinpath(f"irradiated_logo.{suffix}")
         )
+        truncate_frames = 0
 
-        outro_count = animations.counts["outro"][intro_outro_name]
+        # Shorts may need to be truncated.
+        if is_portrait:
+            while num_frames > (MAX_SHORT_S - 1) * fps:
+                truncate_frames += 1
+                num_frames -= 1
 
-        animations.builder.sleep(num_frames - outro_count)
-        animations.builder.source_action(outro, action=RESTART)
-        animations.builder.sleep(outro_count)
+        # Add sleep.
+        animations.builder.sleep(truncate_frames)
 
-        animations.builder.record_action(False)
+        with animations.builder.recording():
+            animations.builder.source_action(intro, action=RESTART)
+
+            outro_count = animations.counts["outro"][intro_outro_name]
+
+            animations.builder.sleep(num_frames - outro_count)
+            animations.builder.source_action(outro, action=RESTART)
+            animations.builder.sleep(outro_count)
 
         await animations.film.conn.batch(*animations.builder.build())
 

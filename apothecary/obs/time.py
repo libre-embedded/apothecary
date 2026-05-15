@@ -3,6 +3,10 @@ A module implementing interfaces for managing issuing OBS commands with
 frame-specific timings.
 """
 
+# built-in
+from contextlib import contextmanager
+from typing import Iterator
+
 # internal
 from apothecary.generated.enums.obs_media_input_action import (
     ObsMediaInputAction,
@@ -120,6 +124,16 @@ class ObsActionBuilder:
         )
         if track:
             self.record_actions[self.frame_index] = state
+
+    @contextmanager
+    def recording(self, track: bool = True) -> Iterator[None]:
+        """Recording start/stop context."""
+
+        self.record_action(True, track=track)
+        try:
+            yield
+        finally:
+            self.record_action(False, track=track)
 
     def source_action(
         self,

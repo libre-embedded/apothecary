@@ -1,7 +1,6 @@
 ---
 includes:
   # music videos:
-  # vid08, vid09,
   # vid10, vid11, cod00, cod01, cod02
   # cod03, cod04, cod05
   # not started:
@@ -10,4 +9,4 @@ includes:
   # cod16, cod17, cod18, cod19, cod20,
   # cod21, cod22, cod_best_play
   # mix01
-  - vid07.yaml
+  - vid10.yaml
