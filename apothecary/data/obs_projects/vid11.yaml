@@ -13,15 +13,19 @@ config:
 
   # need to populate this
   youtube_keywords:
-    - dps1 hero
-    - dps1 spec
-    - dps1 class
-    - healer1 hero
-    - healer1 spec
-    - healer1 class
-    - arena map
+    - Druid of the Claw
+    - Feral
+    - Druid
+    - Chronowarden
+    - Preservation
+    - Evoker
+    - Nokhudon Proving Grounds
     - 2v2
-    - enemy tags...
+    - Sentinel
+    - Marksmanship
+    - Hunter
+    - Guardian of the Grove
+    - Restoration
 
   game_volume: 0.5
   music: vid11_instrumental.wav
@@ -31,7 +35,8 @@ config:
 app:
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
   # - tasks.publish.upload_youtube_wow
+  - tasks.wow.irradiated_full
