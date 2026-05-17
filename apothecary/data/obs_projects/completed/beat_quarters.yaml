@@ -1,6 +1,6 @@
 ---
 includes:
-  - base.yaml
+  - only_drums.yaml
 
 config:
   videos_subdir: &slug we_shall_beat_to_quarters
@@ -9,10 +9,6 @@ config:
   # font_scalar: 0.8
   x_offset: -96
   youtube_name: Beat to Quarters
-  youtube_name_suffix: ""
-  youtube_keywords: [drums, "404", spmkii404, td17, td-17]
-
-  grayscale: true
 
 app:
   # - tasks.intro.generate_common_intro_outro

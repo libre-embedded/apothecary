@@ -1,0 +1,18 @@
+---
+includes:
+  - only_drums.yaml
+
+config:
+  videos_subdir: &slug drums0
+  asset_subdir: *slug
+
+  # font_scalar: 0.8
+  x_offset: -96
+  youtube_name: Labor Ur Warrior
+
+app:
+  # - tasks.wow.irradiated_thumbnail
+  # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_vertical
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.irradiated_upload
