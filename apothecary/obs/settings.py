@@ -88,6 +88,7 @@ class VideoType(Enum):
 
         # Apply settings if necessary.
         if settings != film.video_settings:
+            await asyncio.sleep(1)
             await film.conn.obs_request("SetVideoSettings", data=settings)
             await asyncio.sleep(2)
             await film.get_video_settings(log=False)

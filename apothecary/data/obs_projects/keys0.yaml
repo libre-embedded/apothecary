@@ -1,0 +1,15 @@
+---
+includes:
+  - only_drums.yaml
+
+config:
+  videos_subdir: &slug keys0
+  asset_subdir: *slug
+
+  # font_scalar: 0.8
+  x_offset: -96
+  youtube_name: Anubis Unearthed
+
+app:
+  # - tasks.wow.irradiated_thumbnail
+  - tasks.wow.irradiated_full
