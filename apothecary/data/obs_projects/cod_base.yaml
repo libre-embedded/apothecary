@@ -1,8 +1,12 @@
 ---
 config:
   game_logo_project: guild
-  game_color: red  # not sure when to use 'blue' yet
+  game_color: &color red  # not sure when to use 'blue' yet
   music_color: black  # or 'white'
+
+  # irradiated
+  grayscale: true
+  irradiated_thumbnail_color: *color
 
   cod_playlists:
     # Combat: God grant me strength

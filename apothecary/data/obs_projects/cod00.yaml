@@ -2,7 +2,8 @@
 includes:
   - base.yaml
   - cod_base.yaml
-  - package://apothecary/includes/clip_struct.yaml
+  # - package://apothecary/includes/clip_struct.yaml
+  - drum_keywords.yaml
 
 config:
   videos_subdir: &slug cod00
@@ -35,5 +36,7 @@ app:
   # - tasks.clips.count  # make sure under 3 minutes
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
-  - tasks.clips.cod_final
-  - tasks.publish.upload_youtube_cod
+  # - tasks.clips.cod_final
+  # - tasks.publish.upload_youtube_cod
+  # - tasks.wow.irradiated_thumbnail
+  - tasks.wow.irradiated_full
