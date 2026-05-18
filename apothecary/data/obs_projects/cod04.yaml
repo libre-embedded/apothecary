@@ -2,6 +2,7 @@
 includes:
   - base.yaml
   - cod_base.yaml
+  - drum_keywords.yaml
 
 config:
   videos_subdir: &slug cod04
@@ -36,63 +37,10 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.count
-  - tasks.thumbnail.cod_thumbnail
+  # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
-
-structs:
-  - name: clips
-    factory: obs_clips
-    config:
-      path: [*slug]
-      markdown: |
-        # Clip Viewer
-
-        For workflows that require gathering sub clips.
-      buttons:
-        - key: clips
-          icon: play
-          text: Toggle
-          variant: success
-          payload:
-            toggle: true
-        - key: clips
-          icon: rewind
-          text: Decrement
-          variant: primary
-          payload:
-            decrement: true
-        - key: clips
-          icon: fast-forward
-          text: Increment
-          variant: primary
-          payload:
-            increment: true
-        - key: clips
-          icon: skip-backward
-          text: Previous
-          variant: secondary
-          payload:
-            previous: true
-        - key: clips
-          icon: skip-forward
-          text: Next
-          variant: secondary
-          payload:
-            next: true
-        - key: clips
-          icon: arrow-repeat
-          text: Reset
-          variant: warning
-          payload:
-            reset: true
-
-        - key: app
-          icon: x-octagon
-          text: Exit
-          variant: danger
-          payload:
-            exit: true
+  - tasks.wow.irradiated_full
