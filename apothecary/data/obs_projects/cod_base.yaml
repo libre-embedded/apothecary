@@ -5,7 +5,7 @@ config:
   music_color: black  # or 'white'
 
   # irradiated
-  grayscale: true
+  is_cod: true
   irradiated_thumbnail_color: *color
 
   cod_playlists:

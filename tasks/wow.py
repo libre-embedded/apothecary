@@ -357,6 +357,9 @@ async def irradiated_animations(app: AppInfo) -> int:
         logo_variant = "white"
         background_kwargs["compose"] = animated_background_config
         background_kwargs["frame_data"] = background_frame_data_meta
+    elif app.config_param("is_cod", False):
+        variant = "blue"  # "red"
+        logo_variant = "red"  # "blue"
     else:
         variant = (
             "yellow"

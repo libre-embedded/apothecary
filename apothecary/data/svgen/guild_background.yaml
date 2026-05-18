@@ -45,3 +45,20 @@ variants:
       color: logo.yellow
       width: *height
       height: *width
+
+  - name: red
+    data:
+      color: logo.red
+  - name: blue
+    data:
+      color: logo.blue
+  - name: red-vertical
+    data:
+      color: logo.red
+      width: *height
+      height: *width
+  - name: blue-vertical
+    data:
+      color: logo.blue
+      width: *height
+      height: *width
