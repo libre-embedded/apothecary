@@ -1,0 +1,15 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug album0
+  asset_subdir: *slug
+
+  youtube_name: We Do Not Hold the Beach
+  font_scalar: 0.5
+  x_offset: 128
+  y_offset: 48
+
+app:
+  - tasks.thumbnail.album_thumbnail

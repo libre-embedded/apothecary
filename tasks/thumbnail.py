@@ -41,7 +41,11 @@ async def thumbnail_base(
     config = SvgenConfig(project=project)
 
     # SVG canvas will still be 1080p coordinates.
-    width, height = VideoType.FOURK.width_height(app)
+    if any("1x1" in variant for variant in variant_strs):
+        width = 3000
+        height = width
+    else:
+        width, height = VideoType.FOURK.width_height(app)
 
     base = app_videos_path(app)
 
@@ -91,6 +95,12 @@ async def music_thumbnails(app: AppInfo) -> int:
 async def mix_thumbnail(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
     await thumbnail_base(app, "16x9-wh")
+    return 0
+
+
+async def album_thumbnail(app: AppInfo) -> int:
+    """Create YouTube video thumbnails."""
+    await thumbnail_base(app, "1x1-wh")
     return 0
 
 

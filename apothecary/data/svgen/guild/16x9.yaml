@@ -100,6 +100,16 @@ variants:
       color: white
       background:
         color: black
+  - name: 1x1-wh
+    data:
+      width: *width
+      height: *width
+      scale: *scale
+      gradient_magnitude: *gradient
+      gradient_scalar: 2
+      color: white
+      background:
+        color: black
   - name: 9x16-wh
     data:
       width: *height
