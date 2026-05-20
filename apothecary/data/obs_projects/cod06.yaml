@@ -30,8 +30,9 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.count  # make sure under 3 minutes
-  - tasks.clips.cutter
-  - tasks.clips.combiner
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  - tasks.clips.cod_draft
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod

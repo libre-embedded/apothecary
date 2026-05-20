@@ -360,6 +360,14 @@ async def cod_music(app: AppInfo) -> int:
     return result
 
 
+async def cod_draft(app: AppInfo) -> int:
+    """Combine clips."""
+
+    await cod_prod(app, "draft", VideoType.STANDARD)
+
+    return 0
+
+
 async def cod_final(app: AppInfo) -> int:
     """Combine clips."""
 
