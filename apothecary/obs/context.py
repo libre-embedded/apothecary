@@ -49,9 +49,12 @@ def app_videos_path(app: AppInfo) -> Path:
 def app_windows_common(app: AppInfo, *parts: str) -> str:
     """Get common asset path for Windows."""
 
-    result = app.config_param("asset_prefix", "", strict=True) + "common\\"
+    asset_prefix = app.config_param("asset_prefix", "", strict=True)
+    sep = "\\" if "\\" in asset_prefix else "/"
+
+    result = asset_prefix + f"common{sep}"
     for part in parts:
-        result += f"{part}\\"
+        result += f"{part}{sep}"
     return result
 
 

@@ -42,6 +42,7 @@ class AnimationManager:
         self.paths = [*paths]
         self.common = common_path
         self.windows = windows_common
+        self.sep = "\\" if "\\" in self.windows else "/"
         self.scene = scene
         self.builder = ObsActionBuilder(self.fps)
         self.to_add: list[tuple[str, str]] = []
@@ -73,7 +74,7 @@ class AnimationManager:
             self.stage_source(subdir, variant, stage=False),
             "ffmpeg_source",
             scene=self.scene,
-            local_file=f"{self.windows}{subdir}\\{variant}",
+            local_file=f"{self.windows}{subdir}{self.sep}{variant}",
             lock=True,
             restart_on_activate=False,
             hw_decode=True,
@@ -196,6 +197,6 @@ class AnimationManager:
                     result = await count_frames(recording)
                     durations[recording.name] = result
                 else:
-                    result = durations[recording.name]  # type:  ignore
+                    result = durations[recording.name]  # type: ignore
 
                 yield recording, result

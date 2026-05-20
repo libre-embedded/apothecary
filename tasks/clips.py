@@ -142,7 +142,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
         base = app_videos_path(app)
 
         # switch to using concatenated video
-        recordings = list(base.joinpath("recordings").iterdir())
         animations = AnimationManager(
             app.config_param("fps", 0, strict=True),
             film,
@@ -150,7 +149,7 @@ async def cod_prod(  # pylint: disable=too-many-locals
             app_common_path(app),
             app_windows_common(app),
             scene,
-            *recordings,
+            *list(base.joinpath("recordings").iterdir()),
         )
 
         # Do film.
