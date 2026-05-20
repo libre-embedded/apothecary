@@ -125,10 +125,11 @@ def count_clips(
         duration += current
         if logger is not None:
             logger.info(
-                "%d (%d) - %ss",
+                "%d (%d) - %ss (%d frames)",
                 idx,
                 round((segment[0] / fps) * 1000),
                 nano_str(to_nanos(current / fps), True),
+                current,
             )
 
     # convert to seconds
