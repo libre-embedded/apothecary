@@ -16,6 +16,7 @@ config:
     - LW3A1 Frostline
 
   # "2025-10-28_19-46-45"
+  disable_viewer: true
   clips:
     - [6991, 7433]
     - [12140, 13856]

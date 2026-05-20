@@ -60,11 +60,14 @@ def app_windows_prefix(app: AppInfo, *parts: str) -> str:
 
     asset_prefix = app.config_param("asset_prefix", "", strict=True)
     subdir = app.config_param("asset_subdir", "")
+
+    sep = "\\" if "\\" in asset_prefix else "/"
+
     if subdir:
-        asset_prefix += f"{subdir}\\"
+        asset_prefix += f"{subdir}{sep}"
 
     for part in parts:
-        asset_prefix += f"{part}\\"
+        asset_prefix += f"{part}{sep}"
 
     return asset_prefix
 
