@@ -306,7 +306,7 @@ class ObsFilm(LoggerMixin):
 
         assert scene in self.scenes, (scene, name, kind)
         assert name not in self.scenes[scene], (scene, name, kind)
-        assert kind in self.input_kinds, (scene, name, kind)
+        assert kind in self.input_kinds, (scene, name, kind, self.input_kinds)
 
         settings = self.input_kind_settings[kind].copy()
         settings.update({**kwargs})

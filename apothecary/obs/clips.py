@@ -365,52 +365,15 @@ class ObsClips(RuntimeStruct):
             tracks=[1],
             volume=0.5,
             lock=True,
+            balance=0 if self.kind is VideoType.DOUBLE else None,
         )
         self.sources.append(source)
 
-        _, item_id = await self.film.create_input(
-            "text",
-            "text_gdiplus_v3",
-            scene=SCENE,
-            mute=True,
-            tracks=[],
-            color=4278255360,  # 0xff00ff00
-            font={
-                "face": "Cascadia Code",
-                "flags": 0,
-                "size": 48,
-                "style": "Regular",
-            },
-            opacity=60,
-            text=self.collector.current,
-        )
-        await self.film.set_transform(
-            item_id, scene=SCENE, positionX=32, positionY=32, lock=True
-        )
-
-        if self.kind is VideoType.DOUBLE and self.collector.next_source():
-            source = "clip1"
+        text_kind = "text_gdiplus_v3"
+        if text_kind in self.film.input_kinds:
             _, item_id = await self.film.create_input(
-                source,
-                "ffmpeg_source",
-                scene=SCENE,
-                local_file=self.collector.current_windows,
-                restart_on_activate=False,
-                pause=True,
-                hw_decode=True,
-                monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
-                tracks=[1],
-                volume=0.5,
-            )
-            x_offset = self.kind.width_height(self.app)[0] // 2
-            await self.film.set_transform(
-                item_id, scene=SCENE, positionX=x_offset, lock=True
-            )
-            self.sources.append(source)
-
-            _, item_id = await self.film.create_input(
-                "text1",
-                "text_gdiplus_v3",
+                "text",
+                text_kind,
                 scene=SCENE,
                 mute=True,
                 tracks=[],
@@ -425,12 +388,54 @@ class ObsClips(RuntimeStruct):
                 text=self.collector.current,
             )
             await self.film.set_transform(
-                item_id,
-                scene=SCENE,
-                positionX=32 + x_offset,
-                positionY=32,
-                lock=True,
+                item_id, scene=SCENE, positionX=32, positionY=32, lock=True
             )
+
+        if self.kind is VideoType.DOUBLE and self.collector.next_source():
+            source = "clip1"
+            _, item_id = await self.film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=SCENE,
+                local_file=self.collector.current_windows,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+                tracks=[1],
+                volume=0.5,
+                balance=1,
+            )
+            x_offset = self.kind.width_height(self.app)[0] // 2
+            await self.film.set_transform(
+                item_id, scene=SCENE, positionX=x_offset, lock=True
+            )
+            self.sources.append(source)
+
+            if text_kind in self.film.input_kinds:
+                _, item_id = await self.film.create_input(
+                    "text1",
+                    "text_gdiplus_v3",
+                    scene=SCENE,
+                    mute=True,
+                    tracks=[],
+                    color=4278255360,  # 0xff00ff00
+                    font={
+                        "face": "Cascadia Code",
+                        "flags": 0,
+                        "size": 48,
+                        "style": "Regular",
+                    },
+                    opacity=60,
+                    text=self.collector.current,
+                )
+                await self.film.set_transform(
+                    item_id,
+                    scene=SCENE,
+                    positionX=32 + x_offset,
+                    positionY=32,
+                    lock=True,
+                )
 
         source = "overlay"
         await self.film.create_input(
