@@ -438,7 +438,7 @@ class ObsClips(RuntimeStruct):
                 )
 
         source = "overlay"
-        await self.film.create_input(
+        _, item_id = await self.film.create_input(
             source,
             "ffmpeg_source",
             scene=SCENE,
@@ -448,8 +448,12 @@ class ObsClips(RuntimeStruct):
             hw_decode=True,
             mute=True,
             tracks=[],
-            lock=True,
+            lock=self.kind is not VideoType.DOUBLE,
         )
+        if self.kind is VideoType.DOUBLE:
+            await self.film.set_transform(
+                item_id, scene=SCENE, positionX=x_offset // 2, lock=True
+            )
         self.sources.append(source)
 
         await self.set_cursor()
