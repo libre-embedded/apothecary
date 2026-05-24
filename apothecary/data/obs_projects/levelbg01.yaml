@@ -8,6 +8,10 @@ config:
   videos_subdir: &slug levelbg01
   asset_subdir: *slug
 
+  clips:
+    - [222, 447]
+    - [1942, 5580]
+
 # useful for 'tasks.clips.viewer'
 port_overrides:
   runtimepy_http_server: 8001
