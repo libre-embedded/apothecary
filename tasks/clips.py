@@ -160,6 +160,7 @@ async def cod_prod(  # pylint: disable=too-many-locals
             sources["intro"],
             sources["inner"],
             sources["outro"],
+            app.config_param("clips", [(0, 0)], strict=True),
             game_volume=app.config_param("game_volume", None),
         ) as builder:
             color = app.config_param("game_color", "", strict=True)
@@ -500,9 +501,19 @@ async def create_cut_source(main: Path, app: AppInfo, **kwargs) -> None:
 
         builder = ObsActionBuilder(fps)
         builder.source_action(source)
-        for segment in app.config_param("clips", [[0, 0]], strict=True):
-            builder.record_actions[segment[0]] = True
-            builder.record_actions[segment[1]] = False
+        for idx, segment in enumerate(
+            app.config_param("clips", [[0, 0]], strict=True)
+        ):
+            # Handle 3 frame difference in range versus final video clip.
+            start = segment[0] - 1
+            end = segment[1] + 1
+            if idx % 2 == 0:
+                start -= 1
+            else:
+                end += 1
+
+            builder.record_actions[start] = True
+            builder.record_actions[end] = False
 
         await film.conn.batch(*builder.build())
 
@@ -570,8 +581,9 @@ async def durations(app: AppInfo) -> int:
             *list(base.joinpath("recordings").iterdir()),
         )
 
-        async for _ in animations.get_durations(
-            base.joinpath("durations.yaml")
+        async for _ in animations.verify_durations(
+            base.joinpath("durations.yaml"),
+            app.config_param("clips", [(0, 0)], strict=True),
         ):
             pass
 

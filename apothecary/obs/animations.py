@@ -120,12 +120,15 @@ class AnimationManager:
         intro: str,
         inner: str,
         outro: str,
+        clip_durations: list[tuple[int, int]],
         game_volume: float = None,
     ) -> AsyncIterator[ObsActionBuilder]:
         """Add clip sources and get their durations."""
 
         all_durations = []
-        async for pair in self.get_durations(duration_cache):
+        async for pair in self.verify_durations(
+            duration_cache, clip_durations
+        ):
             all_durations.append(pair)
 
         # Handle opening.
@@ -186,17 +189,21 @@ class AnimationManager:
         # Record movie.
         await self.film.conn.batch(*self.builder.build())
 
-    async def get_durations(
-        self, data: Path
+    async def verify_durations(
+        self, data: Path, clip_durations: list[tuple[int, int]]
     ) -> AsyncIterator[tuple[Path, int]]:
         """Count the number of frames in each path."""
 
         with FileCache(data).loaded() as durations:
-            for recording in self.paths:
+            for idx, recording in enumerate(self.paths):
                 if recording.name not in durations:
                     result = await count_frames(recording)
                     durations[recording.name] = result
                 else:
                     result = durations[recording.name]  # type: ignore
+
+                # Verify clip duration.
+                current = clip_durations[idx][1] - clip_durations[idx][0]
+                assert current == result
 
                 yield recording, result

@@ -3,9 +3,9 @@ includes:
   # needs music:
   # cod06
   # not started:
-  # cod07, cod08, cod09, cod10,
+  # levelbg01, cod07, cod08, cod09, cod10,
   # cod11, cod12, cod13, cod14, cod15,
   # cod16, cod17, cod18, cod19, cod20,
   # cod21, cod22, cod_best_play
   # mix01
-  - levelbg01.yaml
+  - cod06.yaml
