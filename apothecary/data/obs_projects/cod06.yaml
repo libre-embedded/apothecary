@@ -7,22 +7,26 @@ config:
   videos_subdir: &slug cod06
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: Intergalactic Paratroopers
+  font_scalar: 0.65
+  x_offset: -96
 
   youtube_keywords:
     - Team Deathmatch
     - LW3A1 Frostline
+    - Fender
+    - Precision
+    - Bass
 
   # "2025-10-28_19-46-45"
   disable_viewer: true
 
-  # for recording drums
-  game_volume_offset: -0.5
+  game_volume_offset: -0.1
+  music_volume: 0.95
+  # audio_tracks:
+  #   drums: 0.8
+  #   bass: 0.5
 
-  audio_tracks:
-    bass: 0.7
   clips:
     - [6991, 7433]
     - [12140, 13856]
@@ -38,11 +42,12 @@ app:
   # - tasks.clips.count  # make sure under 3 minutes
   # - tasks.clips.cutter
   # - tasks.clips.combiner
-  # - tasks.clips.cod_draft
-  - tasks.clips.cod_sound_check
+  # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  # - tasks.clips.cod_draft
+  # - tasks.thumbnail.cod_thumbnail
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips
