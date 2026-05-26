@@ -19,6 +19,7 @@ from vcorelib.io import ARBITER
 
 # internal
 from apothecary.audio import stereo_chunks
+from apothecary.audio.config import game_volume
 from apothecary.gak.obs import (
     BORDER_PX,
     setup_dps_healer,
@@ -730,10 +731,6 @@ async def prod_base(
     fps = app.config_param("fps", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
 
-    game_volume = app.config_param("game_volume", None)
-    if game_volume is not None:
-        game_volume += app.config_param("game_volume_offset", 0.0)
-
     app.logger.info(
         "Using intro frames: %d (%.1fs), outro frames: %d (%.1fs).",
         intro_frames,
@@ -751,13 +748,14 @@ async def prod_base(
         scene_setup_kwargs: dict[str, dict[str, Any]] = app.config_param(
             "scene_setup_kwargs", {}
         )
+        volume = game_volume(app)
         for name, method in SCENES.items():
             sources.extend(
                 await method(  # type: ignore
                     film,
                     name,
                     asset_prefix,
-                    game_volume=game_volume,
+                    game_volume=volume,
                     **scene_setup_kwargs.get(name, {}),
                 )
             )

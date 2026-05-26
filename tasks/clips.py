@@ -5,6 +5,7 @@ A module implementing automation for recording sub-clips from raw recordings.
 # built-in
 import asyncio
 from pathlib import Path
+from typing import AsyncIterator
 
 # third-party
 from experimental_lowqa.prompts import async_boolean_select
@@ -14,6 +15,7 @@ from vcorelib.asyncio.cli import run_command
 from vcorelib.paths.context import tempfile
 
 # internal
+from apothecary.audio.config import game_volume
 from apothecary.audio.path import extract_audio
 from apothecary.gak.obs import BORDER_PX
 from apothecary.obs.animations import AnimationManager
@@ -24,7 +26,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
-from apothecary.obs.film import AudioMonitorType
+from apothecary.obs.film import AudioMonitorType, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from apothecary.svgen.animations import default_frame_data_meta
@@ -161,7 +163,7 @@ async def cod_prod(  # pylint: disable=too-many-locals
             sources["inner"],
             sources["outro"],
             app.config_param("clips", [(0, 0)], strict=True),
-            game_volume=app.config_param("game_volume", None),
+            game_volume=game_volume(app),
         ) as builder:
             color = app.config_param("game_color", "", strict=True)
             suffix = app.config_param("animation_suffix", "", strict=True)
@@ -176,7 +178,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
                 scene=animations.scene,
                 local_file=f"{prefix}game_circle-{color}.{suffix}",
                 restart_on_activate=False,
-                pause=True,
                 hw_decode=True,
                 tracks=[],
                 mute=True,
@@ -200,7 +201,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
                 local_file=f"{prefix}game_{color}"
                 f"{'-half' if kind == VideoType.HALF_SHORT else ''}.{suffix}",
                 restart_on_activate=False,
-                pause=True,
                 hw_decode=True,
                 tracks=[],
                 mute=True,
@@ -208,6 +208,12 @@ async def cod_prod(  # pylint: disable=too-many-locals
             )
             await film.pause_and_cursor(animations.fps, source)
             builder.source_action(source)
+
+            # Add configured audio tracks.
+            async for source in add_config_audio_tracks(
+                app, film, scene, prefix, animations.fps, tracks=[1, 2]
+            ):
+                builder.source_action(source)
 
             # Add music animation sources.
             music_path = instrumental_path(app)
@@ -220,7 +226,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
                     local_file=f"{prefix}{music_path.name}",
                     lock=True,
                     restart_on_activate=False,
-                    pause=True,
                     hw_decode=True,
                     tracks=[1, 2],
                     volume=app.config_param("music_volume", None),
@@ -240,7 +245,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
                     f"{app.config_param('music_color', '', strict=True)}."
                     f"{suffix}",
                     restart_on_activate=False,
-                    pause=True,
                     hw_decode=True,
                     tracks=[],
                     mute=True,
@@ -265,7 +269,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
                     f"{'-half' if kind == VideoType.HALF_SHORT else ''}."
                     f"{suffix}",
                     restart_on_activate=False,
-                    pause=True,
                     hw_decode=True,
                     tracks=[],
                     mute=True,
@@ -312,7 +315,37 @@ async def cod_promote_latest_music(app: AppInfo) -> int:
     return 0 if result else 1
 
 
-async def cod_sound_check(app: AppInfo, scene: str, kind: VideoType) -> int:
+async def add_config_audio_tracks(
+    app: AppInfo, film: ObsFilm, scene: str, prefix: str, fps: int, **kwargs
+) -> AsyncIterator[str]:
+    """Add configured audio track sources."""
+
+    base = app_videos_path(app)
+
+    volume: float
+    name: str
+    for name, volume in app.config_param("audio_tracks", {}).items():
+        source = f"audio_{name}"
+        path = base.joinpath(f"{name}.wav")
+        assert path.is_file(), path
+
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=f"{prefix}{path.name}",
+            lock=True,
+            restart_on_activate=False,
+            hw_decode=True,
+            volume=volume,
+            monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
+            **kwargs,
+        )
+        await film.pause_and_cursor(fps, source)
+        yield source
+
+
+async def sound_check(app: AppInfo, scene: str, kind: VideoType) -> int:
     """Perform soundcheck."""
 
     async with obs_film(
@@ -320,22 +353,51 @@ async def cod_sound_check(app: AppInfo, scene: str, kind: VideoType) -> int:
     ) as (film, prefix):
         await film.add_scene(scene, switch=True)
 
+        kwargs = {"tracks": [1], "looping": True}
+        fps = app.config_param("fps", 0, strict=True)
+
+        source = "concatenated"
         await film.create_input(
-            "concatenated",
+            source,
             "ffmpeg_source",
             scene=scene,
             local_file=f"{prefix}concatenated.avi",
             restart_on_activate=False,
             hw_decode=True,
-            tracks=[1],
             lock=True,
-            volume=app.config_param("game_volume", None),
+            volume=game_volume(app),
             monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
-            looping=True,
+            **kwargs,  # type: ignore
         )
+        await film.pause_and_cursor(fps, source)
+        sources = [source]
+
+        # Add configured audio tracks.
+        async for source in add_config_audio_tracks(
+            app,
+            film,
+            scene,
+            prefix,
+            fps,
+            **kwargs,
+        ):
+            sources.append(source)
+
+        # Un-pause sources.
+        builder = ObsActionBuilder(fps)
+        builder.source_action(*sources)
+        await film.conn.batch(*builder.build())
 
         while not await async_boolean_select("Sound check complete?"):
             pass
+
+    return 0
+
+
+async def cod_sound_check(app: AppInfo) -> int:
+    """Combine clips."""
+
+    await sound_check(app, "music", VideoType.STANDARD)
 
     return 0
 
@@ -346,10 +408,12 @@ async def cod_music(app: AppInfo) -> int:
     scene = "music"
     kind = VideoType.STANDARD
 
-    await cod_sound_check(app, scene, kind)
+    await sound_check(app, scene, kind)
 
     # Has to be done manually.
-    while not await async_boolean_select("Mixer USB IN set TO MON?"):
+    while not await async_boolean_select(
+        "Mixer USB IN set TO MON && recording output using 3 audio channels?"
+    ):
         pass
 
     # Attempt until the iteration is accepted.
@@ -490,7 +554,6 @@ async def create_cut_source(main: Path, app: AppInfo, **kwargs) -> None:
             scene=scene,
             local_file=prefix + main.name,
             restart_on_activate=False,
-            pause=True,
             hw_decode=True,
             tracks=[1],
             lock=True,
