@@ -8,6 +8,28 @@ config:
   videos_subdir: &slug levelbg01
   asset_subdir: *slug
 
+  # note: manually remove intro/outro files when re-configuring duration
+  intro_duration_s: 2
+  outro_duration_s: 2
+  source_frames: 10685  # bypass re-count frames
+
+  youtube_name: Gilnean Lapse
+  # font_scalar: 0.8
+  y_offset: -32
+  x_offset: -64
+
+  youtube_keywords:
+    - Fatebound
+    - Assassination
+    - Rogue
+    - Dark Ranger
+    - Beast Mastery
+    - Hunter
+    - Battle for Gilneas
+    - 10v10
+    - Random Battleground
+    - Leveling
+
   disable_viewer: true
   clips:
     - [222, 447]
@@ -27,13 +49,18 @@ config:
     - [53888, 54263]
 
 # useful for 'tasks.clips.viewer'
-port_overrides:
-  runtimepy_http_server: 8001
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
   # clip workflow
   # - tasks.clips.viewer
-  - tasks.clips.duo_cutter
-  - tasks.clips.duo_combiner
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  # - apothecary.gak.tasks.compute_action_time
+  # - tasks.audio.generate_all
+  # - tasks.thumbnail.wow_thumbnail
+  - tasks.obs.prod
+  # - tasks.obs.build_quad
 
 structs:
   - name: clips

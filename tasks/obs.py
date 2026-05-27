@@ -639,7 +639,7 @@ def wow_inner_transition_points(
     frame_index = 0
 
     for start, end in clips[:-1]:
-        delta = (end - start) - 3  # concatenated video artifact
+        delta = end - start
 
         full = min(animation_duration // 2, delta)
         frame_index += delta - full

@@ -539,6 +539,8 @@ async def count(app: AppInfo) -> int:
 async def create_cut_source(main: Path, app: AppInfo, **kwargs) -> None:
     """Create recordings for configured clips using provided video source."""
 
+    assert main.is_file(), main
+
     async with obs_film(app, kind=VideoType.STANDARD, **kwargs) as (
         film,
         prefix,
