@@ -391,6 +391,8 @@ class ObsClips(RuntimeStruct):
                 item_id, scene=SCENE, positionX=32, positionY=32, lock=True
             )
 
+        x_offset = self.kind.width_height(self.app)[0] // 2
+
         if self.kind is VideoType.DOUBLE and self.collector.next_source():
             source = "clip1"
             _, item_id = await self.film.create_input(
@@ -406,7 +408,6 @@ class ObsClips(RuntimeStruct):
                 volume=0.5,
                 balance=1,
             )
-            x_offset = self.kind.width_height(self.app)[0] // 2
             await self.film.set_transform(
                 item_id, scene=SCENE, positionX=x_offset, lock=True
             )

@@ -8,16 +8,32 @@ config:
   videos_subdir: &slug levelbg01
   asset_subdir: *slug
 
+  disable_viewer: true
   clips:
     - [222, 447]
-    - [1942, 5580]
+    - [1942, 2454]
+    - [2684, 4271]
+    - [4797, 5580]
+    - [5796, 6783]
+    - [7168, 8050]
+    - [11845, 12028]
+    - [18492, 18747]
+    - [24652, 24843]
+    - [25344, 25528]
+    - [27825, 28257]
+    - [32694, 33531]
+    - [48896, 51129]
+    - [52441, 53459]
+    - [53888, 54263]
 
 # useful for 'tasks.clips.viewer'
 port_overrides:
   runtimepy_http_server: 8001
 app:
   # clip workflow
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
+  - tasks.clips.duo_cutter
+  - tasks.clips.duo_combiner
 
 structs:
   - name: clips
