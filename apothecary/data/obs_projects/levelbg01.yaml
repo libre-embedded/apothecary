@@ -18,6 +18,13 @@ config:
   y_offset: -32
   x_offset: -64
 
+  # offset for layout
+  # init_only: true
+  scene_setup_kwargs:
+    "H/D": &kwargs
+      layout_width: 2560
+    "D/H": *kwargs
+
   youtube_keywords:
     - Fatebound
     - Assassination
@@ -59,8 +66,8 @@ app:
   # - apothecary.gak.tasks.compute_action_time
   # - tasks.audio.generate_all
   # - tasks.thumbnail.wow_thumbnail
-  - tasks.obs.prod
   # - tasks.obs.build_quad
+  - tasks.obs.prod  # needs transitions then audio
 
 structs:
   - name: clips

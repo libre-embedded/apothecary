@@ -180,12 +180,23 @@ async def setup_dps_scene(
     return video_sources
 
 
-CROP_KWARGS: dict[str, Any] = {
-    "cropLeft": 130,
-    "cropRight": 1570,
-    "cropTop": 876,
-    "cropBottom": 152,
+DEFAULT_LAYOUT_WIDTH = 5120
+CROP_KWARGS: dict[int, dict[str, Any]] = {
+    DEFAULT_LAYOUT_WIDTH: {
+        "cropLeft": 130,
+        "cropRight": 1570,
+        "cropTop": 876,
+        "cropBottom": 152,
+    },
+    DEFAULT_LAYOUT_WIDTH
+    // 2: {
+        "cropLeft": 160,
+        "cropRight": 1506,
+        "cropTop": 870,
+        "cropBottom": 147,
+    },
 }
+
 X_OFFSET = 369
 OPACITY = 0.6
 
@@ -197,6 +208,7 @@ async def healer_dps_healthbars(
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
     y_offset: int = 0,
+    layout_width: int = DEFAULT_LAYOUT_WIDTH,
 ) -> list[str]:
     """Add health bar overlays for H/D scene."""
 
@@ -221,7 +233,7 @@ async def healer_dps_healthbars(
         lock=True,
         positionX=X_OFFSET,
         positionY=BORDER_PX + y_offset,
-        **CROP_KWARGS,
+        **CROP_KWARGS[layout_width],
     )
     await film.create_source_filter(
         "Opacity",
@@ -249,7 +261,7 @@ async def healer_dps_healthbars(
         lock=True,
         positionX=X_OFFSET + 960,
         positionY=BORDER_PX + y_offset,
-        **CROP_KWARGS,
+        **CROP_KWARGS[layout_width],
     )
     await film.create_source_filter(
         "Opacity", "color_filter_v2", source=source, opacity=OPACITY
@@ -267,6 +279,7 @@ async def setup_healer_dps(
     transition_duration: int = None,
     game_volume: float = None,
     healthbar_y_offset: int = 0,
+    layout_width: int = DEFAULT_LAYOUT_WIDTH,
 ) -> list[str]:
     """Set up healer/dps scene."""
 
@@ -416,6 +429,7 @@ async def setup_healer_dps(
             healer=healer,
             dps=dps,
             y_offset=healthbar_y_offset,
+            layout_width=layout_width,
         )
     )
 
@@ -429,6 +443,7 @@ async def dps_healer_healthbars(
     healer: str = DEFAULT_HEALER,
     dps: str = DEFAULT_DPS,
     y_offset: int = 0,
+    layout_width: int = DEFAULT_LAYOUT_WIDTH,
 ) -> list[str]:
     """Add health bar overlays for D/H scene."""
 
@@ -453,7 +468,7 @@ async def dps_healer_healthbars(
         lock=True,
         positionX=X_OFFSET,
         positionY=BORDER_PX + y_offset,
-        **CROP_KWARGS,
+        **CROP_KWARGS[layout_width],
     )
     await film.create_source_filter(
         "Opacity", "color_filter_v2", source=source, opacity=OPACITY
@@ -478,7 +493,7 @@ async def dps_healer_healthbars(
         lock=True,
         positionX=X_OFFSET + 960,
         positionY=BORDER_PX + y_offset,
-        **CROP_KWARGS,
+        **CROP_KWARGS[layout_width],
     )
     await film.create_source_filter(
         "Opacity",
@@ -499,6 +514,7 @@ async def setup_dps_healer(
     transition_duration: int = None,
     game_volume: float = None,
     healthbar_y_offset: int = 0,
+    layout_width: int = DEFAULT_LAYOUT_WIDTH,
 ) -> list[str]:
     """Create dps/healer scene."""
 
@@ -648,6 +664,7 @@ async def setup_dps_healer(
             healer=healer,
             dps=dps,
             y_offset=healthbar_y_offset,
+            layout_width=layout_width,
         )
     )
 
