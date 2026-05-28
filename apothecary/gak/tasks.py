@@ -99,9 +99,13 @@ async def action_time_s(app: AppInfo) -> float:
 
     frames = app.config_param("source_frames", 0)
     if not frames:
-        frames = await count_frames(
-            app_videos_path(app).joinpath("dps1.avi"), logger=app.logger
-        )
+        clips: list[tuple[int, int]] = app.config_param("clips", [])
+        if clips:
+            frames = sum(end - start for start, end in clips)
+        else:
+            frames = await count_frames(
+                app_videos_path(app).joinpath("dps1.avi"), logger=app.logger
+            )
 
     fps = app.config_param("fps", 0, strict=True)
 

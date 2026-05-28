@@ -39,7 +39,7 @@ config:
   # outro: dps (havoc dh)
   frame_actions: {}
 
-  # disable_viewer: true
+  disable_viewer: true
   clips:
     - [498, 866]
     - [1149, 5363]
@@ -53,14 +53,17 @@ config:
     - [45355, 45839]
 
 # useful for 'tasks.clips.viewer'
-port_overrides:
-  runtimepy_http_server: 8001
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
   # - tasks.thumbnail.wow_thumbnail
   # clip workflow
   # - tasks.clips.viewer
-  - tasks.clips.duo_cutter
-  - tasks.clips.duo_combiner
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  # - tasks.clips.duo_validator
+  # - tasks.audio.generate_all
+  - apothecary.gak.tasks.compute_action_time
 
 structs:
   - name: clips

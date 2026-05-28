@@ -12,6 +12,7 @@ from experimental_lowqa.prompts import async_boolean_select
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
+from vcorelib.dict.cache import FileCache
 from vcorelib.paths.context import tempfile
 
 # internal
@@ -37,6 +38,7 @@ from apothecary.svgen.animations.border import (
 from apothecary.svgen.animations.logo import music_frame_data_meta
 from apothecary.svgen.symbols.cosmic import cosmic_logo_config
 from apothecary.video.generate import VideoSources, generate_videos
+from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S
 
 
@@ -491,6 +493,58 @@ async def duo_combiner(app: AppInfo) -> int:
             for source in ["dps1", "healer1"]
         )
     )
+
+    return 0
+
+
+async def duo_validator(app: AppInfo) -> int:
+    """Combine clips."""
+
+    base = app_videos_path(app)
+
+    clip_durations = []
+    for start, end in app.config_param("clips", [(0, 0)], strict=True):
+        clip_durations.append(end - start)
+
+    with FileCache(base.joinpath("clip_durations.yaml")).loaded() as data:
+        for source in ["dps1", "healer1"]:
+            clips: dict[str, int] = data.setdefault(source, {})  # type: ignore
+
+            # Verify the correct number of clips are present.
+            clip_paths = list(base.joinpath(f"{source}_full_clips").iterdir())
+            assert len(clip_durations) == len(clip_paths), (
+                len(clip_durations),
+                len(clip_paths),
+            )
+
+            # Verify individual clip durations.
+            for idx, (duration, path) in enumerate(
+                zip(clip_durations, clip_paths)
+            ):
+                if path.name not in clips:
+                    clips[path.name] = await count_frames(
+                        path, logger=app.logger
+                    )
+
+                assert duration == clips[path.name], (
+                    idx,
+                    path,
+                    duration,
+                    clips[path.name],
+                )
+
+            # Verify concatenated source duration.
+            concat = base.joinpath(f"{source}.avi")
+            if concat.name not in clips:
+                clips[concat.name] = await count_frames(
+                    concat, logger=app.logger
+                )
+
+            total_duration = sum(clip_durations)
+            assert total_duration == clips[concat.name], (
+                total_duration,
+                clips[concat.name],
+            )
 
     return 0
 
