@@ -37,6 +37,29 @@ config:
     - Random Battleground
     - Leveling
 
+  # frame index -> scene name
+  # intro: dps (hunter)
+  # outro: healer (rogue)
+  frame_actions:
+    184: H/D
+    517: DPS Full
+    693: H/D
+    884: DPS Full
+    1064: H/D
+    1683: Healer Full
+    2228: D/H
+    2749: Healer Full
+    4244: D/H
+    4480: Healer Full
+    5087: D/H
+    5241: DPS Full
+    5582: Healer Full
+    5773: D/H
+    6014: Healer Full
+    9209: D/H
+    9531: H/D
+    10031: Healer Full
+
   disable_viewer: true
   clips:
     - [222, 447]
