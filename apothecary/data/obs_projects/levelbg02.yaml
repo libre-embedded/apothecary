@@ -40,17 +40,27 @@ config:
   frame_actions: {}
 
   # disable_viewer: true
-  clips: []
+  clips:
+    - [498, 866]
+    - [1149, 5363]
+    - [8832, 9544]
+    - [12288, 13964]
+    - [16000, 16573]
+    - [25268, 26603]
+    - [29952, 30347]
+    - [32340, 32816]
+    - [38363, 38769]
+    - [45355, 45839]
 
 # useful for 'tasks.clips.viewer'
-# port_overrides:
-#   runtimepy_http_server: 8001
+port_overrides:
+  runtimepy_http_server: 8001
 app:
   # - tasks.thumbnail.wow_thumbnail
   # clip workflow
-  - tasks.clips.viewer
-  # - tasks.clips.duo_cutter
-  # - tasks.clips.duo_combiner
+  # - tasks.clips.viewer
+  - tasks.clips.duo_cutter
+  - tasks.clips.duo_combiner
 
 structs:
   - name: clips
