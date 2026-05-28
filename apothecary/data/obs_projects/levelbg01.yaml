@@ -9,8 +9,8 @@ config:
   asset_subdir: *slug
 
   # note: manually remove intro/outro files when re-configuring duration
-  intro_duration_s: 2
-  outro_duration_s: 2
+  # intro_duration_s: 2
+  # outro_duration_s: 2
   source_frames: 10685  # bypass re-count frames
 
   youtube_name: Gilnean Lapse
@@ -78,6 +78,11 @@ config:
     - [52441, 53459]
     - [53888, 54263]
 
+  game_volume_offset: -0.25
+  music: drums_amplified.wav
+  # music_volume: 0.7
+  # record_audio: true
+
 # useful for 'tasks.clips.viewer'
 # port_overrides:
 #   runtimepy_http_server: 8001
@@ -90,7 +95,14 @@ app:
   # - tasks.audio.generate_all
   # - tasks.thumbnail.wow_thumbnail
   # - tasks.obs.build_quad
-  - tasks.obs.prod  # needs transitions then audio
+  # - tasks.obs.prod
+  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube_wow
+  # - tasks.wow.irradiated_full
 
 structs:
   - name: clips

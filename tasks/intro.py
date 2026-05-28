@@ -426,9 +426,7 @@ async def generate_all(app: AppInfo) -> int:  # pylint: disable=too-many-locals
 
     config = SvgenConfig(project="guild")
     fps = app.config_param("fps", 0, strict=True)
-    raw = time_percent(
-        fps, app.config_param("intro_duration_s", 0, strict=True)
-    )
+    raw = time_percent(fps, app.config_param("intro_duration_s", 2))
 
     base = Path(app.config_param("asset_unix", "", strict=True)).joinpath(
         app.config_param("videos_subdir", "")

@@ -26,7 +26,7 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
     fps = app.config_param("fps", 0, strict=True)
 
     intro_project = app.config_param("intro_project", "", strict=True)
-    intro_duration = app.config_param("intro_duration_s", 0, strict=True)
+    intro_duration = app.config_param("intro_duration_s", 2)
 
     canvas_width = app.config_param("canvas_width", 0, strict=True)
     canvas_height = app.config_param("canvas_height", 0, strict=True)
