@@ -638,10 +638,13 @@ def wow_inner_transition_points(
 
     frame_index = 0
 
+    # Cut needs to be hidden by the only fully opaque frame.
+    animation_offset = (animation_duration // 2) + 1
+
     for start, end in clips[:-1]:
         delta = end - start
 
-        full = min(animation_duration // 2, delta)
+        full = min(animation_offset, delta)
         frame_index += delta - full
 
         result = frame_index - offset

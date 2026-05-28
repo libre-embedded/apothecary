@@ -573,27 +573,6 @@ async def healer_short(
         )
         main_sources.append(source)
 
-        music = app_videos_path(app).joinpath(
-            app.config_param("music", "", strict=True)
-        )
-        assert music.is_file(), music
-        prefix = f"{asset_prefix}{music.with_suffix('').name}"
-
-        # Border from music.
-        source = f"{scene} Music Border"
-        await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=f"{prefix}-half.{suffix}",
-            lock=True,
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-        )
-        intro_sources.append(source)
-
         source = f"{scene} Audio Logo"
         _, item_id = await film.create_input(
             source,
@@ -615,41 +594,60 @@ async def healer_short(
             positionY=BORDER_PX,
         )
 
-        source = f"{scene} Music Logo"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=f"{prefix}-logo-circle-white.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-        )
-        await film.set_transform(
-            item_id,
-            scene=scene,
-            positionX=BORDER_PX,
-            positionY=BORDER_PX,
-            lock=True,
-        )
-        intro_sources.append(source)
+        music = app_videos_path(app).joinpath(app.config_param("music", ""))
+        if music and music.is_file():
+            prefix = f"{asset_prefix}{music.with_suffix('').name}"
 
-        # Music itself.
-        source = f"{scene} Music"
-        await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=f"{asset_prefix}{music.name}",
-            lock=True,
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[1],
-            volume=app.config_param("music_volume", None),
-        )
-        intro_sources.append(source)
+            # Border from music.
+            source = f"{scene} Music Border"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{prefix}-half.{suffix}",
+                lock=True,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            intro_sources.append(source)
+
+            source = f"{scene} Music Logo"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{prefix}-logo-circle-white.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                positionX=BORDER_PX,
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+
+            # Music itself.
+            source = f"{scene} Music"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{asset_prefix}{music.name}",
+                lock=True,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[1],
+                volume=app.config_param("music_volume", None),
+            )
+            intro_sources.append(source)
 
         # Health bar.
         source = f"{scene} Health Bar"
@@ -822,33 +820,13 @@ async def dps_short(app: AppInfo) -> int:
         )
         main_sources.append(source)
 
-        music = app_videos_path(app).joinpath(
-            app.config_param("music", "", strict=True)
-        )
-        assert music.is_file(), music
-        prefix = f"{asset_prefix}{music.with_suffix('').name}"
-
-        # Border from music.
-        source = f"{scene} Music Border"
-        await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=f"{prefix}-half.{suffix}",
-            lock=True,
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-        )
-        intro_sources.append(source)
-
         source = f"{scene} Audio Logo"
         _, item_id = await film.create_input(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}{DEFAULT_DPS}_circle-yellow.{suffix}",
+            local_file=f"{asset_prefix}{DEFAULT_DPS}"
+            f"_circle-yellow.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,
@@ -864,41 +842,60 @@ async def dps_short(app: AppInfo) -> int:
             positionY=BORDER_PX,
         )
 
-        source = f"{scene} Music Logo"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=f"{prefix}-logo-circle-black.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-        )
-        await film.set_transform(
-            item_id,
-            scene=scene,
-            positionX=BORDER_PX,
-            positionY=BORDER_PX,
-            lock=True,
-        )
-        intro_sources.append(source)
+        music = app_videos_path(app).joinpath(app.config_param("music", ""))
+        if music and music.is_file():
+            prefix = f"{asset_prefix}{music.with_suffix('').name}"
 
-        # Music itself.
-        source = f"{scene} Music"
-        await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=f"{asset_prefix}{music.name}",
-            lock=True,
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[1],
-            volume=app.config_param("music_volume", None),
-        )
-        intro_sources.append(source)
+            # Border from music.
+            source = f"{scene} Music Border"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{prefix}-half.{suffix}",
+                lock=True,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            intro_sources.append(source)
+
+            source = f"{scene} Music Logo"
+            _, item_id = await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{prefix}-logo-circle-black.{suffix}",
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[],
+            )
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                positionX=BORDER_PX,
+                positionY=BORDER_PX,
+                lock=True,
+            )
+            intro_sources.append(source)
+
+            # Music itself.
+            source = f"{scene} Music"
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=f"{asset_prefix}{music.name}",
+                lock=True,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[1],
+                volume=app.config_param("music_volume", None),
+            )
+            intro_sources.append(source)
 
         # Health bar.
         source = f"{scene} Health Bar"

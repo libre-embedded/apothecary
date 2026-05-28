@@ -3,6 +3,7 @@ includes:
   - base.yaml
   - dps_intro.yaml
   - bg_video.yaml
+  - layout_2560.yaml
 
 config:
   videos_subdir: &slug levelbg01
@@ -17,14 +18,6 @@ config:
   # font_scalar: 0.8
   y_offset: -32
   x_offset: -64
-
-  # offset for layout
-  # init_only: true
-  layout_width: &layout_width 2560
-  scene_setup_kwargs:
-    "H/D": &kwargs
-      layout_width: *layout_width
-    "D/H": *kwargs
 
   youtube_keywords:
     - Fatebound

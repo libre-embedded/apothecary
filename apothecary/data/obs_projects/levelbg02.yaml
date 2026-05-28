@@ -3,6 +3,7 @@ includes:
   - base.yaml
   - healer_intro.yaml
   - bg_video.yaml
+  - layout_2560.yaml
 
 config:
   videos_subdir: &slug levelbg02
@@ -11,7 +12,6 @@ config:
   # note: manually remove intro/outro files when re-configuring duration
   # intro_duration_s: 2
   # outro_duration_s: 2
-  # source_frames: 10685  # bypass re-count frames
 
   youtube_name: Stormbringers Unite
   font_scalar: 0.8
@@ -27,12 +27,6 @@ config:
     - 15v15
     - Random Battleground
     - Leveling
-
-  layout_width: &layout_width 2560
-  scene_setup_kwargs:
-    "H/D": &kwargs
-      layout_width: *layout_width
-    "D/H": *kwargs
 
   # frame index -> scene name
   # intro: healer (ele shaman)
@@ -63,7 +57,8 @@ app:
   # - tasks.clips.duo_combiner
   # - tasks.clips.duo_validator
   # - tasks.audio.generate_all
-  - apothecary.gak.tasks.compute_action_time
+  # - apothecary.gak.tasks.compute_action_time
+  - tasks.shorts.healer_short
 
 structs:
   - name: clips
