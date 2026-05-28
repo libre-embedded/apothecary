@@ -20,9 +20,10 @@ config:
 
   # offset for layout
   # init_only: true
+  layout_width: &layout_width 2560
   scene_setup_kwargs:
     "H/D": &kwargs
-      layout_width: 2560
+      layout_width: *layout_width
     "D/H": *kwargs
 
   youtube_keywords:
@@ -96,8 +97,8 @@ app:
   # - tasks.thumbnail.wow_thumbnail
   # - tasks.obs.build_quad
   # - tasks.obs.prod
-  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
   - tasks.shorts.dps_short
   - tasks.shorts.healer_short
   - tasks.publish.upscale_4k

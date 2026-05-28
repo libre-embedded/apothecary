@@ -14,6 +14,7 @@ from apothecary.gak.obs import (
     CROP_KWARGS,
     DEFAULT_DPS,
     DEFAULT_HEALER,
+    DEFAULT_LAYOUT_WIDTH,
     OPACITY,
     X_OFFSET,
 )
@@ -670,7 +671,9 @@ async def healer_short(
             lock=True,
             positionX=X_OFFSET,
             positionY=BORDER_PX + app.config_param("healthbar_y_offset", 0),
-            **CROP_KWARGS,
+            **CROP_KWARGS[
+                app.config_param("layout_width", DEFAULT_LAYOUT_WIDTH)
+            ],
         )
         await film.create_source_filter(
             "Opacity",
@@ -917,7 +920,9 @@ async def dps_short(app: AppInfo) -> int:
             lock=True,
             positionX=X_OFFSET,
             positionY=BORDER_PX + app.config_param("healthbar_y_offset", 0),
-            **CROP_KWARGS,
+            **CROP_KWARGS[
+                app.config_param("layout_width", DEFAULT_LAYOUT_WIDTH)
+            ],
         )
         await film.create_source_filter(
             "Opacity",
