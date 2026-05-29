@@ -76,8 +76,8 @@ app:
   # - tasks.clips.duo_validator
   # - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
-  - tasks.obs.build_quad
-  # - tasks.obs.prod
+  # - tasks.obs.build_quad
+  - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
