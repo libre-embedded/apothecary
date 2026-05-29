@@ -4,6 +4,7 @@ includes:
   - healer_intro.yaml
   - bg_video.yaml
   - layout_2560.yaml
+  # - drum_keywords.yaml
 
 config:
   videos_subdir: &slug levelbg02
@@ -58,7 +59,15 @@ app:
   # - tasks.clips.duo_validator
   # - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
-  - tasks.shorts.healer_short
+  - tasks.obs.build_quad
+  # - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
+  # - tasks.wow.irradiated_full
 
 structs:
   - name: clips
