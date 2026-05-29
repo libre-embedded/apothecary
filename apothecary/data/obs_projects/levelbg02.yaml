@@ -32,7 +32,24 @@ config:
   # frame index -> scene name
   # intro: healer (ele shaman)
   # outro: dps (havoc dh)
-  frame_actions: {}
+  frame_actions:
+    1294: H/D
+    2246: D/H
+    2814: DPS Full
+    3122: D/H
+    3589: H/D
+    3841: DPS Full
+    4542: H/D
+    5071: Healer Full
+    5253: D/H
+    5571: Healer Full
+    6549: DPS Full
+    6926: D/H
+    7094: Healer Full
+    7591: H/D
+    8630: Healer Full
+    9182: H/D
+    9303: DPS Full
 
   disable_viewer: true
   clips:
