@@ -3,7 +3,7 @@ includes:
   - base.yaml
 
 config:
-  videos_subdir: &slug album0
+  videos_subdir: &slug album00
   asset_subdir: *slug
 
   youtube_name: We Do Not Hold the Beach

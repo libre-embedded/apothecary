@@ -1,0 +1,16 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug album02
+  asset_subdir: *slug
+
+  # todo - use different text color and/or variant
+  youtube_name: todo
+  # font_scalar: 0.5
+  # x_offset: 128
+  # y_offset: 48
+
+app:
+  - tasks.thumbnail.album_thumbnail
