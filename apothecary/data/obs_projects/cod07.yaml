@@ -19,6 +19,9 @@ config:
   # not recored yet
   # music: cod01_instrumental
 
+  game_volume_offset: -0.1
+  # music_volume: 0.95
+
   # "2025-10-28_19-46-45"
   disable_viewer: true
   clips:
@@ -39,10 +42,11 @@ app:
   # - tasks.clips.combiner
   # - tasks.clips.durations
   # - tasks.clips.cod_draft
-  - tasks.clips.cod_sound_check
+  # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
+  # - tasks.wow.irradiated_full
 
 structs:
   - name: clips
