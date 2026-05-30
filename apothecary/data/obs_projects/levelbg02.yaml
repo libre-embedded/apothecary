@@ -64,6 +64,10 @@ config:
     - [38363, 38769]
     - [45355, 45839]
 
+  # record_audio: true
+  game_volume_offset: -0.25
+  music: levelbg02_instrumental.wav
+
 # useful for 'tasks.clips.viewer'
 # port_overrides:
 #   runtimepy_http_server: 8001
@@ -77,13 +81,13 @@ app:
   # - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
   # - tasks.obs.build_quad
-  - tasks.obs.prod
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
-  # - tasks.publish.upload_youtube_wow
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
+  - tasks.publish.upscale_4k
+  - tasks.publish.upload_youtube_wow
   # - tasks.wow.irradiated_full
 
 structs:

@@ -44,9 +44,9 @@ app:
   # - tasks.clips.cod_draft
   # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  - tasks.clips.cod_final
-  - tasks.publish.upload_youtube_cod
-  # - tasks.wow.irradiated_full
+  # - tasks.clips.cod_final
+  # - tasks.publish.upload_youtube_cod
+  - tasks.wow.irradiated_full
 
 structs:
   - name: clips

@@ -3,6 +3,9 @@ includes:
   # needs music:
   # levelbg02
   #
+  # needs irradiated:
+  # cod07
+  #
   # not started:
   #
   # cod08, levelbg03, cod09, levelbg04, cod10,
@@ -12,4 +15,4 @@ includes:
   #
   # future:
   # levelbg06, levelbg07, cod18, cod19, cod20, cod21, cod22, cod_best_play
-  - cod07.yaml
+  - levelbg02.yaml
