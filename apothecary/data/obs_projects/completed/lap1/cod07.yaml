@@ -2,6 +2,7 @@
 includes:
   - base.yaml
   - cod_base.yaml
+  - drum_keywords.yaml
 
 config:
   videos_subdir: &slug cod07
@@ -46,7 +47,8 @@ app:
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
-  - tasks.wow.irradiated_full
+  # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_upload
 
 structs:
   - name: clips
