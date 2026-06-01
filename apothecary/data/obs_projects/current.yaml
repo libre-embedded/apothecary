@@ -6,11 +6,11 @@ includes:
   #
   # not started:
   #
-  # cod08, levelbg03, cod09, levelbg04, cod10,
-  # cod11, album01, mix01,
+  # cod09, cod10, cod11, album01, mix01
   #
-  # levelbg05, cod12, cod13, cod14, cod15, cod16, cod17, album02, mix02
+  # levelbg03, cod12, levelbg04, cod13, levelbg05, cod14, cod15, cod16, cod17,
+  # album02, mix02
   #
   # future:
   # levelbg06, levelbg07, cod18, cod19, cod20, cod21, cod22, cod_best_play
-  - levelbg02.yaml
+  - cod08.yaml
