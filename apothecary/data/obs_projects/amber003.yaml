@@ -1,0 +1,32 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug amber003
+  asset_subdir: *slug
+
+  youtube_name: todo
+  # font_scalar: 0.6
+  # x_offset: -64
+  youtube_keywords: []
+
+  record_audio: false
+  has_vocals: false
+  tracks:
+    - instrumental
+    # - keys
+    # - bass
+    # - drums
+  volume:
+    keys: 0.5
+    # bass: 0.95
+    drums: 0.6
+
+app:
+  # - tasks.obs.record_song
+  - tasks.music.music_video_backgrounds
+  - tasks.shorts.instrumental_full
+  # - tasks.shorts.instrumental_short
+  # - tasks.publish.upscale_4k_music
+  # - tasks.publish.upload_youtube_music

@@ -136,7 +136,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     compose=animated_background_config,
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
-                    filter_depth=5 * filter_depth,  # can be a bit flashy
+                    filter_depth=4 * filter_depth,  # can be a bit flashy
                 )
             )
 
@@ -154,7 +154,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     compose=animated_background_config,
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
-                    filter_depth=5 * filter_depth,  # can be a bit flashy
+                    filter_depth=4 * filter_depth,  # can be a bit flashy
                 )
             )
 
@@ -177,7 +177,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         corner_length,
                         frame_data=corner_frame_data_meta,
                         audio=audio,
-                        filter_depth=4 * filter_depth,
+                        filter_depth=3 * filter_depth,
                     )
                 )
 
@@ -238,7 +238,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     center_length,
                     frame_data=corner_frame_data_meta,
                     audio=audio,
-                    filter_depth=3 * filter_depth,
+                    filter_depth=2 * filter_depth,
                 )
             )
 

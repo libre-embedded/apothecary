@@ -335,7 +335,11 @@ async def record_manual(app: AppInfo) -> int:
 async def setup_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app, kind=VideoType.MINI, record_audio=True) as (
+    async with obs_film(
+        app,
+        kind=VideoType.MINI,
+        record_audio=app.config_param("record_audio", True),
+    ) as (
         _,
         __,
     ):
@@ -347,7 +351,11 @@ async def setup_song(app: AppInfo) -> int:
 async def record_song(app: AppInfo) -> int:
     """A routine for recording songs."""
 
-    async with obs_film(app, kind=VideoType.MINI, record_audio=True) as (
+    async with obs_film(
+        app,
+        kind=VideoType.MINI,
+        record_audio=app.config_param("record_audio", True),
+    ) as (
         film,
         asset_prefix,
     ):
@@ -382,7 +390,7 @@ async def record_song(app: AppInfo) -> int:
                 restart_on_activate=False,
                 pause=True,
                 hw_decode=True,
-                tracks=[1, 3],
+                tracks=[1],
                 volume=volumes.get(track, 1.0),
                 sync_offset_ms=syncs.get(track),
                 monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
