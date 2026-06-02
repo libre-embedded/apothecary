@@ -9,6 +9,7 @@ from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.io import ARBITER
 
 # internal
+from apothecary.audio.config import game_volume
 from apothecary.gak.obs import (
     BORDER_PX,
     CROP_KWARGS,
@@ -550,7 +551,7 @@ async def healer_short(
             pause=True,
             hw_decode=True,
             tracks=[1],
-            volume=app.config_param("game_volume", None),
+            volume=game_volume(app),
         )
         await film.set_transform(
             item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
@@ -797,7 +798,7 @@ async def dps_short(app: AppInfo) -> int:
             pause=True,
             hw_decode=True,
             tracks=[1],
-            volume=app.config_param("game_volume", None),
+            volume=game_volume(app),
         )
         await film.set_transform(
             item_id, scene=scene, lock=True, cropLeft=480, cropRight=480
