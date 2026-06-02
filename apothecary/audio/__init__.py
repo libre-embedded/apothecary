@@ -7,7 +7,9 @@ from typing import Iterable, Iterator
 
 # third-party
 from quasimoto.wave.reader import WaveReader
-from vcorelib.math import MovingAverage
+
+# internal
+from apothecary.math import symmetric_average
 
 MonoChunk = list[int]
 StereoChunk = tuple[MonoChunk, MonoChunk]
@@ -50,8 +52,9 @@ def normalized_volume_chunks(
         )
 
     if filter_depth > 1:
-        avg = MovingAverage(depth=filter_depth)
-        values = [avg(x) for x in values]
+        # avg = MovingAverage(depth=filter_depth)
+        # values = [avg(x) for x in values]
+        values = symmetric_average(filter_depth, values)
 
     if normalize:
         values = linear_normalize(values)
@@ -116,8 +119,9 @@ def normalized_left_right_balance_chunks(  # pylint: disable=too-many-locals
         animation_param.append(result)
 
     if filter_depth > 1:
-        avg = MovingAverage(depth=filter_depth)
-        animation_param = [avg(x) for x in animation_param]
+        # avg = MovingAverage(depth=filter_depth)
+        # animation_param = [avg(x) for x in animation_param]
+        animation_param = symmetric_average(filter_depth, animation_param)
 
     if normalize:
         animation_param = one_half_centered_normalize(animation_param)

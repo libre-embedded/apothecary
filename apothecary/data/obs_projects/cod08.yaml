@@ -7,9 +7,9 @@ config:
   videos_subdir: &slug cod08
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: Conductor, We Have a Problem
+  font_scalar: 0.6
+  x_offset: -96
 
   youtube_keywords:
     - Team Deathmatch
@@ -39,17 +39,35 @@ config:
     - [28477, 29208]
 
 # useful for 'tasks.clips.viewer'
-# port_overrides:
-#   runtimepy_http_server: 8001
+port_overrides:
+  runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
-  - tasks.clips.cutter
-  - tasks.clips.combiner
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  # - tasks.clips.cod_draft
+  # - tasks.thumbnail.cod_thumbnail
+  - apothecary.math.symmetric_average_test
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
 
+commands:
+  - [stepper, "set simulate_time true"]
+  - [stepper, "set count 800"]
+  # - [toggler, "set period_s 0.016667"]
+  - [toggler, "set paused false"]
+tasks:
+  - name: toggler
+    factory: StepperToggler
 structs:
+  - name: signal
+    factory: SignalSimulation
+  - name: stepper
+    factory: ToggleStepper
+    config:
+      step_dt_ns: 20833  # 48 kHz
+
   - name: clips
     factory: obs_clips
     config:

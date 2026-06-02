@@ -21,11 +21,10 @@ from quasimoto.wave.writer import WaveWriter
 from runtimepy.primitives.types.int import Int16
 from vcorelib.asyncio.cli import run_command
 from vcorelib.logging import LoggerType, log_time
-from vcorelib.math import MovingAverage, nano_str, to_nanos
+from vcorelib.math import nano_str, to_nanos
 from vcorelib.math.analysis.rate import RateTracker
 from vcorelib.paths.context import tempfile
 
-# internal
 from apothecary.audio import (
     StereoChunk,
     linear_normalize,
@@ -33,6 +32,9 @@ from apothecary.audio import (
     normalized_volume_chunks,
     stereo_chunks,
 )
+
+# internal
+from apothecary.math import symmetric_average
 from apothecary.svgen.animations import (
     AnimationData,
     FrameDataGenerator,
@@ -195,10 +197,12 @@ def normalized_left_right(
         param2.append(sum(abs(x) for x in right))
 
     if filter_depth > 1:
-        avg = MovingAverage(depth=filter_depth)
-        param1 = [avg(x) for x in param1]
-        avg.reset()
-        param2 = [avg(x) for x in param2]
+        # avg = MovingAverage(depth=filter_depth)
+        # param1 = [avg(x) for x in param1]
+        # avg.reset()
+        # param2 = [avg(x) for x in param2]
+        param1 = symmetric_average(filter_depth, param1)
+        param2 = symmetric_average(filter_depth, param2)
 
     if normalize:
         param1 = linear_normalize(param1)
