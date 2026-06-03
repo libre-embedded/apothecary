@@ -18,6 +18,11 @@ config:
 
   # not recored yet
   # music: cod01_instrumental
+  game_volume_offset: -0.2
+  record_audio: false
+  # audio_tracks:
+  #   bass: 1.0
+  #   keys: 1.0
 
   # "2025-10-28_19-46-45"
   disable_viewer: true
@@ -39,24 +44,25 @@ config:
     - [28477, 29208]
 
 # useful for 'tasks.clips.viewer'
-port_overrides:
-  runtimepy_http_server: 8001
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
   # - tasks.clips.cutter
   # - tasks.clips.combiner
   # - tasks.clips.cod_draft
   # - tasks.thumbnail.cod_thumbnail
-  - apothecary.math.symmetric_average_test
+  # - apothecary.math.symmetric_average_test
+  # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 commands:
-  - [stepper, "set simulate_time true"]
   - [stepper, "set count 800"]
+  # - [stepper, "set simulate_time true"]
   # - [toggler, "set period_s 0.016667"]
-  - [toggler, "set paused false"]
+  # - [toggler, "set paused false"]
 tasks:
   - name: toggler
     factory: StepperToggler

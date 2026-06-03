@@ -219,6 +219,7 @@ async def cod_prod(  # pylint: disable=too-many-locals
 
             # Add music animation sources.
             music_path = instrumental_path(app)
+            assert music_path.is_file(), music_path
             if music_path.is_file():
                 source = "audio"  # could allow for N tracks at some point
                 await film.create_input(
@@ -351,7 +352,10 @@ async def sound_check(app: AppInfo, scene: str, kind: VideoType) -> int:
     """Perform soundcheck."""
 
     async with obs_film(
-        app, kind=kind, recordings_name=scene, record_audio=True
+        app,
+        kind=kind,
+        recordings_name=scene,
+        record_audio=app.config_param("record_audio", True),
     ) as (film, prefix):
         await film.add_scene(scene, switch=True)
 
@@ -421,7 +425,12 @@ async def cod_music(app: AppInfo) -> int:
     # Attempt until the iteration is accepted.
     result = 1
     while result != 0:
-        await cod_prod(app, scene, kind, record_audio=True)
+        await cod_prod(
+            app,
+            scene,
+            kind,
+            record_audio=app.config_param("record_audio", True),
+        )
         result = await cod_promote_latest_music(app)
     return result
 
