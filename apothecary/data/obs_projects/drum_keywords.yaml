@@ -3,6 +3,7 @@ config:
   youtube_keywords:
     - drums
     - "404"
+    - "303"
     - spmkii404
     - td17
     - td-17

@@ -4,6 +4,7 @@ A module implementing interfaces for generating video thumbnails.
 
 # built-in
 import asyncio
+from shutil import rmtree
 from typing import Any
 
 # third-party
@@ -35,6 +36,7 @@ async def thumbnail_base(
     *variant_strs: str,
     project: str = "guild",
     color: str = "lime",
+    clean: bool = False,
 ) -> None:
     """Record a YouTube short with OBS."""
 
@@ -64,6 +66,10 @@ async def thumbnail_base(
     project_thumbnail_data(app, data, font_size, width)
 
     subdir = base.joinpath("thumbnail")
+
+    if clean:
+        rmtree(subdir, ignore_errors=True)
+
     subdir.mkdir(parents=True, exist_ok=True)
 
     variants = await asyncio.gather(
