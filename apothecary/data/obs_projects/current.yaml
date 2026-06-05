@@ -13,4 +13,4 @@ includes:
   #
   # future:
   # levelbg06, levelbg07, cod18, cod19, cod20, cod21, cod22, cod_best_play
-  - cod09.yaml
+  - cod08.yaml  # testing new concat, cod09.yaml

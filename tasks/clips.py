@@ -5,10 +5,13 @@ A module implementing automation for recording sub-clips from raw recordings.
 # built-in
 import asyncio
 from pathlib import Path
-from typing import AsyncIterator
+from shutil import rmtree
+from typing import AsyncIterator, Optional
 
 # third-party
 from experimental_lowqa.prompts import async_boolean_select
+from quasimoto.wave.reader import WaveReader
+from quasimoto.wave.writer import WaveWriter
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib import DEFAULT_ENCODING
 from vcorelib.asyncio.cli import run_command
@@ -126,7 +129,7 @@ def instrumental_path(app: AppInfo) -> Path:
 
     return app_videos_path(app).joinpath(
         f"{app.config_param('videos_subdir', '', strict=True)}"
-        "_instrumental.wav"
+        "_instrumental.{app.config_param('audio_suffix', '', strict=True)}"
     )
 
 
@@ -327,9 +330,10 @@ async def add_config_audio_tracks(
 
     volume: float
     name: str
+    suffix = app.config_param("audio_suffix", "", strict=True)
     for name, volume in app.config_param("audio_tracks", {}).items():
         source = f"audio_{name}"
-        path = base.joinpath(f"{name}.wav")
+        path = base.joinpath(f"{name}.{suffix}")
         assert path.is_file(), path
 
         await film.create_input(
@@ -465,10 +469,14 @@ async def combine_clips(
     recordings = list(base.joinpath(recordings_dir).iterdir())
     assert len(recordings) == len(app.config_param("clips", [], strict=True))
 
-    output = base.joinpath(f"{output_name}.avi")
+    video_suffix = "avi"
+    output = base.joinpath(f"{output_name}.{video_suffix}")
+    if output.is_file():
+        return
 
     # Create concatenated video if necessary.
-    if not output.is_file():
+    first_pass = base.joinpath(f"{output_name}_first_pass.{video_suffix}")
+    if not first_pass.is_file():
         with tempfile(suffix=".txt") as list_file:
             with list_file.open("w", encoding=DEFAULT_ENCODING) as path_fd:
                 for path in recordings:
@@ -484,13 +492,42 @@ async def combine_clips(
                     "concat",
                     "-safe",
                     "0",
+                    # "-async",
+                    # "1",
                     "-i",
                     str(list_file),
                     "-c",
                     "copy",
-                    str(output),
+                    str(first_pass),
                 )
             ).proc.returncode == 0
+
+    # Get fixed + concatenated audio.
+    audio = await fix_audio(app, recordings_dir)
+    assert audio.is_file(), audio
+
+    # Do combination.
+    assert (
+        await run_command(
+            app.logger,
+            "ffmpeg",
+            "-nostdin",
+            "-y",
+            "-i",
+            str(audio),
+            "-i",
+            str(first_pass),
+            "-c",
+            "copy",
+            str(output),
+        )
+    ).proc.returncode == 0
+
+    # Remove concatenated audio file and other intermediaries.
+    audio.unlink()
+    first_pass.unlink()
+    rmtree(base.joinpath(f"{recordings_dir}_raw"))
+    rmtree(base.joinpath(f"{recordings_dir}_fixed"))
 
 
 async def duo_combiner(app: AppInfo) -> int:
@@ -575,7 +612,8 @@ async def handle_game_audio(app: AppInfo) -> int:
 
     base = app_videos_path(app)
 
-    output = base.joinpath("game.wav")
+    suffix = app.config_param("audio_suffix", "", strict=True)
+    output = base.joinpath(f"game.{suffix}")
     if not output.is_file():
         source = base.joinpath("concatenated.avi")
         assert source.is_file(), source
@@ -686,6 +724,171 @@ async def viewer(app: AppInfo) -> int:
     await clips.exit.wait()
 
     return 0
+
+
+def is_single_zero_cross(
+    current: int, previous: Optional[int], threshold: int
+) -> bool:
+    """Determine if current and previous sample indicate zero cross."""
+
+    result = abs(current) <= threshold
+
+    if not result and previous is not None:
+        # pylint: disable=chained-comparison
+        result = (current >= 0 and previous <= 0) or (
+            current <= 0 and previous >= 0
+        )
+        # pylint: enable=chained-comparison
+
+    return result
+
+
+def zero_extend(
+    samples: list[tuple[int, int]],
+    zero_cross_offset: int,
+    missing_samples: int,
+) -> None:
+    """Perform zero extension on raw audio samples."""
+
+    zero = (0, 0)
+
+    # Pad zeroes.
+    last_idx = len(samples) - 1
+    for idx in range(zero_cross_offset):
+        samples[last_idx - idx] = zero
+
+    # Pad missing samples.
+    for idx in range(missing_samples):
+        samples.append(zero)
+
+
+async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
+    app: AppInfo, recordings_dir: str
+) -> Path:
+    """Fix audio for concatenation."""
+
+    base = app_videos_path(app)
+    wav_dir = base.joinpath(f"{recordings_dir}_raw")
+    wav_dir.mkdir(exist_ok=True)
+
+    fixed_dir = base.joinpath(f"{recordings_dir}_fixed")
+    fixed_dir.mkdir(exist_ok=True)
+
+    fps = app.config_param("fps", 0, strict=True)
+    sample_rate = app.config_param("audio_sample_rate", 0, strict=True)
+    assert sample_rate % fps == 0, (fps, sample_rate)
+    samples_per_frame = sample_rate // fps
+    suffix = app.config_param("audio_suffix", "", strict=True)
+
+    fixed_files: list[Path] = []
+    data: dict[str, int]
+    with FileCache(  # type: ignore
+        base.joinpath("durations.yaml"),
+    ).loaded() as data:
+        for item in base.joinpath(recordings_dir).iterdir():
+            wav_file = wav_dir.joinpath(item.with_suffix(f".{suffix}").name)
+            if not wav_file.is_file():
+                await extract_audio(app.logger, item, wav_file)
+
+            if wav_file.name not in data:
+                with WaveReader.from_path(wav_file) as reader:
+                    assert reader.sample_rate == sample_rate
+                    data[wav_file.name] = reader.num_samples
+
+            video_frames = data[item.name] * samples_per_frame
+            audio_frames = data[wav_file.name]
+
+            # Should never be more audio than video.
+            assert video_frames >= audio_frames, (video_frames, audio_frames)
+
+            missing_samples = video_frames - audio_frames
+
+            fixed_file = fixed_dir.joinpath(wav_file.name)
+            fixed_files.append(fixed_file)
+            if not missing_samples or fixed_file.is_file():
+                continue
+
+            # Create extended output.
+            zero_cross_thresh = app.config_param(
+                "audio_zero_cross_threshold", 0, strict=True
+            )
+            max_zero_frames = app.config_param(
+                "max_zero_frames", 0.0, strict=True
+            )
+            with WaveReader.from_path(wav_file) as reader:
+                assert reader.channels == 2, reader.channels
+
+                # Determine number of samples to back track.
+                samples: list[tuple[int, int]] = list(
+                    reader.samples,  # type: ignore
+                )
+
+            zero_cross_offset = 0
+            prev_left = None
+            prev_right = None
+            found = False
+            for left, right in reversed(samples):
+                if is_single_zero_cross(
+                    left, prev_left, zero_cross_thresh
+                ) and is_single_zero_cross(
+                    right, prev_right, zero_cross_thresh
+                ):
+                    found = True
+
+                    # Go back to previous point if it's closer to zero
+                    # in magnitude.
+                    if prev_left is not None and prev_right is not None:
+                        if abs(left) + abs(right) > abs(prev_left) + abs(
+                            prev_right
+                        ):
+                            zero_cross_offset -= 1
+
+                    break
+
+                zero_cross_offset += 1
+                prev_left = left
+                prev_right = right
+
+            # Ensure valid candidate found.
+            assert (
+                found
+                and zero_cross_offset < max_zero_frames * samples_per_frame
+            ), (found, zero_cross_offset)
+
+            zero_extend(samples, zero_cross_offset, missing_samples)
+
+            assert len(samples) == video_frames
+
+            with WaveWriter.from_path(fixed_file) as writer:
+                writer.write(samples)
+
+        # Create concatenated audio file.
+        concat_audio = base.joinpath(f"{recordings_dir}.{suffix}")
+        if not concat_audio.is_file():
+            with tempfile(suffix=".txt") as list_file:
+                with list_file.open("w", encoding=DEFAULT_ENCODING) as path_fd:
+                    for path in fixed_files:
+                        path_fd.write(f"file '{path}'\n")
+
+                assert (
+                    await run_command(
+                        app.logger,
+                        "ffmpeg",
+                        "-nostdin",
+                        "-y",
+                        "-f",
+                        "concat",
+                        "-safe",
+                        "0",
+                        "-i",
+                        str(list_file),
+                        "-c",
+                        "copy",
+                        str(concat_audio),
+                    )
+                ).proc.returncode == 0
+
+    return concat_audio
 
 
 async def durations(app: AppInfo) -> int:

@@ -1,0 +1,12 @@
+---
+config:
+  audio_suffix: wav
+
+  audio_sample_rate: 48000
+
+  # Zero-cross finding and fixing.
+  audio_zero_cross_threshold: 5
+  max_zero_frames: 2
+
+  # keep this fixed for recording
+  game_volume: 0.5

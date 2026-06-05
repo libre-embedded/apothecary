@@ -1,6 +1,8 @@
 ---
 includes:
   - border.yaml
+  - audio.yaml
+  - video.yaml
 
 # full workflow:
 # * ensure NAS drives are mounted in WSL and Windows
@@ -27,23 +29,10 @@ config:
   asset_prefix: "B:\\Videos\\"
   asset_unix: /mnt/b/Videos
 
-  fps: 60
-  canvas_width: 1920
-  canvas_height: 1080
-  logo_width: 256
-
-  inter_s: 2
-
-  # keep this fixed for recording
-  game_volume: 0.5
-
-  animation_filter_depth: 2  # was 3
-  animation_suffix: webm
-  audio_suffix: wav
-
   intro_project: &project guild
   logo_project: *project
 
+  inter_s: 2
   intro_linger_s: 0.05
   outro_linger_s: 0.2
 

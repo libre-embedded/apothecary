@@ -1,0 +1,10 @@
+---
+config:
+  fps: 60
+  canvas_width: 1920
+  canvas_height: 1080
+
+  logo_width: 256
+
+  animation_filter_depth: 2  # was 3
+  animation_suffix: webm
