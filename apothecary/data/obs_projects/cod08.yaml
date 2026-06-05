@@ -50,13 +50,13 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.cutter
-  - tasks.clips.combiner
+  # - tasks.clips.combiner
   # - tasks.clips.cod_draft
   # - tasks.thumbnail.cod_thumbnail
   # - apothecary.math.symmetric_average_test
   # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
+  - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
   # - tasks.wow.irradiated_full
   # - tasks.clips.fix_audio

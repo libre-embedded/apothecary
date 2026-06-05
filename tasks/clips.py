@@ -129,7 +129,7 @@ def instrumental_path(app: AppInfo) -> Path:
 
     return app_videos_path(app).joinpath(
         f"{app.config_param('videos_subdir', '', strict=True)}"
-        "_instrumental.{app.config_param('audio_suffix', '', strict=True)}"
+        f"_instrumental.{app.config_param('audio_suffix', '', strict=True)}"
     )
 
 
@@ -149,6 +149,7 @@ async def cod_prod(  # pylint: disable=too-many-locals
         base = app_videos_path(app)
 
         # switch to using concatenated video
+        recordings_dir = "recordings"
         animations = AnimationManager(
             app.config_param("fps", 0, strict=True),
             film,
@@ -156,14 +157,14 @@ async def cod_prod(  # pylint: disable=too-many-locals
             app_common_path(app),
             app_windows_common(app),
             scene,
-            *list(base.joinpath("recordings").iterdir()),
+            *list(base.joinpath(recordings_dir).iterdir()),
         )
 
         # Do film.
         sources = animations.stage_app_transitions(app, kind)
         async with animations.add_paths(
             kind,
-            base.joinpath("durations.yaml"),
+            base.joinpath(f"{recordings_dir}_durations.yaml"),
             sources["intro"],
             sources["inner"],
             sources["outro"],
@@ -783,7 +784,7 @@ async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
     fixed_files: list[Path] = []
     data: dict[str, int]
     with FileCache(  # type: ignore
-        base.joinpath("durations.yaml"),
+        base.joinpath(f"{recordings_dir}_durations.yaml"),
     ).loaded() as data:
         for item in base.joinpath(recordings_dir).iterdir():
             wav_file = wav_dir.joinpath(item.with_suffix(f".{suffix}").name)
@@ -902,6 +903,7 @@ async def durations(app: AppInfo) -> int:
     ) as (film, prefix):
         await film.add_scene(scene, switch=True)
 
+        recordings_dir = "recordings"
         animations = AnimationManager(
             app.config_param("fps", 0, strict=True),
             film,
@@ -909,11 +911,11 @@ async def durations(app: AppInfo) -> int:
             app_common_path(app),
             app_windows_common(app),
             scene,
-            *list(base.joinpath("recordings").iterdir()),
+            *list(base.joinpath(recordings_dir).iterdir()),
         )
 
         async for _ in animations.verify_durations(
-            base.joinpath("durations.yaml"),
+            base.joinpath(f"{recordings_dir}_durations.yaml"),
             app.config_param("clips", [(0, 0)], strict=True),
         ):
             pass
