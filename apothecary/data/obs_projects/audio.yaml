@@ -5,7 +5,7 @@ config:
   audio_sample_rate: 48000
 
   # Zero-cross finding and fixing.
-  audio_zero_cross_threshold: 5
+  audio_zero_cross_threshold: 512
   max_zero_frames: 2
 
   # keep this fixed for recording

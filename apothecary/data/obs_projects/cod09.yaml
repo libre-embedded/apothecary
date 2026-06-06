@@ -8,13 +8,13 @@ config:
   asset_subdir: *slug
 
   youtube_name: Drills Until We Drop
-  # font_scalar: 0.8
-  # x_offset: -96
+  font_scalar: 0.85
+  x_offset: -108
 
-  # - Team Deathmatch
-  # - Marine SP
-  # - LW3A1 Frostline
-  youtube_keywords: []
+  youtube_keywords:
+    - Hardpoint
+    - Marine SP
+    - LW3A1 Frostline
 
   # not recored yet
   # music: cod01_instrumental
@@ -34,8 +34,9 @@ config:
 #   runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
-  - tasks.clips.cutter
+  # - tasks.clips.cutter
   - tasks.clips.combiner
+  # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod

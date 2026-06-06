@@ -781,6 +781,9 @@ async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
     samples_per_frame = sample_rate // fps
     suffix = app.config_param("audio_suffix", "", strict=True)
 
+    # Populate clip duration data.
+    assert await durations(app) == 0
+
     fixed_files: list[Path] = []
     data: dict[str, int]
     with FileCache(  # type: ignore
@@ -854,7 +857,11 @@ async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
             assert (
                 found
                 and zero_cross_offset < max_zero_frames * samples_per_frame
-            ), (found, zero_cross_offset)
+            ), (
+                found,
+                zero_cross_offset,
+                (zero_cross_offset / samples_per_frame) - max_zero_frames,
+            )
 
             zero_extend(samples, zero_cross_offset, missing_samples)
 

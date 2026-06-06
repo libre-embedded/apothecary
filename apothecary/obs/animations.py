@@ -214,5 +214,9 @@ class AnimationManager:
                         error,
                     )
                     assert error <= 1  # off-by-one error okay
+                else:
+                    self.film.logger.info(
+                        "clip[%d] duration matches (%d frames).", idx, result
+                    )
 
                 yield recording, result
