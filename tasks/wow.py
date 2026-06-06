@@ -349,7 +349,7 @@ async def irradiated_animations(app: AppInfo) -> int:
     background_kwargs = {
         "compose": animated_background_monochrome_config,
         "frame_data": irradiated_frame_data_meta,
-        "filter_depth": 3 * filter_depth,
+        "filter_depth": 2 * filter_depth,
         "audio": audio,
     }
 
@@ -414,7 +414,7 @@ async def irradiated_animations(app: AppInfo) -> int:
                 logo_width,
                 frame_data=corner_frame_data_meta,
                 audio=audio,
-                filter_depth=2 * filter_depth,
+                filter_depth=filter_depth,
             )
         )
 
