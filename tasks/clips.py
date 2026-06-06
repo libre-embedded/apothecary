@@ -223,7 +223,6 @@ async def cod_prod(  # pylint: disable=too-many-locals
 
             # Add music animation sources.
             music_path = instrumental_path(app)
-            assert music_path.is_file(), music_path
             if music_path.is_file():
                 source = "audio"  # could allow for N tracks at some point
                 await film.create_input(
@@ -493,8 +492,6 @@ async def combine_clips(
                     "concat",
                     "-safe",
                     "0",
-                    # "-async",
-                    # "1",
                     "-i",
                     str(list_file),
                     "-c",

@@ -18,6 +18,12 @@ config:
 
   # not recored yet
   # music: cod01_instrumental
+  game_volume_offset: -0.2
+  record_audio: false
+  #   bass: 1.0
+  #   keys: 1.0
+  # audio_tracks:
+  #   drums: 1.0
 
   # "2025-10-28_19-46-45"
   disable_viewer: true
@@ -35,11 +41,12 @@ config:
 app:
   # - tasks.clips.viewer
   # - tasks.clips.cutter
-  - tasks.clips.combiner
+  # - tasks.clips.combiner
   # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  # - tasks.clips.cod_draft
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips
