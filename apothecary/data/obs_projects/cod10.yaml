@@ -7,31 +7,44 @@ config:
   videos_subdir: &slug cod10
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: Hostile Eyes Overhead
+  font_scalar: 0.8
+  x_offset: -104
 
   # - Team Deathmatch
   # - Marine SP
   # - LW3A1 Frostline
   youtube_keywords: []
 
+  # game_volume_offset: 0.1
+  record_audio: false
+  # audio_tracks:
+  #   bass: 1.0
+  #   keys_drums: 0.8
+
   # "2025-10-28_19-46-45"
-  clips: []
+  disable_viewer: true
+  clips:
+    - [813, 2270]
+    - [3792, 4390]
+    - [4905, 7548]
+    - [9984, 13145]
+    - [19869, 22278]
+    - [25584, 26043]
 
-  # not recored yet
-  # music: cod01_instrumental
-
-port_overrides:
-  # useful for 'tasks.clips.viewer'
-  runtimepy_http_server: 8001
+# useful for 'tasks.clips.viewer'
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
   # - tasks.clips.cutter
   # - tasks.clips.combiner
+  # - tasks.thumbnail.cod_thumbnail
+  # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  # - tasks.clips.cod_draft
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
 
 structs:
   - name: clips
@@ -43,42 +56,62 @@ structs:
 
         For workflows that require gathering sub clips.
       buttons:
-        - key: clips
+        - key: &key clips
           icon: play
           text: Toggle
           variant: success
           payload:
             toggle: true
-        - key: clips
+        - key: *key
           icon: rewind
           text: Decrement
           variant: primary
           payload:
             decrement: true
-        - key: clips
+        - key: *key
           icon: fast-forward
           text: Increment
           variant: primary
           payload:
             increment: true
-        - key: clips
+        - key: *key
           icon: skip-backward
           text: Previous
           variant: secondary
           payload:
             previous: true
-        - key: clips
+        - key: *key
           icon: skip-forward
           text: Next
           variant: secondary
           payload:
             next: true
-        - key: clips
+        - key: *key
           icon: arrow-repeat
           text: Reset
           variant: warning
           payload:
             reset: true
+        - key: *key
+          icon: clock-history
+          text: Count
+          variant: success
+          payload:
+            count: true
+        - key: *key
+          icon: skip-start
+          text: Start
+          variant: primary
+          payload:
+            count: true
+            goto_start: true
+        - key: *key
+          icon: skip-end
+          text: End
+          variant: primary
+          payload:
+            count: true
+            goto_end: true
 
         - key: app
           icon: x-octagon

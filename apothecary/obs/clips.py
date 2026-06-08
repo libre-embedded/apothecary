@@ -204,6 +204,9 @@ class ObsClips(RuntimeStruct):
 
         count_clips(self.fps, *self.clips, logger=self.logger)
 
+        if not self.clips:
+            return 0, 0
+
         return self.clips[0][0], self.clips[-1][1]
 
     def init_env(self) -> None:  # pylint: disable=too-many-statements

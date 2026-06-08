@@ -1,0 +1,129 @@
+---
+includes:
+  - base.yaml
+  - dps_intro.yaml
+  - bg_video.yaml
+  - layout_2560.yaml
+  # - drum_keywords.yaml
+
+config:
+  videos_subdir: &slug levelbg03
+  asset_subdir: *slug
+
+  # note: manually remove intro/outro files when re-configuring duration
+  # intro_duration_s: 2
+  # outro_duration_s: 2
+
+  youtube_name: todo
+  # font_scalar: 0.8
+  # x_offset: -64
+  youtube_keywords: []
+
+  # frame index -> scene name
+  # intro: dps (ele shaman)
+  # outro: healer (havoc dh)
+  # frame_actions:
+
+  # disable_viewer: true
+  clips: []
+
+  # record_audio: true
+  game_volume_offset: -0.4
+  # music: levelbg02_instrumental.wav
+
+# useful for 'tasks.clips.viewer'
+# port_overrides:
+#   runtimepy_http_server: 8001
+app:
+  # - tasks.thumbnail.wow_thumbnail
+  # clip workflow
+  - tasks.clips.viewer
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  # - tasks.clips.duo_validator
+  # - tasks.audio.generate_all
+  # - apothecary.gak.tasks.compute_action_time
+  # - tasks.obs.build_quad
+  # - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
+  # - tasks.wow.irradiated_full
+
+structs:
+  - name: clips
+    factory: obs_clips
+    config:
+      video_type: double  # duo footage clipping
+      path: [*slug]
+      markdown: |
+        # Clip Viewer
+
+        For workflows that require gathering sub clips.
+      buttons:
+        - key: &key clips
+          icon: play
+          text: Toggle
+          variant: success
+          payload:
+            toggle: true
+        - key: *key
+          icon: rewind
+          text: Decrement
+          variant: primary
+          payload:
+            decrement: true
+        - key: *key
+          icon: fast-forward
+          text: Increment
+          variant: primary
+          payload:
+            increment: true
+        - key: *key
+          icon: skip-backward
+          text: Previous
+          variant: secondary
+          payload:
+            previous: true
+        - key: *key
+          icon: skip-forward
+          text: Next
+          variant: secondary
+          payload:
+            next: true
+        - key: *key
+          icon: arrow-repeat
+          text: Reset
+          variant: warning
+          payload:
+            reset: true
+        - key: *key
+          icon: clock-history
+          text: Count
+          variant: success
+          payload:
+            count: true
+        - key: *key
+          icon: skip-start
+          text: Start
+          variant: primary
+          payload:
+            count: true
+            goto_start: true
+        - key: *key
+          icon: skip-end
+          text: End
+          variant: primary
+          payload:
+            count: true
+            goto_end: true
+
+        - key: app
+          icon: x-octagon
+          text: Exit
+          variant: danger
+          payload:
+            exit: true
