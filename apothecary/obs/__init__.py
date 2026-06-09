@@ -112,6 +112,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
     request_events: dict[str, asyncio.Event]
     request_data: dict[str, tuple[dict[str, Any], dict[str, Any]]]
     batch_data: dict[str, list[dict[str, Any]]]
+    runtime_initialized: bool
 
     obs_data: dict[str, Any]
 
@@ -143,6 +144,7 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
         self.obs_data = {}
         self.channels: dict[str, AnyChannel] = {}
         self.event_handlers: dict[str, EventHandler] = {}
+        self.runtime_initialized = False
 
         # From GetStats message.
         with self.env.names_pushed("stats"):
@@ -186,6 +188,10 @@ class ObsWebsocketConnection(WebsocketConnection, AsyncCommandProcessingMixin):
             )
 
         await dump_info(Namespace(), None)
+
+        if self.runtime_initialized:
+            return True
+        self.runtime_initialized = True
 
         async def start_recording(
             _: Namespace, __: Optional[FieldOrChannel]

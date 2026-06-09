@@ -14,9 +14,10 @@ config:
   # intro_duration_s: 2
   # outro_duration_s: 2
 
-  youtube_name: todo
+  youtube_name: War Song Gulch
   # font_scalar: 0.8
-  # x_offset: -64
+  x_offset: -96
+  y_offset: -48
   youtube_keywords: []
 
   # frame index -> scene name
@@ -24,8 +25,14 @@ config:
   # outro: healer (havoc dh)
   # frame_actions:
 
-  # disable_viewer: true
-  clips: []
+  disable_viewer: true
+  clips:
+    - [1330, 1773]
+    - [2464, 2782]
+    - [3324, 5699]
+    - [6232, 9635]
+    - [25295, 27947]
+    - [33605, 35148]
 
   # record_audio: true
   game_volume_offset: -0.4
@@ -37,10 +44,10 @@ config:
 app:
   # - tasks.thumbnail.wow_thumbnail
   # clip workflow
-  - tasks.clips.viewer
-  # - tasks.clips.duo_cutter
-  # - tasks.clips.duo_combiner
-  # - tasks.clips.duo_validator
+  # - tasks.clips.viewer
+  - tasks.clips.duo_cutter
+  - tasks.clips.duo_combiner
+  - tasks.clips.duo_validator
   # - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
   # - tasks.obs.build_quad
