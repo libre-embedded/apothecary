@@ -18,15 +18,43 @@ config:
   # font_scalar: 0.8
   x_offset: -96
   y_offset: -48
-  youtube_keywords: []
+  youtube_keywords:
+    - Sentinel
+    - Survival
+    - Hunter
+    - Warsong Gulch
+    - 10v10
+    - Random Battleground
+    - Druid of the Claw
+    - Feral
+    - Druid
 
   # frame index -> scene name
   # intro: dps (surv hunter)
   # outro: healer (feral druid)
-  frame_actions: {}
+  frame_actions:
+    148: H/D
+    272: Healer Full
+    538: H/D
+    600: Healer Full
+    835: D/H
+    1083: H/D
+    1401: DPS Full
+    1650: D/H
+    1895: DPS Full
+    2670: D/H
+    2920: DPS Full
+    2350: H/D
+    4674: Healer Full
+    5242: D/H
+    5757: H/D
+    6077: D/H
+    6301: DPS Full
+    6649: H/D
+    8092: DPS Full
 
-  # record_audio: true
-  # game_volume_offset: -0.4
+  record_audio: true
+  game_volume_offset: -0.4
   # music: levelbg02_instrumental.wav
 
   disable_viewer: true
@@ -48,10 +76,10 @@ app:
   # - tasks.clips.duo_cutter
   # - tasks.clips.duo_combiner
   # - tasks.clips.duo_validator
-  - tasks.audio.generate_all
+  # - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
-  - tasks.obs.build_quad
-  # - tasks.obs.prod
+  # - tasks.obs.build_quad
+  - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
