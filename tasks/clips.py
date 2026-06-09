@@ -710,6 +710,7 @@ async def duo_cutter(app: AppInfo) -> int:
             app,
             recordings_name=f"{source}_clips",
         )
+        await asyncio.sleep(2)
 
     return 0
 
@@ -779,7 +780,7 @@ async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
     suffix = app.config_param("audio_suffix", "", strict=True)
 
     # Populate clip duration data.
-    assert await durations(app) == 0
+    assert await durations(app, recordings_dir=recordings_dir) == 0
 
     fixed_files: list[Path] = []
     data: dict[str, int]
@@ -896,7 +897,7 @@ async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
     return concat_audio
 
 
-async def durations(app: AppInfo) -> int:
+async def durations(app: AppInfo, recordings_dir: str = "recordings") -> int:
     """Populate durations YAML."""
 
     scene = "final"
@@ -907,7 +908,6 @@ async def durations(app: AppInfo) -> int:
     ) as (film, prefix):
         await film.add_scene(scene, switch=True)
 
-        recordings_dir = "recordings"
         animations = AnimationManager(
             app.config_param("fps", 0, strict=True),
             film,

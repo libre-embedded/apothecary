@@ -21,9 +21,13 @@ config:
   youtube_keywords: []
 
   # frame index -> scene name
-  # intro: dps (ele shaman)
-  # outro: healer (havoc dh)
-  # frame_actions:
+  # intro: dps (surv hunter)
+  # outro: healer (feral druid)
+  frame_actions: {}
+
+  # record_audio: true
+  # game_volume_offset: -0.4
+  # music: levelbg02_instrumental.wav
 
   disable_viewer: true
   clips:
@@ -34,10 +38,6 @@ config:
     - [25295, 27947]
     - [33605, 35148]
 
-  # record_audio: true
-  game_volume_offset: -0.4
-  # music: levelbg02_instrumental.wav
-
 # useful for 'tasks.clips.viewer'
 # port_overrides:
 #   runtimepy_http_server: 8001
@@ -45,12 +45,12 @@ app:
   # - tasks.thumbnail.wow_thumbnail
   # clip workflow
   # - tasks.clips.viewer
-  - tasks.clips.duo_cutter
-  - tasks.clips.duo_combiner
-  - tasks.clips.duo_validator
-  # - tasks.audio.generate_all
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  # - tasks.clips.duo_validator
+  - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
-  # - tasks.obs.build_quad
+  - tasks.obs.build_quad
   # - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
