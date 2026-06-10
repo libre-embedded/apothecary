@@ -12,10 +12,10 @@ config:
   font_scalar: 0.8
   x_offset: -104
 
-  # - Team Deathmatch
-  # - Marine SP
-  # - LW3A1 Frostline
-  youtube_keywords: []
+  youtube_keywords:
+    - Kill Confirmed
+    - Marine SP
+    - LW3A1 Frostline
 
   # game_volume_offset: 0.1
   record_audio: false
