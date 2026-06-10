@@ -4,7 +4,7 @@ includes:
   - dps_intro.yaml
   - bg_video.yaml
   - layout_2560.yaml
-  # - drum_keywords.yaml
+  - drum_keywords.yaml
 
 config:
   videos_subdir: &slug levelbg03
@@ -53,9 +53,9 @@ config:
     6649: H/D
     8092: DPS Full
 
-  record_audio: true
-  game_volume_offset: -0.4
-  # music: levelbg02_instrumental.wav
+  # record_audio: true
+  game_volume_offset: -0.1
+  music: levelbg03_instrumental.wav
 
   disable_viewer: true
   clips:
@@ -79,7 +79,7 @@ app:
   # - tasks.audio.generate_all
   # - apothecary.gak.tasks.compute_action_time
   # - tasks.obs.build_quad
-  - tasks.obs.prod
+  # - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
@@ -87,6 +87,7 @@ app:
   # - tasks.publish.upscale_4k
   # - tasks.publish.upload_youtube_wow
   # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_upload
 
 structs:
   - name: clips
