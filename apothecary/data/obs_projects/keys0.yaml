@@ -12,4 +12,8 @@ config:
 
 app:
   # - tasks.wow.irradiated_thumbnail
-  - tasks.wow.irradiated_full
+  # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_horizontal
+  - tasks.wow.irradiated_vertical
+  - tasks.wow.irradiated_upscale

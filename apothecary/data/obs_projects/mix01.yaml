@@ -10,15 +10,15 @@ config:
   x_offset: -72
   y_offset: 64
 
-  durations:
-    intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
-    intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
-    outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
-    outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+  # durations:
+  #   intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
+  #   intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
+  #   outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+  #   outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
+  #   intro_combined: 257
+  #   outro_combined: 257
 
-    intro_combined: 257
-    outro_combined: 257
-
+  # need to audit these
   youtube_ids:
     - rjSexQ2yeW0  # jackb
     - fUIcuiLNDJo  # vid06
@@ -30,18 +30,29 @@ config:
     - oLj4td0CztE  # amber1
   youtube_keywords: [freshman, cypher]
   videos:
-    - jackb
-    - intro_combined  # intro_16x9-wh-2-4k, outro_16x9-circle-2-no-alpha-4k
-    - vid06
-    - vid07
-    - vid08
-    - vid09
-    - vid10
-    - vid11
-    - outro_combined  # intro_16x9-circle-2-4k, outro_16x9-wh-2-no-alpha-4k
-    - amber1
+    - 00_strength
+    - to_purple
+    - 01_vid06  # purp->yellow
+    - 02_vid07  # yellow->purp
+    - 03_vid08  # purple->yellow
+    - from_yellow
+    - 04_amber1
+    - to_yellow
+    - 05_vid09  # yellow->purple
+    - 06_vid10  # purple->yellow
+    - 07_vid11  # yellow->purple
+    - from_purple
+    - 08_beat_quarters
+    - 09_cod06
+    - 10_cod07
+    - 11_cod08
+    - 12_keys0
+    - 13_cod09
+    - 14_cod10
+    - 15_cod11
 
 # use 'proj' target
 app:
-  # - tasks.mix.prod
-  - tasks.publish.upload_youtube_mix
+  # - tasks.mix.make_transitions
+  - tasks.mix.prod
+  # - tasks.publish.upload_youtube_mix

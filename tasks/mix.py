@@ -50,7 +50,7 @@ async def make_transitions(app: AppInfo) -> int:
 
         sources: dict[str, dict[str, str]] = {"intro": {}, "outro": {}}
 
-        for variant in ["wh", "circle"]:
+        for variant in ["wh", "circle", "circle-yellow"]:
             for subdir in ["intro", "outro"]:
                 sources[subdir][variant] = animations.stage_source(
                     subdir, f"{kind.aspect_str}-{variant}-2-4k.{suffix}"
@@ -58,33 +58,30 @@ async def make_transitions(app: AppInfo) -> int:
 
         await animations.add_staged_sources()
 
-        animations.builder.record_action(True)
+        for variant in ["circle", "circle-yellow"]:
+            with animations.builder.recording():
+                animations.builder.source_action(
+                    sources["intro"]["wh"], action=RESTART
+                )
+                animations.builder.sleep(30 + 9)
+                animations.builder.source_action(
+                    sources["outro"][variant], action=RESTART
+                )
+                animations.builder.sleep(133)
 
-        animations.builder.source_action(
-            sources["intro"]["wh"], action=RESTART
-        )
-        animations.builder.sleep(30 + 9)
-        animations.builder.source_action(
-            sources["outro"]["circle"], action=RESTART
-        )
-        animations.builder.sleep(133)
+            animations.builder.sleep(60)
 
-        animations.builder.record_action(False)
+            with animations.builder.recording():
+                animations.builder.source_action(
+                    sources["intro"][variant], action=RESTART
+                )
+                animations.builder.sleep(30 + 9)
+                animations.builder.source_action(
+                    sources["outro"]["wh"], action=RESTART
+                )
+                animations.builder.sleep(133)
 
-        animations.builder.sleep(60)
-
-        animations.builder.record_action(True)
-
-        animations.builder.source_action(
-            sources["intro"]["circle"], action=RESTART
-        )
-        animations.builder.sleep(30 + 9)
-        animations.builder.source_action(
-            sources["outro"]["wh"], action=RESTART
-        )
-        animations.builder.sleep(133)
-
-        animations.builder.record_action(False)
+            animations.builder.sleep(60)
 
         await film.conn.batch(*animations.builder.build())
 
