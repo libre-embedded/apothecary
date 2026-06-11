@@ -3,6 +3,7 @@ includes:
   # needs music:
   #
   # needs irradiated:
+  # cod11
   #
   # not started:
   #
@@ -13,4 +14,6 @@ includes:
   #
   # future:
   # levelbg06, levelbg07, cod18, cod19, cod20, cod21, cod22, cod_best_play
-  - cod11.yaml
+  # - cod11.yaml
+  - beat_quarters.yaml
+  # - keys0.yaml
