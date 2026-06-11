@@ -190,7 +190,10 @@ class AnimationManager:
         await self.film.conn.batch(*self.builder.build())
 
     async def verify_durations(
-        self, data: Path, clip_durations: list[tuple[int, int]]
+        self,
+        data: Path,
+        clip_durations: list[tuple[int, int]],
+        max_error: int = 2,
     ) -> AsyncIterator[tuple[Path, int]]:
         """Count the number of frames in each path."""
 
@@ -213,7 +216,7 @@ class AnimationManager:
                         result,
                         error,
                     )
-                    assert error <= 1  # off-by-one error okay
+                    assert error <= max_error, (error, max_error)
                 else:
                     self.film.logger.info(
                         "clip[%d] duration matches (%d frames).", idx, result

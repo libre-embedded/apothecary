@@ -8,39 +8,51 @@ config:
   videos_subdir: &slug cod11
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: Frostline Bites Back
+  font_scalar: 0.8
+  x_offset: -108
 
-  # - Marine SP
   youtube_keywords:
     - LW3A1 Frostline
     - Kill Confirmed
     - Nuke Town
+    - Boo Town
 
-  # game_volume_offset: 0.1
-  # record_audio: false
+  game_volume_offset: -0.1
+  record_audio: false
+  # keys_drums: 0.8
+  # bass_normalized: 0.8
+  # bass: 0.9
+  # keys_drums_normalized: 0.9
   # audio_tracks:
-  #   bass: 1.0
-  #   keys_drums: 0.8
 
   # "2025-10-28_19-46-45"
-  # disable_viewer: true
-  clips: []
+  disable_viewer: true
+  clips:
+    - [550, 2025]
+    - [2730, 3881]
+    - [4224, 5283]
+    - [6020, 6733]
+    - [7529, 9320]
+    - [10240, 11973]
+    - [13542, 14781]
+    - [15000, 15923]
+    - [16212, 16770]
 
 # useful for 'tasks.clips.viewer'
-port_overrides:
-  runtimepy_http_server: 8001
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
   # - tasks.clips.cutter
   # - tasks.clips.combiner
+  # - tasks.clips.cod_draft
   # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
   # - tasks.clips.cod_draft
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
+  - tasks.clips.cod_final
+  - tasks.publish.upload_youtube_cod
   # - tasks.wow.irradiated_full
 
 structs:
