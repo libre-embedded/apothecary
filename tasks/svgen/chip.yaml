@@ -78,7 +78,9 @@ variants:
       circle: *dark_circle
       background: *dark_background
       at_coordinate:
-        "1":
+        "0":
+          "0": *light
+        "2":
           "0": *light
 
   - name: 16x9
