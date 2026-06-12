@@ -11,6 +11,7 @@ config:
   font_scalar: 0.4
   x_offset: -84
   y_offset: 32
+  album_text_color: red
 
   youtube_timeline:
     00_strength: [Strength, rjSexQ2yeW0]
@@ -56,6 +57,7 @@ config:
 app:
   # - tasks.mix.make_transitions
   # - tasks.mix.prod
-  # - tasks.thumbnail.mix_thumbnail
+  # make thumbnail color match album
+  - tasks.thumbnail.mix_thumbnail
   # - tasks.publish.mix_description
-  - tasks.publish.upload_youtube_mix
+  # - tasks.publish.upload_youtube_mix
