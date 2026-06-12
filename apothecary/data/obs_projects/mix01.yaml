@@ -1,34 +1,35 @@
 ---
 includes:
   - base.yaml
+  - mix_keywords.yaml
 
 config:
   videos_subdir: &slug mix01
   asset_subdir: *slug
-  youtube_name: Cosmic Combat Collation = A.I. Aliens Inbound
-  font_scalar: 0.39
-  x_offset: -72
-  y_offset: 64
 
-  # durations:
-  #   intro_16x9-wh-2-4k: 124  # intro/frame_counts.yaml
-  #   intro_16x9-circle-2-4k: 124  # intro/frame_counts.yaml
-  #   outro_16x9-circle-2-no-alpha-4k: 133  # outro/frame_counts.yaml
-  #   outro_16x9-wh-2-no-alpha-4k: 133  # outro/frame_counts.yaml
-  #   intro_combined: 257
-  #   outro_combined: 257
+  youtube_name: Cosmic Combat Collation = Forward Offensive
+  font_scalar: 0.4
+  x_offset: -84
+  y_offset: 32
 
-  # need to audit these
-  youtube_ids:
-    - rjSexQ2yeW0  # jackb
-    - fUIcuiLNDJo  # vid06
-    - qG5Zfzb3KnY  # vid07
-    - dQaLhEzcB64  # vid08
-    - xgFKWwTReIk  # vid09
-    - vWx3EgTMyVY  # vid10
-    - HFXMMpNNS5g  # vid11
-    - oLj4td0CztE  # amber1
-  youtube_keywords: [freshman, cypher]
+  youtube_timeline:
+    00_strength: [Strength, rjSexQ2yeW0]
+    01_vid06: [Straight Out the Gate, fUIcuiLNDJo]
+    02_vid07: [Survive the War, qG5Zfzb3KnY]
+    03_vid08: [Copper Fury, dQaLhEzcB64]
+    04_amber1: [Honor, oLj4td0CztE]
+    05_vid09: [Bang the Slang or We'll Summon a Gang, xgFKWwTReIk]
+    06_vid10: [Zen Scientist, vWx3EgTMyVY]
+    07_vid11: ["Emerald Communion Brought Snake Talk, Shooters?", HFXMMpNNS5g]
+    08_beat_quarters: [Beat to Quarters, peq60THEsNg]
+    09_cod06: [Intergalactic Paratroopers, LUdIdKpGdyQ]
+    10_cod07: [That's Confirmed, OkFu72ZzODM]
+    11_cod08: ["Conductor, We Have a Problem", Ik7S_Gh2g5Y]
+    12_keys0: [Anubis Unearthed, d-JNmzF_sMA]
+    13_cod09: [Drills Until We Drop, 3Z70DP7Mlto]
+    14_cod10: [Hostile Eyes Overhead, CD8nm-iJigc]
+    15_cod11: [Frostline Bites Back, WQLcz1FXaZk]
+
   videos:
     - 00_strength
     - to_purple
@@ -54,5 +55,7 @@ config:
 # use 'proj' target
 app:
   # - tasks.mix.make_transitions
-  - tasks.mix.prod
-  # - tasks.publish.upload_youtube_mix
+  # - tasks.mix.prod
+  # - tasks.thumbnail.mix_thumbnail
+  # - tasks.publish.mix_description
+  - tasks.publish.upload_youtube_mix

@@ -7,7 +7,7 @@ config:
   asset_subdir: *slug
 
   youtube_keywords: [freshman, cypher]
-  youtube_name: Cosmic Combat Collation = First Blood
+  youtube_name: Cosmic Combat Collation = We Do Not Hold the Beach
   font_scalar: 0.48
   x_offset: -96
   y_offset: 48
@@ -49,4 +49,5 @@ config:
 app:
   # - tasks.mix.make_transitions
   # - tasks.mix.prod
-  - tasks.publish.upload_youtube_mix
+  # - tasks.publish.upload_youtube_mix
+  - tasks.thumbnail.mix_thumbnail

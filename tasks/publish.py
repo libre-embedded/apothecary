@@ -4,12 +4,14 @@ A module implementing tasks to publish project videos.
 
 # built-in
 import asyncio
+from datetime import timedelta
 from os import linesep
 from typing import Any
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
 from vcorelib.asyncio.cli import run_command
+from vcorelib.io import ARBITER
 
 # internal
 from apothecary.obs.context import app_videos_path
@@ -217,6 +219,51 @@ async def upload_youtube_cod(app: AppInfo) -> int:
     return 0
 
 
+def youtube_mix_description(app: AppInfo) -> str:
+    """Perform YouTube upload."""
+
+    desc_parts = [app.config_param("youtube_description", DEFAULT_DESCRIPTION)]
+    youtube_ids: list[str] = app.config_param("youtube_ids", [])
+
+    # Build timeline.
+    fps = app.config_param("fps", 1, strict=True)
+    durations: dict[str, int] = ARBITER.decode(  # type: ignore
+        app_videos_path(app).joinpath("durations.yaml"), require_success=True
+    ).data
+    start_frames: dict[str, int] = {}
+    frame_cursor = 0
+    for video in app.config_param("videos", [""], strict=True):
+        if video not in start_frames:
+            start_frames[video] = frame_cursor
+        frame_cursor += durations[video]
+
+    timeline_parts = []
+    for video, (name, youtube_id) in app.config_param(
+        "youtube_timeline", {"": ("", "")}, strict=True
+    ).items():
+        youtube_ids.append(youtube_id)
+        start_time = timedelta(seconds=start_frames[video] // fps)
+        timeline_parts.append(f"{start_time} {name}")
+
+    desc_parts.append(linesep.join(timeline_parts))
+
+    desc_parts.extend([youtube_url(str(x)) for x in youtube_ids])
+    desc_parts.extend(
+        [
+            playlist_url(x)
+            for x in app.config_param("wow_playlists", [""], strict=True)
+        ]
+    )
+    return (linesep + linesep).join(desc_parts)
+
+
+async def mix_description(app: AppInfo) -> int:
+    """Perform YouTube upload."""
+
+    print(youtube_mix_description(app))
+    return 0
+
+
 async def upload_youtube_mix(app: AppInfo) -> int:
     """Perform YouTube upload."""
 
@@ -224,20 +271,6 @@ async def upload_youtube_mix(app: AppInfo) -> int:
 
     recordings = list(app_videos_path(app).joinpath("recordings").iterdir())
     assert len(recordings) == 1, recordings
-
-    desc_parts = [app.config_param("youtube_description", DEFAULT_DESCRIPTION)]
-    desc_parts.extend(
-        [
-            youtube_url(x)
-            for x in app.config_param("youtube_ids", [""], strict=True)
-        ]
-    )
-    desc_parts.extend(
-        [
-            playlist_url(x)
-            for x in app.config_param("wow_playlists", [""], strict=True)
-        ]
-    )
 
     keywords = app.config_param("youtube_keywords", [], strict=True)
     keywords.extend(MIX_KEYWORDS.copy())
@@ -247,7 +280,7 @@ async def upload_youtube_mix(app: AppInfo) -> int:
     result = await async_upload(
         recordings[0],
         app.config_param("youtube_name", "", strict=True),
-        (linesep + linesep).join(desc_parts),
+        youtube_mix_description(app),
         *keywords,
     )
 

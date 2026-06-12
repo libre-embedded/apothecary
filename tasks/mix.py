@@ -20,7 +20,7 @@ from apothecary.obs.context import (
     obs_film,
     recording_scope,
 )
-from apothecary.obs.film import PLAY, RESTART
+from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.video.measure import count_frames
 
@@ -100,7 +100,6 @@ async def prod(app: AppInfo) -> int:
                 paths[item.with_suffix("").name] = (item, prefix + item.name)
 
         # Load duration data.
-        fps = app.config_param("fps", 0, strict=True)
         videos = app.config_param("videos", [""], strict=True)
 
         with FileCache(
@@ -120,25 +119,27 @@ async def prod(app: AppInfo) -> int:
             # Set up scene.
             scene = "mix"
             await film.add_scene(scene, switch=True)
+            paths_added = set()
             for path in reversed(videos):
-                await film.create_input(
-                    path,
-                    "ffmpeg_source",
-                    scene=scene,
-                    local_file=paths[path][1],
-                    restart_on_activate=False,
-                    pause=True,
-                    hw_decode=True,
-                    tracks=[1],
-                    lock=True,
-                )
-            await film.pause_and_cursor(fps, *videos)
+                if path not in paths_added:
+                    await film.create_input(
+                        path,
+                        "ffmpeg_source",
+                        scene=scene,
+                        local_file=paths[path][1],
+                        restart_on_activate=False,
+                        stop=True,
+                        hw_decode=True,
+                        tracks=[1],
+                        lock=True,
+                    )
+                    paths_added.add(path)
 
             actions: ObsActions = []
             with recording_scope(actions):
                 for video in videos:
                     actions.append(
-                        build_media_input_action(PLAY, name=video)[1]
+                        build_media_input_action(RESTART, name=video)[1]
                     )
                     actions.extend(list(fsleep(cast(int, durations[video]))))
             await film.conn.batch(*actions)
