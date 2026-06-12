@@ -31,11 +31,14 @@ def project_thumbnail_data(
     text["y"] += app.config_param("y_offset", 0)
 
 
+DEFAULT_TEXT_COLOR = "lime"
+
+
 async def thumbnail_base(
     app: AppInfo,
     *variant_strs: str,
     project: str = "guild",
-    color: str = "lime",
+    color: str = DEFAULT_TEXT_COLOR,
     clean: bool = False,
 ) -> None:
     """Record a YouTube short with OBS."""
@@ -106,7 +109,13 @@ async def mix_thumbnail(app: AppInfo) -> int:
 
 async def album_thumbnail(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
-    await thumbnail_base(app, "1x1-wh")
+
+    await thumbnail_base(
+        app,
+        "1x1-wh",
+        color=app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
+    )
+
     return 0
 
 

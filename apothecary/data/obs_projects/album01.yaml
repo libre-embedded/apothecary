@@ -7,10 +7,11 @@ config:
   asset_subdir: *slug
 
   # todo - use different text color and/or variant
-  youtube_name: todo
-  # font_scalar: 0.5
-  # x_offset: 128
-  # y_offset: 48
+  youtube_name: Forward Offensive
+  album_text_color: red
+  font_scalar: 0.7
+  x_offset: 96
+  y_offset: 12
 
 app:
   - tasks.thumbnail.album_thumbnail
