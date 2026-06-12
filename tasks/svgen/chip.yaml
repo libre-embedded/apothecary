@@ -83,6 +83,22 @@ variants:
         "2":
           "0": *light
 
+  - name: 3x1
+    data:
+      width: 1500
+      height: 500
+      columns: 3
+      rows: 1
+      scale: *scale
+      symbol: *dark_symbol
+      circle: *dark_circle
+      background: *dark_background
+      at_coordinate:
+        "0":
+          "0": *light
+        "2":
+          "0": *light
+
   - name: 16x9
     data:
       width: 1920
