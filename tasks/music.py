@@ -104,6 +104,83 @@ def music_video_right_frame_data_meta(
     return frame_data
 
 
+async def two_track_animations(app: AppInfo) -> int:
+    """Animate two-track video."""
+
+    base = app_videos_path(app)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
+    fps = app.config_param("fps", 0, strict=True)
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+    variant = "black"
+
+    tasks = []
+
+    output = base.joinpath(f"background.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            logo_graphic(
+                output,
+                SvgenConfig(project="guild_background"),
+                variant,
+                fps,
+                width,
+                height,
+                compose=animated_background_config,
+                frame_data=background_frame_data_meta,
+                audio=base.joinpath(
+                    f"{app.config_param('background_track', '', strict=True)}"
+                    ".wav"
+                ),
+                filter_depth=2 * filter_depth,
+            )
+        )
+
+    output = base.joinpath(f"background-vertical.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            logo_graphic(
+                output,
+                SvgenConfig(project="guild_background"),
+                f"{variant}-vertical",
+                fps,
+                height,
+                width,
+                compose=animated_background_config,
+                frame_data=background_frame_data_meta,
+                audio=base.joinpath(
+                    f"{app.config_param('background_track', '', strict=True)}"
+                    ".wav"
+                ),
+                filter_depth=2 * filter_depth,
+            )
+        )
+
+    output = base.joinpath(f"logo.{suffix}")
+    if not output.is_file():
+        logo_width = round(min(width, height) * 0.9)
+        tasks.append(
+            logo_graphic(
+                output,
+                SvgenConfig(project="guild"),
+                "white",
+                fps,
+                logo_width,
+                logo_width,
+                frame_data=corner_frame_data_meta,
+                audio=base.joinpath(
+                    f"{app.config_param('logo_track', '', strict=True)}.wav"
+                ),
+                filter_depth=filter_depth,
+            )
+        )
+
+    await asyncio.gather(*tasks)
+
+    return 0
+
+
 async def music_video_backgrounds(  # pylint: disable=too-many-locals
     app: AppInfo,
 ) -> int:

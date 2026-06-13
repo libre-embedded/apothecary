@@ -1,0 +1,25 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug spcx_anthem
+  asset_subdir: *slug
+
+  youtube_name: "SPCX(*ops).Kardashev.increment(2, force=True)"
+  font_scalar: 0.39
+  x_offset: -72
+  y_offset: 32
+
+  # volume:
+  #   song1_truncated_normalized: 0.9
+  background_track: song1_truncated_normalized
+  logo_track: vocals
+  tracks:
+    # - song1_truncated_normalized
+    - vocals_combined
+
+app:
+  # - tasks.thumbnail.music_thumbnails
+  # - tasks.obs.record_song
+  - tasks.music.two_track_animations
