@@ -6,6 +6,13 @@ config:
   videos_subdir: &slug spcx_anthem
   asset_subdir: *slug
 
+  album_text_color: aqua
+
+  # youtube_name: SPCX
+  # font_scalar: 1.5
+  # x_offset: 144
+  # y_offset: -64
+
   youtube_name: "SPCX(*ops).Kardashev.increment(2, force=True)"
   font_scalar: 0.39
   x_offset: -72
@@ -26,10 +33,11 @@ config:
     - instrumental
 
 app:
-  # - tasks.thumbnail.music_thumbnails
+  - tasks.thumbnail.music_thumbnails
   # - tasks.obs.record_song
   # - tasks.music.two_track_animations
   # - tasks.music.two_track_horizontal
   # - tasks.music.two_track_vertical
   # - tasks.wow.irradiated_upscale
-  - tasks.wow.two_track_upload
+  # - tasks.wow.two_track_upload
+  # - tasks.thumbnail.album_thumbnail
