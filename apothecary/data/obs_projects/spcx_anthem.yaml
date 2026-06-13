@@ -10,6 +10,12 @@ config:
   font_scalar: 0.39
   x_offset: -72
   y_offset: 32
+  youtube_keywords:
+    - SPCX
+    - anthem
+    - Kardashev
+    - Dyson Sphere
+    - Type II
 
   # volume:
   #   song1_truncated_normalized: 0.9
@@ -23,5 +29,7 @@ app:
   # - tasks.thumbnail.music_thumbnails
   # - tasks.obs.record_song
   # - tasks.music.two_track_animations
-  - tasks.music.two_track_horizontal
+  # - tasks.music.two_track_horizontal
   # - tasks.music.two_track_vertical
+  # - tasks.wow.irradiated_upscale
+  - tasks.wow.two_track_upload

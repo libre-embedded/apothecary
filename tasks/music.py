@@ -141,16 +141,13 @@ async def two_track_base(  # pylint: disable=too-many-locals
         canvas_width, canvas_height = kind.width_height(app)
         is_portrait = canvas_height > canvas_width
 
-        # add intro and outro
-
-        if is_portrait:
-            pass
         source = "background"
         await film.create_input(
             source,
             "ffmpeg_source",
             scene=scene_name,
-            local_file=f"{prefix}background.{suffix}",
+            local_file=f"{prefix}background"
+            f"{'-vertical' if is_portrait else ''}.{suffix}",
             restart_on_activate=False,
             pause=True,
             hw_decode=True,

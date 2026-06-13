@@ -41,7 +41,7 @@ from tasks.publish import (
     MUSIC_KEYWORDS,
     youtube_url,
 )
-from tasks.thumbnail import thumbnail_base
+from tasks.thumbnail import music_thumbnails, thumbnail_base
 
 
 async def irradiated_full(app: AppInfo) -> int:
@@ -64,6 +64,50 @@ async def irradiated_thumbnail(app: AppInfo) -> int:
         "16x9-wh",
         color=app.config_param("irradiated_thumbnail_color", "GhostWhite"),
         clean=True,
+    )
+
+    return 0
+
+
+async def two_track_upload(app: AppInfo) -> int:
+    """Perform YouTube upload."""
+
+    cuts = app_videos_path(app).joinpath("cuts")
+
+    base = app.config_param("youtube_name", "", strict=True)
+    desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
+
+    keywords = app.config_param("youtube_keywords", [], strict=True)
+    keywords.extend(MUSIC_KEYWORDS.copy())
+    keywords.extend(DEFAULT_KEYWORDS.copy())
+
+    results: dict[str, dict[str, Any]] = {}
+    for name, title in {
+        "irradiated_short": f"{base} ||",
+        "irradiated_main": f"{base} =",
+    }.items():
+        path = cuts.joinpath(f"{name}{VIDEO_SUFFIX}")
+        assert path.is_file(), path
+
+        desc_parts = [desc]
+
+        if name == "irradiated_main":
+            desc_parts.append(
+                youtube_url(results["irradiated_short"]["id"], short=True)
+            )
+
+        results[name] = await async_upload(
+            path,
+            title,
+            (linesep + linesep).join(desc_parts),
+            *keywords,
+            music=True,
+        )
+
+    assert await music_thumbnails(app) == 0
+    await async_thumbnail(
+        app_videos_path(app).joinpath("thumbnail", "variant0.png"),
+        results["irradiated_main"]["id"],
     )
 
     return 0
