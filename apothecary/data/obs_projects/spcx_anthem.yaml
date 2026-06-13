@@ -17,9 +17,11 @@ config:
   logo_track: vocals
   tracks:
     # - song1_truncated_normalized
-    - vocals_combined
+    - instrumental
 
 app:
   # - tasks.thumbnail.music_thumbnails
   # - tasks.obs.record_song
-  - tasks.music.two_track_animations
+  # - tasks.music.two_track_animations
+  - tasks.music.two_track_horizontal
+  # - tasks.music.two_track_vertical

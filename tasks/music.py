@@ -14,7 +14,15 @@ from runtimepy.net.arbiter.info import AppInfo
 # internal
 from apothecary.audio import normalized_left_right_balance
 from apothecary.audio.sample import FrameDataStrategy, logo_graphic
-from apothecary.obs.context import app_videos_path
+from apothecary.obs.animations import AnimationManager
+from apothecary.obs.context import (
+    app_common_path,
+    app_videos_path,
+    app_windows_common,
+    obs_film,
+)
+from apothecary.obs.film import RESTART
+from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.animations.border import animated_border_config
 from apothecary.svgen.animations.logo import (
@@ -27,6 +35,7 @@ from apothecary.svgen.animations.logo import (
 )
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import animated_background_config
+from apothecary.video.measure import count_frames
 from tasks.audio import get_videos_dir
 
 
@@ -102,6 +111,133 @@ def music_video_right_frame_data_meta(
         return data
 
     return frame_data
+
+
+async def two_track_base(  # pylint: disable=too-many-locals
+    app: AppInfo, kind: VideoType
+) -> int:
+    """Animate two-track video."""
+
+    instrumental = "instrumental"
+    audio_suffix = app.config_param("audio_suffix", "", strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+
+    await asyncio.sleep(1)
+    async with obs_film(app, kind=kind) as (film, prefix):
+        scene_name = "two_track"
+        await film.add_scene(scene_name, switch=True)
+
+        fps = app.config_param("fps", 0, strict=True)
+        animations = AnimationManager(
+            fps,
+            film,
+            prefix,
+            app_common_path(app),
+            app_windows_common(app),
+            scene_name,
+        )
+        sources = []
+
+        canvas_width, canvas_height = kind.width_height(app)
+        is_portrait = canvas_height > canvas_width
+
+        # add intro and outro
+
+        if is_portrait:
+            pass
+        source = "background"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene_name,
+            local_file=f"{prefix}background.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+        )
+        sources.append(source)
+
+        # needs translation
+        source = "logo"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene_name,
+            local_file=f"{prefix}logo.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+        )
+        logo_width = round(min(canvas_width, canvas_height) * 0.9)
+        await film.set_transform(
+            item_id,
+            scene=scene_name,
+            positionY=(canvas_height - logo_width) // 2,
+            positionX=(canvas_width - logo_width) // 2,
+            lock=True,
+        )
+        sources.append(source)
+
+        # add instrumental
+        source = instrumental
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene_name,
+            local_file=f"{prefix}{source}.{audio_suffix}",
+            lock=True,
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[1],
+        )
+        sources.append(source)
+
+        await film.pause_and_cursor(fps, *sources)
+
+        intro_outro_name = f"{'9x16' if is_portrait else '16x9'}-wh-2.{suffix}"
+        intro = animations.stage_source("intro", intro_outro_name)
+        outro = animations.stage_source("outro", intro_outro_name)
+        await animations.add_staged_sources()
+
+        # Play all sources.
+        animations.builder.source_action(*sources)
+
+        with animations.builder.recording():
+            # Play intro.
+            animations.builder.source_action(intro, action=RESTART)
+
+            # Handle sleeping full duration and playing intro.
+            outro_count = animations.counts["outro"][intro_outro_name]
+            animations.builder.sleep(
+                await count_frames(
+                    app_videos_path(app).joinpath(f"logo.{suffix}")
+                )
+                - outro_count
+            )
+            animations.builder.source_action(outro, action=RESTART)
+            animations.builder.sleep(outro_count)
+
+        await animations.film.conn.batch(*animations.builder.build())
+        film.conn.log_stats()
+
+    return 0
+
+
+async def two_track_horizontal(
+    app: AppInfo,
+) -> int:
+    """Create two-track videos."""
+    return await two_track_base(app, VideoType.STANDARD)
+
+
+async def two_track_vertical(
+    app: AppInfo,
+) -> int:
+    """Create two-track videos."""
+    return await two_track_base(app, VideoType.FULL_SHORT)
 
 
 async def two_track_animations(app: AppInfo) -> int:
