@@ -15,3 +15,4 @@ app:
   - tasks.album.waveform_webms
   # - tasks.album.query_transform
   - tasks.album.horizontal
+  # need upscale then publish

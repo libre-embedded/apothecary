@@ -374,109 +374,83 @@ async def waveform_webms(app: AppInfo) -> int:
 
     audio = await concatenate_audio(app)
 
-    tasks = []
-
     suffix = app.config_param("animation_suffix", "", strict=True)
     output = base.joinpath(f"left.{suffix}")
-    tasks.append(
-        asyncio.create_task(
-            logo_graphic(
-                output,
-                config,
-                variant,
-                fps,
-                sample_rate // fps,  # one point per column
-                (canvas_width - logo_width)
-                // 2,  # use empty space left from logo
-                compose=waveform_config_left,
-                frame_data=raw_frame_data_meta,
-                strategy=FrameDataStrategy.RAW,
-                audio=audio,
-                dry_run=output.is_file(),
-            )
-        )
+    await logo_graphic(
+        output,
+        config,
+        variant,
+        fps,
+        sample_rate // fps,  # one point per column
+        (canvas_width - logo_width) // 2,  # use empty space left from logo
+        compose=waveform_config_left,
+        frame_data=raw_frame_data_meta,
+        strategy=FrameDataStrategy.RAW,
+        audio=audio,
+        dry_run=output.is_file(),
     )
 
     output = base.joinpath(f"right.{suffix}")
-    tasks.append(
-        asyncio.create_task(
-            logo_graphic(
-                output,
-                config,
-                variant,
-                fps,
-                sample_rate // fps,  # one point per column
-                (canvas_width - logo_width)
-                // 2,  # use empty space left from logo
-                compose=waveform_config_right,
-                frame_data=raw_frame_data_meta,
-                strategy=FrameDataStrategy.RAW,
-                audio=audio,
-                dry_run=output.is_file(),
-            )
-        )
+    await logo_graphic(
+        output,
+        config,
+        variant,
+        fps,
+        sample_rate // fps,  # one point per column
+        (canvas_width - logo_width) // 2,  # use empty space left from logo
+        compose=waveform_config_right,
+        frame_data=raw_frame_data_meta,
+        strategy=FrameDataStrategy.RAW,
+        audio=audio,
+        dry_run=output.is_file(),
     )
 
     # logo
     filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
     output = base.joinpath(f"logo.{suffix}")
-    tasks.append(
-        asyncio.create_task(
-            logo_graphic(
-                output,
-                config,
-                "white",
-                fps,
-                logo_width,
-                logo_width,
-                frame_data=corner_frame_data_meta,
-                audio=audio,
-                filter_depth=filter_depth,
-                dry_run=output.is_file(),
-            )
-        )
+    await logo_graphic(
+        output,
+        config,
+        "white",
+        fps,
+        logo_width,
+        logo_width,
+        frame_data=corner_frame_data_meta,
+        audio=audio,
+        filter_depth=filter_depth,
+        dry_run=output.is_file(),
     )
 
     # background
     output = base.joinpath(f"background.{suffix}")
     config = SvgenConfig(project="guild_background")
     variant = "black"
-    tasks.append(
-        asyncio.create_task(
-            logo_graphic(
-                output,
-                config,
-                variant,
-                fps,
-                canvas_width,
-                canvas_height,
-                compose=animated_background_config,
-                frame_data=background_frame_data_meta,
-                audio=audio,
-                filter_depth=2 * filter_depth,
-                dry_run=output.is_file(),
-            )
-        )
+    await logo_graphic(
+        output,
+        config,
+        variant,
+        fps,
+        canvas_width,
+        canvas_height,
+        compose=animated_background_config,
+        frame_data=background_frame_data_meta,
+        audio=audio,
+        filter_depth=2 * filter_depth,
+        dry_run=output.is_file(),
     )
     output = base.joinpath(f"background-vertical.{suffix}")
-    tasks.append(
-        asyncio.create_task(
-            logo_graphic(
-                output,
-                config,
-                f"{variant}-vertical",
-                fps,
-                canvas_height,
-                canvas_width,
-                compose=animated_background_config,
-                frame_data=background_frame_data_meta,
-                audio=audio,
-                filter_depth=2 * filter_depth,
-                dry_run=output.is_file(),
-            )
-        )
+    await logo_graphic(
+        output,
+        config,
+        f"{variant}-vertical",
+        fps,
+        canvas_height,
+        canvas_width,
+        compose=animated_background_config,
+        frame_data=background_frame_data_meta,
+        audio=audio,
+        filter_depth=2 * filter_depth,
+        dry_run=output.is_file(),
     )
-
-    await asyncio.gather(*tasks)
 
     return 0
