@@ -78,7 +78,9 @@ async def concatenate_audio(app: AppInfo) -> Path:
 def normalize_int16(value: int, height: int) -> float:
     """Get a normalized y coordinate for a 16-bit sample value."""
 
-    return value / height + (height // 2)
+    half_height = height // 2
+    norm_value = (value / 2**15) * half_height
+    return norm_value + half_height
 
 
 def waveform_config_raw(
