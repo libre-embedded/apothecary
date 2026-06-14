@@ -20,7 +20,12 @@ from apothecary.audio.sample import FrameDataStrategy, logo_graphic
 from apothecary.obs.context import app_videos_path
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
+from apothecary.svgen.animations.logo import (
+    background_frame_data_meta,
+    corner_frame_data_meta,
+)
 from apothecary.svgen.config import SvgenConfig
+from apothecary.svgen.symbols.background import animated_background_config
 
 
 async def concatenate_audio(app: AppInfo) -> Path:
@@ -113,6 +118,18 @@ def raw_frame_data_meta(
     return frame_data  # type: ignore
 
 
+async def setup_obs(app: AppInfo) -> int:
+    """A developmental application."""
+
+    del app
+
+    # intro/outro + logo, background, left, right
+
+    # fft ? (for each channel?)
+
+    return 0
+
+
 async def waveform_webms(app: AppInfo) -> int:
     """A developmental application."""
 
@@ -135,10 +152,13 @@ async def waveform_webms(app: AppInfo) -> int:
     audio = None  # type: ignore
 
     tasks = []
+
+    suffix = app.config_param("animation_suffix", "", strict=True)
+    output = base.joinpath(f"left.{suffix}")
     tasks.append(
         asyncio.create_task(
             logo_graphic(
-                base.joinpath("left.webm"),
+                output,
                 config,
                 variant,
                 fps,
@@ -149,13 +169,16 @@ async def waveform_webms(app: AppInfo) -> int:
                 frame_data=raw_frame_data_meta,
                 strategy=FrameDataStrategy.RAW,
                 audio=audio,
+                dry_run=output.is_file(),
             )
         )
     )
+
+    output = base.joinpath(f"right.{suffix}")
     tasks.append(
         asyncio.create_task(
             logo_graphic(
-                base.joinpath("right.webm"),
+                output,
                 config,
                 variant,
                 fps,
@@ -166,9 +189,71 @@ async def waveform_webms(app: AppInfo) -> int:
                 frame_data=raw_frame_data_meta,
                 strategy=FrameDataStrategy.RAW,
                 audio=audio,
+                dry_run=output.is_file(),
             )
         )
     )
+
+    # logo
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
+    output = base.joinpath(f"logo.{suffix}")
+    tasks.append(
+        asyncio.create_task(
+            logo_graphic(
+                output,
+                config,
+                "white",
+                fps,
+                logo_width,
+                logo_width,
+                frame_data=corner_frame_data_meta,
+                audio=audio,
+                filter_depth=filter_depth,
+                dry_run=output.is_file(),
+            )
+        )
+    )
+
+    # background
+    output = base.joinpath(f"background.{suffix}")
+    config = SvgenConfig(project="guild_background")
+    variant = "black"
+    tasks.append(
+        asyncio.create_task(
+            logo_graphic(
+                output,
+                config,
+                variant,
+                fps,
+                canvas_width,
+                canvas_height,
+                compose=animated_background_config,
+                frame_data=background_frame_data_meta,
+                audio=audio,
+                filter_depth=2 * filter_depth,
+                dry_run=output.is_file(),
+            )
+        )
+    )
+    output = base.joinpath(f"background-vertical.{suffix}")
+    tasks.append(
+        asyncio.create_task(
+            logo_graphic(
+                output,
+                config,
+                f"{variant}-vertical",
+                fps,
+                canvas_height,
+                canvas_width,
+                compose=animated_background_config,
+                frame_data=background_frame_data_meta,
+                audio=audio,
+                filter_depth=2 * filter_depth,
+                dry_run=output.is_file(),
+            )
+        )
+    )
+
     await asyncio.gather(*tasks)
 
     return 0
