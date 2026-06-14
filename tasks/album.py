@@ -4,6 +4,7 @@ A module implementing album-related tasks.
 
 # built-in
 import asyncio
+from contextlib import AsyncExitStack
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -14,10 +15,21 @@ from svgen.cartesian.mutate import Translation
 from svgen.cartesian.point import Point
 from svgen.element import Element
 from svgen.element.path import PathBuilder, PathCmd
+from vcorelib import DEFAULT_ENCODING
+from vcorelib.asyncio.cli import run_command
+from vcorelib.paths.context import tempfile
 
 # internal
 from apothecary.audio.sample import FrameDataStrategy, logo_graphic
-from apothecary.obs.context import app_videos_path
+from apothecary.obs import ObsWebsocketConnection
+from apothecary.obs.animations import AnimationManager
+from apothecary.obs.context import (
+    app_common_path,
+    app_videos_path,
+    app_windows_common,
+    obs_film,
+)
+from apothecary.obs.film import RESTART, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.animations.logo import (
@@ -26,17 +38,39 @@ from apothecary.svgen.animations.logo import (
 )
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import animated_background_config
+from apothecary.video.measure import count_frames
 
 
 async def concatenate_audio(app: AppInfo) -> Path:
     """A developmental application."""
 
-    base_path = app_videos_path(app)
+    base = app_videos_path(app)
     suffix = app.config_param("audio_suffix", "", strict=True)
 
-    concatenated = base_path.joinpath(f"concatenated.{suffix}")
+    concatenated = base.joinpath(f"concatenated.{suffix}")
     if not concatenated.is_file():
-        pass
+        with tempfile(suffix=".txt") as list_file:
+            with list_file.open("w", encoding=DEFAULT_ENCODING) as path_fd:
+                for path in base.joinpath("le16_48k").iterdir():
+                    path_fd.write(f"file '{path}'\n")
+
+            assert (
+                await run_command(
+                    app.logger,
+                    "ffmpeg",
+                    "-nostdin",
+                    "-y",
+                    "-f",
+                    "concat",
+                    "-safe",
+                    "0",
+                    "-i",
+                    str(list_file),
+                    "-acodec",
+                    "copy",
+                    str(concatenated),
+                )
+            ).proc.returncode == 0
 
     return concatenated
 
@@ -77,7 +111,7 @@ def waveform_config_raw(
     yield builder.path(
         stroke="white",
         fill="none",
-        attrib={"stroke-width": 24, "stroke-opacity": 0.5},
+        attrib={"stroke-width": 24, "stroke-opacity": 0.33},
     )
 
     # place min and max text for debugging
@@ -118,16 +152,208 @@ def raw_frame_data_meta(
     return frame_data  # type: ignore
 
 
-async def setup_obs(app: AppInfo) -> int:
-    """A developmental application."""
+async def query_transform(app: AppInfo) -> int:
+    """Query source transform."""
 
-    del app
+    async with AsyncExitStack() as stack:
+        film = ObsFilm(stack, app.single(kind=ObsWebsocketConnection))
+        print(await film.get_transform(43, scene="WoW"))
 
-    # intro/outro + logo, background, left, right
+        await asyncio.sleep(2)
 
-    # fft ? (for each channel?)
+    # await app.stop.wait()
 
     return 0
+
+
+async def album_base(  # pylint: disable=too-many-locals,too-many-statements
+    app: AppInfo,
+    kind: VideoType,
+) -> int:
+    """Create animations for irradiated music video."""
+
+    async with obs_film(app, kind=kind) as (film, prefix):
+        canvas_width, canvas_height = kind.width_height(app)
+        is_portrait = canvas_height > canvas_width
+
+        scene = f"Album {'Short' if is_portrait else 'Video'}"
+        await film.add_scene(scene, switch=True)
+
+        fps = app.config_param("fps", 0, strict=True)
+        animations = AnimationManager(
+            fps,
+            film,
+            prefix,
+            app_common_path(app),
+            app_windows_common(app),
+            scene,
+        )
+
+        sources = []
+
+        # Add music.
+        path = app_videos_path(app)
+        audio = path.joinpath("concatenated.wav")
+        source = "audio"
+        if audio.is_file():
+            await film.create_input(
+                source,
+                "ffmpeg_source",
+                scene=scene,
+                local_file=prefix + audio.name,
+                restart_on_activate=False,
+                pause=True,
+                hw_decode=True,
+                tracks=[1],
+                lock=True,
+            )
+            sources.append(source)
+
+        suffix = app.config_param("animation_suffix", "", strict=True)
+
+        # Add background.
+        source = "background"
+        await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=prefix + "background"
+            f"{'-vertical' if is_portrait else ''}.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            lock=True,
+            mute=True,
+        )
+        sources.append(source)
+
+        # Add logo.
+        source = "logo"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=prefix + f"logo.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        logo_width = round(min(canvas_width, canvas_height) * 0.9)
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            positionY=(canvas_height - logo_width) // 2,
+            positionX=(canvas_width - logo_width) // 2,
+            lock=True,
+        )
+        sources.append(source)
+
+        # Add left and right channels.
+        source = "left"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=prefix + f"{source}.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        if is_portrait:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                width=canvas_width,
+                scaleX=1.35,
+                lock=True,
+            )
+        else:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                width=canvas_height,
+                rotation=90,
+                scaleX=1.35,
+                positionX=474,
+                lock=True,
+            )
+        sources.append(source)
+        source = "right"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=prefix + f"{source}.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        if is_portrait:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                width=canvas_width,
+                scaleX=1.35,
+                lock=True,
+            )
+        else:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                width=canvas_height,
+                rotation=90,
+                scaleX=1.35,
+                positionX=canvas_width,
+                lock=True,
+            )
+        sources.append(source)
+
+        await film.pause_and_cursor(fps, *sources)
+
+        intro_outro_name = f"{'9x16' if is_portrait else '16x9'}-wh-2.{suffix}"
+        intro = animations.stage_source("intro", intro_outro_name)
+        outro = animations.stage_source("outro", intro_outro_name)
+        await animations.add_staged_sources()
+
+        # Play animations and audio.
+        animations.builder.source_action(*sources)
+
+        with animations.builder.recording():
+            # Play intro.
+            animations.builder.source_action(intro, action=RESTART)
+
+            # Handle sleeping full duration and playing intro.
+            outro_count = animations.counts["outro"][intro_outro_name]
+            animations.builder.sleep(
+                await count_frames(
+                    app_videos_path(app).joinpath(f"logo.{suffix}")
+                )
+                - outro_count
+            )
+            animations.builder.source_action(outro, action=RESTART)
+            animations.builder.sleep(outro_count)
+
+        await animations.film.conn.batch(*animations.builder.build())
+        film.conn.log_stats()
+
+    return 0
+
+
+async def horizontal(app: AppInfo) -> int:
+    """Create animations for irradiated music video."""
+    return await album_base(app, VideoType.STANDARD)
+
+
+async def vertical(app: AppInfo) -> int:
+    """Create animations for irradiated music video."""
+    return await album_base(app, VideoType.FULL_SHORT)
 
 
 async def waveform_webms(app: AppInfo) -> int:
@@ -147,9 +373,6 @@ async def waveform_webms(app: AppInfo) -> int:
     variant = "waveform"
 
     audio = await concatenate_audio(app)
-
-    # remove this
-    audio = None  # type: ignore
 
     tasks = []
 

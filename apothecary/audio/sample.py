@@ -57,12 +57,12 @@ class StereoSynth:
         self.sample_rate = sample_rate
         self.sample_period = 1.0 / self.sample_rate
         self.tones = [
-            # HasFrequencyMixin(frequency=Note.A.frequency(-1)),
-            # HasFrequencyMixin(frequency=Note.C.frequency(-1)),
-            # HasFrequencyMixin(frequency=Note.E.frequency(-2)),
+            HasFrequencyMixin(frequency=Note.A.frequency(-1)),
+            HasFrequencyMixin(frequency=Note.C.frequency(-1)),
+            HasFrequencyMixin(frequency=Note.E.frequency(-2)),
             HasFrequencyMixin(frequency=Note.A.frequency()),
-            # HasFrequencyMixin(frequency=Note.C.frequency()),
-            # HasFrequencyMixin(frequency=Note.E.frequency(-1)),
+            HasFrequencyMixin(frequency=Note.C.frequency()),
+            HasFrequencyMixin(frequency=Note.E.frequency(-1)),
         ]
 
     def video_frames(self, fps: int, count: int = 1) -> Iterator[float]:
