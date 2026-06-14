@@ -57,12 +57,12 @@ class StereoSynth:
         self.sample_rate = sample_rate
         self.sample_period = 1.0 / self.sample_rate
         self.tones = [
-            HasFrequencyMixin(frequency=Note.A.frequency(-1)),
-            HasFrequencyMixin(frequency=Note.C.frequency(-1)),
-            HasFrequencyMixin(frequency=Note.E.frequency(-2)),
+            # HasFrequencyMixin(frequency=Note.A.frequency(-1)),
+            # HasFrequencyMixin(frequency=Note.C.frequency(-1)),
+            # HasFrequencyMixin(frequency=Note.E.frequency(-2)),
             HasFrequencyMixin(frequency=Note.A.frequency()),
-            HasFrequencyMixin(frequency=Note.C.frequency()),
-            HasFrequencyMixin(frequency=Note.E.frequency(-1)),
+            # HasFrequencyMixin(frequency=Note.C.frequency()),
+            # HasFrequencyMixin(frequency=Note.E.frequency(-1)),
         ]
 
     def video_frames(self, fps: int, count: int = 1) -> Iterator[float]:
@@ -248,11 +248,11 @@ async def gen_frame_data(
                     )
                 else:
                     assert strategy == FrameDataStrategy.RAW
-                    # param1 , param2 = data
-                    # NEED TO IMPLEMENT
-                    param1, param2 = normalized_left_right(
-                        data, filter_depth=filter_depth
-                    )
+                    param1 = []
+                    param2 = []
+                    for left, right in data:
+                        param1.append(left)  # type: ignore
+                        param2.append(right)  # type: ignore
 
     assert len(param1) == len(param2), (strategy, len(param1), len(param2))
 

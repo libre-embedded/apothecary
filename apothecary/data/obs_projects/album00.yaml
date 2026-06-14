@@ -12,4 +12,4 @@ config:
   y_offset: 48
 
 app:
-  - tasks.thumbnail.album_thumbnail
+  - tasks.album.waveform_webms
