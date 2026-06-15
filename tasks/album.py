@@ -191,7 +191,7 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
-    stroke_width = 12
+    stroke_width = 6
 
     # Initial position.
     curr_y = normalize_int16(points[0], height, stroke_width)
@@ -410,7 +410,7 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
                 rotation=90,
                 scaleX=1.35,
                 scaleY=-1.0,
-                positionX=canvas_width,
+                positionX=canvas_width - 474,
                 lock=True,
             )
         sources.append(source)
