@@ -6,10 +6,14 @@ A module implementing album-related tasks.
 import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, cast
 
 # third-party
+from quasimoto.sampler.frequency import HasFrequencyMixin
+from quasimoto.sampler.notes import Note
+from quasimoto.wave.writer import WaveWriter
 from runtimepy.net.arbiter.info import AppInfo
+from runtimepy.primitives.types.int import Int16
 from svgen.attribute.viewbox import ViewBox
 from svgen.cartesian.mutate import Translation
 from svgen.cartesian.point import Point
@@ -20,7 +24,11 @@ from vcorelib.asyncio.cli import run_command
 from vcorelib.paths.context import tempfile
 
 # internal
-from apothecary.audio.sample import FrameDataStrategy, logo_graphic
+from apothecary.audio.sample import (
+    FrameDataStrategy,
+    StereoSynth,
+    logo_graphic,
+)
 from apothecary.obs import ObsWebsocketConnection
 from apothecary.obs.animations import AnimationManager
 from apothecary.obs.context import (
@@ -39,6 +47,90 @@ from apothecary.svgen.animations.logo import (
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import animated_background_config
 from apothecary.video.measure import count_frames
+
+
+class WaveformWriter:
+    """A class implementing an interface for writing stereo waveforms."""
+
+    def __init__(self, writer: WaveWriter, fps: int) -> None:
+        """Initialize this instance."""
+
+        assert writer.channels == 2
+        self.writer = writer
+        self.samples: list[tuple[int, int]] = []
+        self.left_tone = HasFrequencyMixin(frequency=Note.A.frequency(-1))
+        self.left_gain = 0.0
+        self.right_tone = HasFrequencyMixin(frequency=Note.A.frequency(-1))
+        self.right_gain = 0.0
+        self.timer = StereoSynth(self.writer.sample_rate)
+        assert Int16.int_bounds
+        self.bounds = Int16.int_bounds
+        self.fps = fps
+
+    def write_sample(self) -> None:
+        """Write a frame of video based on current gain values."""
+
+        self.samples.append(
+            (
+                int(
+                    self.bounds.max
+                    * self.left_gain
+                    * self.left_tone.by_shape[
+                        cast(int, self.left_tone.shape.value)
+                    ](self.timer.time)
+                ),
+                int(
+                    self.bounds.max
+                    * self.right_gain
+                    * self.right_tone.by_shape[
+                        cast(int, self.right_tone.shape.value)
+                    ](self.timer.time)
+                ),
+            )
+        )
+        self.timer.advance_sample()
+
+    def write_frame(self, count: int = 1) -> None:
+        """Write a single video frame of samples."""
+
+        for _ in range(count):
+            for __ in range(self.writer.sample_rate // self.fps):
+                self.write_sample()
+
+
+async def sample_audio(app: AppInfo) -> int:
+    """Generate sample audio for animation testing."""
+
+    with WaveWriter.from_path(
+        app_videos_path(app).joinpath("sweep.wav")
+    ) as writer:
+        wave = WaveformWriter(writer, app.config_param("fps", 0, strict=True))
+
+        for left_gain, right_gain in [
+            (1.0, 1.0),
+            (1.0, 0.0),
+            (0.0, 1.0),
+            (0.5, 0.5),
+        ]:
+            wave.left_gain = left_gain
+            wave.right_gain = right_gain
+
+            for harmonic in [1, -1, -1, 1]:
+                for _ in range(4):
+                    wave.write_frame(count=30)
+                    wave.left_tone.next_shape()
+                    wave.right_tone.next_shape()
+
+                wave.left_tone.frequency.value = wave.left_tone.harmonic(
+                    harmonic
+                )
+                wave.right_tone.frequency.value = wave.right_tone.harmonic(
+                    harmonic
+                )
+
+        writer.write(wave.samples)
+
+    return 0
 
 
 async def concatenate_audio(app: AppInfo) -> Path:
@@ -75,12 +167,12 @@ async def concatenate_audio(app: AppInfo) -> Path:
     return concatenated
 
 
-def normalize_int16(value: int, height: int) -> float:
+def normalize_int16(value: int, height: int, stroke_width: int) -> float:
     """Get a normalized y coordinate for a 16-bit sample value."""
 
-    half_height = height // 2
+    half_height = (height - stroke_width) // 2
     norm_value = (value / 2**15) * half_height
-    return norm_value + half_height
+    return norm_value + half_height + (stroke_width // 2)
 
 
 def waveform_config_raw(
@@ -99,12 +191,14 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
+    stroke_width = 12
+
     # Initial position.
-    curr_y = normalize_int16(points[0], height)
+    curr_y = normalize_int16(points[0], height, stroke_width)
     builder.point(Point(y=curr_y), PathCmd.MOVE)
     prev_y = curr_y
     for point in points[1:]:
-        curr_y = normalize_int16(point, height)
+        curr_y = normalize_int16(point, height, stroke_width)
         builder.translation(
             Translation(dx=1, dy=curr_y - prev_y), PathCmd.LINE
         )
@@ -113,7 +207,7 @@ def waveform_config_raw(
     yield builder.path(
         stroke="white",
         fill="none",
-        attrib={"stroke-width": 24, "stroke-opacity": 0.33},
+        attrib={"stroke-width": stroke_width, "stroke-opacity": 0.33},
     )
 
     # place min and max text for debugging
@@ -157,9 +251,12 @@ def raw_frame_data_meta(
 async def query_transform(app: AppInfo) -> int:
     """Query source transform."""
 
+    item_id = 2  # 43
+    scene = "Scene"  # "Wow"
+
     async with AsyncExitStack() as stack:
         film = ObsFilm(stack, app.single(kind=ObsWebsocketConnection))
-        print(await film.get_transform(43, scene="WoW"))
+        print(await film.get_transform(item_id, scene=scene))
 
         await asyncio.sleep(2)
 
@@ -312,6 +409,7 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
                 width=canvas_height,
                 rotation=90,
                 scaleX=1.35,
+                scaleY=-1.0,
                 positionX=canvas_width,
                 lock=True,
             )

@@ -65,13 +65,17 @@ class StereoSynth:
             HasFrequencyMixin(frequency=Note.E.frequency(-1)),
         ]
 
+    def advance_sample(self) -> None:
+        """Advance one sample forward in time."""
+        self.time += self.sample_period
+
     def video_frames(self, fps: int, count: int = 1) -> Iterator[float]:
         """Get sample times for a full video frame's worth of samples."""
 
         for _ in range(count):
             for __ in range(self.sample_rate // fps):
                 yield self.time
-                self.time += self.sample_period
+                self.advance_sample()
 
 
 def write_sample_wav(  # pylint: disable=too-many-branches
@@ -90,6 +94,7 @@ def write_sample_wav(  # pylint: disable=too-many-branches
         samples: list[tuple[int, int]] = []
         left_gain = 0.0
         right_gain = 0.0
+        timer = StereoSynth(writer.sample_rate)
 
         def write_frame() -> None:
             """Write a frame of video based on current gain values."""
@@ -107,8 +112,6 @@ def write_sample_wav(  # pylint: disable=too-many-branches
 
         steps = fps
         step = 1.0 / steps
-
-        timer = StereoSynth(writer.sample_rate)
 
         for _ in range(steps):
             left_gain += step
