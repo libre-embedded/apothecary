@@ -14,11 +14,13 @@ from typing import Any, Iterable, Iterator, Optional
 
 # third-party
 import aiofiles
+import numpy as np
 from quasimoto.sampler.frequency import HasFrequencyMixin
 from quasimoto.sampler.notes import Note
 from quasimoto.wave.reader import WaveReader
 from quasimoto.wave.writer import WaveWriter
 from runtimepy.primitives.types.int import Int16
+from scipy.fft import rfft
 from vcorelib.asyncio.cli import run_command
 from vcorelib.logging import LoggerType, log_time
 from vcorelib.math import nano_str, to_nanos
@@ -183,6 +185,41 @@ class FrameDataStrategy(Enum):
     LEFT_RIGHT = auto()
     # for raw sample data, i.e. waveform animations
     RAW = auto()
+    # for raw sample fourier transform data, i.e. waveform animations
+    FFT = auto()
+
+
+BATCH_SIZE = (48000 // 60) // 2  # use better source of truth
+
+
+def fft_48khz_60fps(
+    param: list[float], batch_size: int = BATCH_SIZE
+) -> list[float]:
+    """Frequency domain conversion for canonical audio channel."""
+
+    assert len(param) % batch_size == 0
+
+    iterations = []
+    num_batches = len(param) // batch_size
+    hanning = np.hanning(batch_size)
+    for iter_idx in range(num_batches):
+
+        storage = np.zeros(batch_size, dtype=int)
+        start_idx = iter_idx * batch_size
+        for idx, item in enumerate(param[start_idx:]):
+            storage[idx] = item
+
+        iterations.append(
+            np.abs(
+                rfft(  # pylint: disable=no-member
+                    (storage.astype(np.float64) / 32768) * hanning,
+                    overwrite_x=True,
+                ).real
+            )
+            / num_batches
+        )
+
+    return sum(iterations)  # type: ignore
 
 
 def normalized_left_right(
@@ -250,12 +287,15 @@ async def gen_frame_data(
                         data, filter_depth=filter_depth
                     )
                 else:
-                    assert strategy == FrameDataStrategy.RAW
                     param1 = []
                     param2 = []
                     for left, right in data:
                         param1.append(left)  # type: ignore
                         param2.append(right)  # type: ignore
+
+                    if strategy == FrameDataStrategy.FFT:
+                        param1 = [fft_48khz_60fps(x) for x in param1]
+                        param2 = [fft_48khz_60fps(x) for x in param2]
 
     assert len(param1) == len(param2), (strategy, len(param1), len(param2))
 
