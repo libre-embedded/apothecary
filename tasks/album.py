@@ -208,7 +208,10 @@ def fft_waveform_config_raw(
 
     builder.point(Point(), PathCmd.LINE)
     builder.close()
-    yield builder.path(fill="red", opacity=0.33)
+    yield builder.path(
+        fill="white",  # get from config
+        opacity=0.166,  # get from config
+    )
 
 
 def waveform_config_raw(
@@ -227,7 +230,7 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
-    stroke_width = 6
+    stroke_width = 6  # get from config
 
     # Initial position.
     curr_y = normalize_int16(points[0], height, stroke_width)
@@ -241,12 +244,13 @@ def waveform_config_raw(
         prev_y = curr_y
 
     yield builder.path(
-        stroke="white",
+        stroke="white",  # get from config
         fill="none",
-        attrib={"stroke-width": stroke_width, "stroke-opacity": 0.33},
+        attrib={
+            "stroke-width": stroke_width,
+            "stroke-opacity": 0.33,  # get from config
+        },
     )
-
-    # place min and max text for debugging
 
 
 def waveform_config_left(
@@ -514,12 +518,13 @@ async def fft_waveform_webms(app: AppInfo) -> int:
     sample_rate = app.config_param("audio_sample_rate", 0, strict=True)
     fps = app.config_param("fps", 0, strict=True)
     assert sample_rate % fps == 0, (sample_rate, fps)
-    batch_size = sample_rate // fps
+
+    batch_size = (sample_rate // fps) // 4
 
     hanning = np.hanning(batch_size)
     print(hanning)
 
-    frequencies = rfftfreq(batch_size, 1 / sample_rate)
+    frequencies = rfftfreq(batch_size, 4 / sample_rate)
     print(frequencies)
 
     # [
@@ -583,7 +588,7 @@ async def waveform_webms(app: AppInfo) -> int:
             frame_data=raw_frame_data_meta,
             strategy=FrameDataStrategy.FFT,
             audio=audio,
-            filter_depth=filter_depth,
+            filter_depth=filter_depth * 2,
         )
 
     output = base.joinpath(f"right.{suffix}")
@@ -614,7 +619,7 @@ async def waveform_webms(app: AppInfo) -> int:
             frame_data=raw_frame_data_meta,
             strategy=FrameDataStrategy.FFT,
             audio=audio,
-            filter_depth=filter_depth,
+            filter_depth=filter_depth * 2,
         )
 
     # logo

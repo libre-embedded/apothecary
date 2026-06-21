@@ -227,7 +227,12 @@ def fft_48khz_60fps(
     else:
         result = np.sum(iterations, axis=0)
 
-    result[0] = 0  # ignore dc
+    # filter low end / dc bias out
+    result[0] = 0
+    result[1] *= 0.2
+    result[2] *= 0.4
+    result[3] *= 0.6
+    result[4] *= 0.8
 
     return result  # type: ignore
 
