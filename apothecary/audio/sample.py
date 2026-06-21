@@ -189,29 +189,30 @@ class FrameDataStrategy(Enum):
     FFT = auto()
 
 
-BATCH_SIZE = (48000 // 60) // 2  # use better source of truth
+BATCH_SIZE = (48000 // 60) // 4  # use better source of truth
 
 
 def fft_48khz_60fps(
-    param: list[float], batch_size: int = BATCH_SIZE
+    param: list[int], batch_size: int = BATCH_SIZE
 ) -> list[float]:
     """Frequency domain conversion for canonical audio channel."""
 
-    assert len(param) % batch_size == 0
-
     iterations = []
-    num_batches = len(param) // batch_size
+    num_samples = len(param)
+    num_batches = num_samples // batch_size
     hanning = np.hanning(batch_size)
     for iter_idx in range(num_batches):
 
         storage = np.zeros(batch_size, dtype=int)
         start_idx = iter_idx * batch_size
-        for idx, item in enumerate(param[start_idx:]):
-            storage[idx] = item
+        for idx in range(min(num_samples, batch_size)):
+            if start_idx + idx < num_samples:
+                storage[idx] = param[start_idx + idx]
 
         iterations.append(
             np.abs(
                 rfft(  # pylint: disable=no-member
+                    # assumes 16-bit signed
                     (storage.astype(np.float64) / 32768) * hanning,
                     overwrite_x=True,
                 ).real
@@ -219,7 +220,43 @@ def fft_48khz_60fps(
             / num_batches
         )
 
-    return sum(iterations)  # type: ignore
+    if not iterations:
+        result = np.zeros(batch_size, dtype=int)
+    elif len(iterations) == 1:
+        result = iterations[0]
+    else:
+        result = np.sum(iterations, axis=0)
+
+    result[0] = 0  # ignore dc
+
+    return result  # type: ignore
+
+
+def normalized_fft_data(channel: list[list[int]]) -> list[list[float]]:
+    """Get FFT frame data for one channel."""
+
+    result = [fft_48khz_60fps(x) for x in channel]
+
+    # Normalize to 1.0 max.
+    max_val = 0.0
+    for frame in result:
+        for point in frame:
+            max_val = max(max_val, point)
+    result = [[x / max_val for x in frame] for frame in result]
+
+    # do symmetric averaging
+
+    # re-normalize to 1
+
+    return result
+
+
+def fft_left_right(
+    left: list[list[int]], right: list[list[int]]
+) -> tuple[list[list[float]], list[list[float]]]:
+    """Get FFT frame data from audio frame data."""
+
+    return normalized_fft_data(left), normalized_fft_data(right)
 
 
 def normalized_left_right(
@@ -294,8 +331,10 @@ async def gen_frame_data(
                         param2.append(right)  # type: ignore
 
                     if strategy == FrameDataStrategy.FFT:
-                        param1 = [fft_48khz_60fps(x) for x in param1]
-                        param2 = [fft_48khz_60fps(x) for x in param2]
+                        param1, param2 = fft_left_right(  # type: ignore
+                            param1,  # type: ignore
+                            param2,  # type: ignore
+                        )
 
     assert len(param1) == len(param2), (strategy, len(param1), len(param2))
 

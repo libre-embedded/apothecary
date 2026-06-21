@@ -188,24 +188,27 @@ def fft_waveform_config_raw(
 
     builder = PathBuilder()
 
-    # scalar = config["height"] / 400
-    scalar = 10  # need to normalize upstream
-    dx = round(config["width"] / len(points))
+    scalar = config["height"]
+    dx = round(config["width"] / len(points)) * 2
 
-    curr_y = scalar * abs(points[0])
+    builder.point(Point(), PathCmd.MOVE)
 
-    builder.point(Point(y=curr_y), PathCmd.MOVE)
+    curr_y = scalar * points[0]
+
+    assert curr_y == 0  # dc bias ignored
+    # builder.point(Point(y=curr_y), PathCmd.LINE)
+
     prev_y = curr_y
     for point in points[1:]:
-        curr_y = scalar * abs(point)
+        curr_y = scalar * point
         builder.translation(
             Translation(dx=dx, dy=curr_y - prev_y), PathCmd.LINE
         )
         prev_y = curr_y
 
-    builder.point(Point(), PathCmd.MOVE)
+    builder.point(Point(), PathCmd.LINE)
     builder.close()
-    yield builder.path(fill="white")
+    yield builder.path(fill="red", opacity=0.33)
 
 
 def waveform_config_raw(
@@ -573,9 +576,9 @@ async def waveform_webms(app: AppInfo) -> int:
             config,
             variant,
             fps,
-            sample_rate // fps,  # one point per column
+            min(canvas_width, canvas_height),
             min(canvas_width, canvas_height) // 2,
-            compose=fft_waveform_config_left,  # new draw method
+            compose=fft_waveform_config_left,
             frame_data=raw_frame_data_meta,
             strategy=FrameDataStrategy.FFT,
             audio=audio,
@@ -593,6 +596,21 @@ async def waveform_webms(app: AppInfo) -> int:
             compose=waveform_config_right,
             frame_data=raw_frame_data_meta,
             strategy=FrameDataStrategy.RAW,
+            audio=audio,
+        )
+
+    output = base.joinpath(f"right_fft.{suffix}")
+    if not output.is_file():
+        await logo_graphic(
+            output,
+            config,
+            variant,
+            fps,
+            min(canvas_width, canvas_height),
+            min(canvas_width, canvas_height) // 2,
+            compose=fft_waveform_config_right,
+            frame_data=raw_frame_data_meta,
+            strategy=FrameDataStrategy.FFT,
             audio=audio,
         )
 
