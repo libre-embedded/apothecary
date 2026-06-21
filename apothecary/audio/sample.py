@@ -232,10 +232,29 @@ def fft_48khz_60fps(
     return result  # type: ignore
 
 
-def normalized_fft_data(channel: list[list[int]]) -> list[list[float]]:
+def normalized_fft_data(
+    channel: list[list[int]], filter_depth: int
+) -> list[list[float]]:
     """Get FFT frame data for one channel."""
 
     result = [fft_48khz_60fps(x) for x in channel]
+    num_frames = len(result)
+
+    # Ensure uniform bins.
+    num_bins = len(result[0])
+    assert all(len(result[idx]) == num_bins for idx in range(num_frames))
+
+    # Organize by bin for averaging.
+    by_bin = {
+        idx: symmetric_average(filter_depth, [x[idx] for x in result])
+        for idx in range(num_bins)
+    }
+
+    # Convert back.
+    result = [
+        [by_bin[bin_idx][idx] for bin_idx in range(num_bins)]
+        for idx in range(num_frames)
+    ]
 
     # Normalize to 1.0 max.
     max_val = 0.0
@@ -244,19 +263,17 @@ def normalized_fft_data(channel: list[list[int]]) -> list[list[float]]:
             max_val = max(max_val, point)
     result = [[x / max_val for x in frame] for frame in result]
 
-    # do symmetric averaging
-
-    # re-normalize to 1
-
     return result
 
 
 def fft_left_right(
-    left: list[list[int]], right: list[list[int]]
+    left: list[list[int]], right: list[list[int]], filter_depth: int
 ) -> tuple[list[list[float]], list[list[float]]]:
     """Get FFT frame data from audio frame data."""
 
-    return normalized_fft_data(left), normalized_fft_data(right)
+    return normalized_fft_data(left, filter_depth), normalized_fft_data(
+        right, filter_depth
+    )
 
 
 def normalized_left_right(
@@ -334,6 +351,7 @@ async def gen_frame_data(
                         param1, param2 = fft_left_right(  # type: ignore
                             param1,  # type: ignore
                             param2,  # type: ignore
+                            filter_depth,
                         )
 
     assert len(param1) == len(param2), (strategy, len(param1), len(param2))

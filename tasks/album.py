@@ -569,6 +569,7 @@ async def waveform_webms(app: AppInfo) -> int:
             audio=audio,
         )
 
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
     output = base.joinpath(f"left_fft.{suffix}")
     if not output.is_file():
         await logo_graphic(
@@ -582,6 +583,7 @@ async def waveform_webms(app: AppInfo) -> int:
             frame_data=raw_frame_data_meta,
             strategy=FrameDataStrategy.FFT,
             audio=audio,
+            filter_depth=filter_depth,
         )
 
     output = base.joinpath(f"right.{suffix}")
@@ -612,10 +614,10 @@ async def waveform_webms(app: AppInfo) -> int:
             frame_data=raw_frame_data_meta,
             strategy=FrameDataStrategy.FFT,
             audio=audio,
+            filter_depth=filter_depth,
         )
 
     # logo
-    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
     output = base.joinpath(f"logo.{suffix}")
     if not output.is_file():
         await logo_graphic(
