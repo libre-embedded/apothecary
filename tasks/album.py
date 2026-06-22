@@ -5,6 +5,7 @@ A module implementing album-related tasks.
 # built-in
 import asyncio
 from contextlib import AsyncExitStack
+import math
 from pathlib import Path
 from typing import Any, Iterator, cast
 
@@ -189,7 +190,13 @@ def fft_waveform_config_raw(
     builder = PathBuilder()
 
     scalar = config["height"]
-    dx = round(config["width"] / len(points))
+    # dx = round(config["width"] / len(points))
+
+    def x_coord(idx: int) -> float:
+        """Get x coordinate."""
+        return cast(int, config["width"]) * (
+            math.log10(idx) / math.log10(len(points))
+        )
 
     builder.point(Point(), PathCmd.MOVE)
 
@@ -199,12 +206,15 @@ def fft_waveform_config_raw(
     # builder.point(Point(y=curr_y), PathCmd.LINE)
 
     prev_y = curr_y
-    for point in points[1:]:
+    prev_x = 0.0
+    for idx, point in enumerate(points[1:]):
         curr_y = scalar * point
+        curr_x = x_coord(idx + 1)
         builder.translation(
-            Translation(dx=dx, dy=curr_y - prev_y), PathCmd.LINE
+            Translation(dx=curr_x - prev_x, dy=curr_y - prev_y), PathCmd.LINE
         )
         prev_y = curr_y
+        prev_x = curr_x
 
     builder.point(Point(), PathCmd.LINE)
     builder.close()

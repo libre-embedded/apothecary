@@ -230,7 +230,6 @@ def fft_48khz_60fps(
 
     length = len(result)
     for idx in range(length):
-        result[idx] = 20 * math.log10(result[idx])
         result[idx] *= idx / length
 
     return result  # type: ignore
