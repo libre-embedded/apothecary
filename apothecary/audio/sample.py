@@ -7,6 +7,7 @@ import asyncio
 from contextlib import AsyncExitStack, ExitStack
 from enum import Enum, auto
 from logging import getLogger
+import math
 from os import cpu_count
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -227,12 +228,10 @@ def fft_48khz_60fps(
     else:
         result = np.sum(iterations, axis=0)
 
-    # filter low end / dc bias out
-    result[0] = 0
-    result[1] *= 0.2
-    result[2] *= 0.4
-    result[3] *= 0.6
-    result[4] *= 0.8
+    length = len(result)
+    for idx in range(length):
+        result[idx] = 20 * math.log10(result[idx])
+        result[idx] *= idx / length
 
     return result  # type: ignore
 

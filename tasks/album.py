@@ -189,7 +189,7 @@ def fft_waveform_config_raw(
     builder = PathBuilder()
 
     scalar = config["height"]
-    dx = round(config["width"] / len(points)) * 2
+    dx = round(config["width"] / len(points))
 
     builder.point(Point(), PathCmd.MOVE)
 
@@ -210,7 +210,7 @@ def fft_waveform_config_raw(
     builder.close()
     yield builder.path(
         fill="white",  # get from config
-        opacity=0.166,  # get from config
+        opacity=0.125,  # get from config
     )
 
 
@@ -230,7 +230,7 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
-    stroke_width = 6  # get from config
+    stroke_width = 4  # get from config
 
     # Initial position.
     curr_y = normalize_int16(points[0], height, stroke_width)
@@ -248,7 +248,7 @@ def waveform_config_raw(
         fill="none",
         attrib={
             "stroke-width": stroke_width,
-            "stroke-opacity": 0.33,  # get from config
+            "stroke-opacity": 0.25,  # get from config
         },
     )
 
