@@ -190,12 +190,11 @@ def fft_waveform_config_raw(
     builder = PathBuilder()
 
     scalar = config["height"]
-    # dx = round(config["width"] / len(points))
 
     def x_coord(idx: int) -> float:
         """Get x coordinate."""
         return cast(int, config["width"]) * (
-            math.log10(idx) / math.log10(len(points))
+            math.log2(idx) / math.log2(len(points))
         )
 
     builder.point(Point(), PathCmd.MOVE)
@@ -220,7 +219,7 @@ def fft_waveform_config_raw(
     builder.close()
     yield builder.path(
         fill="white",  # get from config
-        opacity=0.125,  # get from config
+        opacity=0.25,  # get from config
     )
 
 
@@ -240,7 +239,7 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
-    stroke_width = 4  # get from config
+    stroke_width = 2  # get from config
 
     # Initial position.
     curr_y = normalize_int16(points[0], height, stroke_width)
@@ -258,7 +257,7 @@ def waveform_config_raw(
         fill="none",
         attrib={
             "stroke-width": stroke_width,
-            "stroke-opacity": 0.25,  # get from config
+            "stroke-opacity": 0.75,  # get from config
         },
     )
 
@@ -337,6 +336,8 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
 ) -> int:
     """Create animations for irradiated music video."""
 
+    assert await waveform_webms(app) == 0
+
     async with obs_film(app, kind=kind) as (film, prefix):
         canvas_width, canvas_height = kind.width_height(app)
         is_portrait = canvas_height > canvas_width
@@ -391,6 +392,70 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             lock=True,
             mute=True,
         )
+        sources.append(source)
+
+        # Add ffts.
+        source = "left_fft"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=prefix + f"{source}.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        if is_portrait:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                # width=canvas_width,
+                # scaleX=1.35,
+                lock=True,
+            )
+        else:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                scaleY=(canvas_width // 2) / (canvas_height // 2),
+                rotation=270,
+                positionY=canvas_height,
+                lock=True,
+            )
+        sources.append(source)
+        source = "right_fft"
+        _, item_id = await film.create_input(
+            source,
+            "ffmpeg_source",
+            scene=scene,
+            local_file=prefix + f"{source}.{suffix}",
+            restart_on_activate=False,
+            pause=True,
+            hw_decode=True,
+            tracks=[],
+            mute=True,
+        )
+        if is_portrait:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                # width=canvas_width,
+                # scaleX=1.35,
+                lock=True,
+            )
+        else:
+            await film.set_transform(
+                item_id,
+                scene=scene,
+                scaleX=-1,
+                scaleY=(canvas_width // 2) / (canvas_height // 2),
+                rotation=90,
+                positionY=canvas_height,
+                positionX=canvas_width,
+                lock=True,
+            )
         sources.append(source)
 
         # Add logo.

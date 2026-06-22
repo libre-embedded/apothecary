@@ -7,7 +7,6 @@ import asyncio
 from contextlib import AsyncExitStack, ExitStack
 from enum import Enum, auto
 from logging import getLogger
-import math
 from os import cpu_count
 from pathlib import Path
 from tempfile import TemporaryDirectory
