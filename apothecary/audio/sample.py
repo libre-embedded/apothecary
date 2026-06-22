@@ -189,7 +189,7 @@ class FrameDataStrategy(Enum):
     FFT = auto()
 
 
-BATCH_SIZE = (48000 // 60) // 4  # use better source of truth
+BATCH_SIZE = 48000 // 60
 
 
 def fft_48khz_60fps(
@@ -221,7 +221,7 @@ def fft_48khz_60fps(
         )
 
     if not iterations:
-        result = np.zeros(batch_size, dtype=int)
+        result = np.zeros((batch_size // 2) + 1, dtype=int)
     elif len(iterations) == 1:
         result = iterations[0]
     else:
@@ -244,7 +244,8 @@ def normalized_fft_data(
 
     # Ensure uniform bins.
     num_bins = len(result[0])
-    assert all(len(result[idx]) == num_bins for idx in range(num_frames))
+    for idx in range(num_frames):
+        assert len(result[idx]) == num_bins, (idx, len(result[idx]), num_bins)
 
     # Organize by bin for averaging.
     by_bin = {
