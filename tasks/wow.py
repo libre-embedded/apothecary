@@ -378,6 +378,27 @@ def irradiated_frame_data_meta(
     return frame_data
 
 
+def variant_info(app: AppInfo) -> tuple[str, str]:
+    """Get variant and logo variant for the configured project."""
+
+    if app.config_param("grayscale", False):
+        variant = "black"
+        logo_variant = "white"
+    elif app.config_param("is_cod", False):
+        variant = "blue"  # "red"
+        logo_variant = "red"  # "blue"
+    else:
+        variant = (
+            "yellow"
+            if app.config_param("intro_variant", "", strict=True)
+            == "16x9-circle"
+            else "purple"
+        )
+        logo_variant = "purple" if variant == "yellow" else "yellow"
+
+    return variant, logo_variant
+
+
 async def irradiated_animations(app: AppInfo) -> int:
     """Create animations for irradiated music video."""
 
@@ -397,23 +418,11 @@ async def irradiated_animations(app: AppInfo) -> int:
         "filter_depth": 2 * filter_depth,
         "audio": audio,
     }
-
     if app.config_param("grayscale", False):
-        variant = "black"
-        logo_variant = "white"
         background_kwargs["compose"] = animated_background_config
         background_kwargs["frame_data"] = background_frame_data_meta
-    elif app.config_param("is_cod", False):
-        variant = "blue"  # "red"
-        logo_variant = "red"  # "blue"
-    else:
-        variant = (
-            "yellow"
-            if app.config_param("intro_variant", "", strict=True)
-            == "16x9-circle"
-            else "purple"
-        )
-        logo_variant = "purple" if variant == "yellow" else "yellow"
+
+    variant, logo_variant = variant_info(app)
 
     assert (
         await waveform_webms_audio(
