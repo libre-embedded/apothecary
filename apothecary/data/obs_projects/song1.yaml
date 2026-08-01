@@ -35,8 +35,8 @@ config:
 
 # use 'proj' target
 app:
-  - tasks.music.music_video_backgrounds
-  # - tasks.album.waveform_webms_instrumental
+  # - tasks.music.music_video_backgrounds
+  - tasks.album.waveform_webms_instrumental
   # - tasks.obs.record_song
   # - tasks.shorts.instrumental_full
   # - tasks.shorts.instrumental_short

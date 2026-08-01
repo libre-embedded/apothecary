@@ -601,7 +601,9 @@ async def fft_waveform_webms(app: AppInfo) -> int:
     return 0
 
 
-async def waveform_webms_audio(app: AppInfo, audio: Path) -> int:
+async def waveform_webms_audio(
+    app: AppInfo, audio: Path, logo: bool = False, background: bool = False
+) -> int:
     """A developmental application."""
 
     base = app_videos_path(app)
@@ -701,64 +703,64 @@ async def waveform_webms_audio(app: AppInfo, audio: Path) -> int:
             )
         )
 
-    # logo
-    output = base.joinpath(f"logo.{suffix}")
-    if not output.is_file():
-        tasks.append(
-            asyncio.create_task(
-                logo_graphic(
-                    output,
-                    config,
-                    "white",
-                    fps,
-                    logo_width,
-                    logo_width,
-                    frame_data=corner_frame_data_meta,
-                    audio=audio,
-                    filter_depth=filter_depth,
+    if logo:
+        output = base.joinpath(f"logo.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        config,
+                        "white",
+                        fps,
+                        logo_width,
+                        logo_width,
+                        frame_data=corner_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                    )
                 )
             )
-        )
 
-    # background
-    output = base.joinpath(f"background.{suffix}")
-    config = SvgenConfig(project="guild_background")
-    variant = "black"
-    if not output.is_file():
-        tasks.append(
-            asyncio.create_task(
-                logo_graphic(
-                    output,
-                    config,
-                    variant,
-                    fps,
-                    canvas_width,
-                    canvas_height,
-                    compose=animated_background_config,
-                    frame_data=background_frame_data_meta,
-                    audio=audio,
-                    filter_depth=2 * filter_depth,
+    if background:
+        output = base.joinpath(f"background.{suffix}")
+        config = SvgenConfig(project="guild_background")
+        variant = "black"
+        if not output.is_file():
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        config,
+                        variant,
+                        fps,
+                        canvas_width,
+                        canvas_height,
+                        compose=animated_background_config,
+                        frame_data=background_frame_data_meta,
+                        audio=audio,
+                        filter_depth=2 * filter_depth,
+                    )
                 )
             )
-        )
-    output = base.joinpath(f"background-vertical.{suffix}")
-    if not output.is_file():
-        tasks.append(
-            asyncio.create_task(
-                logo_graphic(
-                    output,
-                    config,
-                    f"{variant}-vertical",
-                    fps,
-                    canvas_height,
-                    canvas_width,
-                    compose=animated_background_config,
-                    frame_data=background_frame_data_meta,
-                    audio=audio,
-                    filter_depth=2 * filter_depth,
+        output = base.joinpath(f"background-vertical.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        config,
+                        f"{variant}-vertical",
+                        fps,
+                        canvas_height,
+                        canvas_width,
+                        compose=animated_background_config,
+                        frame_data=background_frame_data_meta,
+                        audio=audio,
+                        filter_depth=2 * filter_depth,
+                    )
                 )
             )
-        )
 
     if tasks:
         await asyncio.gather(*tasks)
@@ -779,4 +781,6 @@ async def waveform_webms_instrumental(app: AppInfo) -> int:
 async def waveform_webms(app: AppInfo) -> int:
     """A developmental application."""
 
-    return await waveform_webms_audio(app, await concatenate_audio(app))
+    return await waveform_webms_audio(
+        app, await concatenate_audio(app), logo=True, background=True
+    )
