@@ -411,8 +411,9 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             await film.set_transform(
                 item_id,
                 scene=scene,
-                # width=canvas_width,
-                # scaleX=1.35,
+                scaleX=canvas_height / canvas_width,
+                rotation=270,
+                positionY=canvas_height,
                 lock=True,
             )
         else:
@@ -441,8 +442,10 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             await film.set_transform(
                 item_id,
                 scene=scene,
-                # width=canvas_width,
-                # scaleX=1.35,
+                scaleX=-(canvas_height / canvas_width),
+                rotation=90,
+                positionX=canvas_width,
+                positionY=canvas_height,
                 lock=True,
             )
         else:
