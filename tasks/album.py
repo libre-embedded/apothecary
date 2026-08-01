@@ -407,23 +407,23 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             tracks=[],
             mute=True,
         )
+        transform_kwargs: dict[str, Any] = {
+            "scene": scene,
+            "rotation": 270,
+            "positionY": canvas_height,
+            "lock": True,
+        }
         if is_portrait:
             await film.set_transform(
                 item_id,
-                scene=scene,
                 scaleX=canvas_height / canvas_width,
-                rotation=270,
-                positionY=canvas_height,
-                lock=True,
+                **transform_kwargs,
             )
         else:
             await film.set_transform(
                 item_id,
-                scene=scene,
                 scaleY=(canvas_width // 2) / (canvas_height // 2),
-                rotation=270,
-                positionY=canvas_height,
-                lock=True,
+                **transform_kwargs,
             )
         sources.append(source)
         source = "right_fft"
@@ -438,26 +438,20 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             tracks=[],
             mute=True,
         )
+        transform_kwargs["rotation"] = 90
+        transform_kwargs["positionX"] = canvas_width
         if is_portrait:
             await film.set_transform(
                 item_id,
-                scene=scene,
                 scaleX=-(canvas_height / canvas_width),
-                rotation=90,
-                positionX=canvas_width,
-                positionY=canvas_height,
-                lock=True,
+                **transform_kwargs,
             )
         else:
             await film.set_transform(
                 item_id,
-                scene=scene,
                 scaleX=-1,
                 scaleY=(canvas_width // 2) / (canvas_height // 2),
-                rotation=90,
-                positionY=canvas_height,
-                positionX=canvas_width,
-                lock=True,
+                **transform_kwargs,
             )
         sources.append(source)
 
@@ -485,6 +479,8 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
         sources.append(source)
 
         # Add left and right channels.
+        waveform_height = 474  # svgen config source of truth
+        waveform_width = 800
         source = "left"
         _, item_id = await film.create_input(
             source,
@@ -497,24 +493,16 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             tracks=[],
             mute=True,
         )
-        if is_portrait:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_width,
-                scaleX=1.35,
-                lock=True,
-            )
-        else:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_height,
-                rotation=90,
-                scaleX=1.35,
-                positionX=474,
-                lock=True,
-            )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            rotation=90,
+            width=canvas_height,
+            scaleX=canvas_height / waveform_width,
+            positionX=waveform_height
+            + round(min(canvas_width, canvas_height) * 0.1),
+            lock=True,
+        )
         sources.append(source)
         source = "right"
         _, item_id = await film.create_input(
@@ -528,25 +516,19 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             tracks=[],
             mute=True,
         )
-        if is_portrait:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_width,
-                scaleX=1.35,
-                lock=True,
-            )
-        else:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_height,
-                rotation=90,
-                scaleX=1.35,
-                scaleY=-1.0,
-                positionX=canvas_width - 474,
-                lock=True,
-            )
+        await film.set_transform(
+            item_id,
+            scene=scene,
+            width=canvas_height,
+            rotation=90,
+            scaleX=canvas_height / waveform_width,
+            scaleY=-1.0,
+            positionX=canvas_width
+            - (
+                waveform_height + round(min(canvas_width, canvas_height) * 0.1)
+            ),
+            lock=True,
+        )
         sources.append(source)
 
         await film.pause_and_cursor(fps, *sources)
