@@ -601,7 +601,7 @@ async def fft_waveform_webms(app: AppInfo) -> int:
     return 0
 
 
-async def waveform_webms(app: AppInfo) -> int:
+async def waveform_webms_audio(app: AppInfo, audio: Path) -> int:
     """A developmental application."""
 
     base = app_videos_path(app)
@@ -616,8 +616,6 @@ async def waveform_webms(app: AppInfo) -> int:
 
     config = SvgenConfig(project="guild")
     variant = "waveform"
-
-    audio = await concatenate_audio(app)
 
     tasks = []
 
@@ -766,3 +764,19 @@ async def waveform_webms(app: AppInfo) -> int:
         await asyncio.gather(*tasks)
 
     return 0
+
+
+async def waveform_webms_instrumental(app: AppInfo) -> int:
+    """A developmental application."""
+
+    base = app_videos_path(app)
+    suffix = app.config_param("audio_suffix", "", strict=True)
+    return await waveform_webms_audio(
+        app, base.joinpath(f"instrumental.{suffix}")
+    )
+
+
+async def waveform_webms(app: AppInfo) -> int:
+    """A developmental application."""
+
+    return await waveform_webms_audio(app, await concatenate_audio(app))

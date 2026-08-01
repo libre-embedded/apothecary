@@ -411,6 +411,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
         num_frames = len(frames)
 
         if dry_run:
+            logger.info("Dry-run only (%d frames).", num_frames)
             return num_frames
 
         tasks: list[asyncio.Task[Optional[bytes]]] = []

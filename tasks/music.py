@@ -328,6 +328,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
+    has_vocals = app.config_param("has_vocals", True)
 
     tasks = []
 
@@ -347,6 +348,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
+                    dry_run=not has_vocals and variant == "white",
                 )
             )
 
@@ -365,6 +367,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
+                    dry_run=not has_vocals and variant == "white",
                 )
             )
 
@@ -388,6 +391,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         frame_data=corner_frame_data_meta,
                         audio=audio,
                         filter_depth=3 * filter_depth,
+                        dry_run=not has_vocals and variant == "black",
                     )
                 )
 
@@ -409,6 +413,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         audio=audio,
                         filter_depth=filter_depth,
                         strategy=FrameDataStrategy.LEFT_RIGHT,
+                        dry_run=not has_vocals and variant == "black",
                     )
                 )
             output = base.joinpath(f"{name}-right-{variant}.{suffix}")
@@ -425,6 +430,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         audio=audio,
                         filter_depth=filter_depth,
                         strategy=FrameDataStrategy.LEFT_RIGHT,
+                        dry_run=not has_vocals and variant == "black",
                     )
                 )
 
@@ -449,6 +455,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=corner_frame_data_meta,
                     audio=audio,
                     filter_depth=2 * filter_depth,
+                    dry_run=not has_vocals and variant == "black",
                 )
             )
 
