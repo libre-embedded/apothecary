@@ -20,6 +20,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
@@ -283,6 +284,12 @@ async def irradiated_base(  # pylint: disable=too-many-locals
         )
         sources.append(source)
 
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
+
         # Add logo.
         source = "logo"
         _, item_id = await film.create_input(
@@ -305,6 +312,12 @@ async def irradiated_base(  # pylint: disable=too-many-locals
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         await film.pause_and_cursor(fps, *sources)
 
