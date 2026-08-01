@@ -204,7 +204,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             canvas_height,
             canvas_width,
             ext_x_offset=(
-                None
+                8
                 if is_portrait
                 else 48 + ((canvas_width - center_length) // 4)
             ),
