@@ -219,7 +219,7 @@ def fft_waveform_config_raw(
     builder.point(Point(), PathCmd.LINE)
     builder.close()
     yield builder.path(
-        fill="white",  # get from config
+        fill=config["color"],
         opacity=0.25,  # get from config
     )
 
@@ -254,7 +254,7 @@ def waveform_config_raw(
         prev_y = curr_y
 
     yield builder.path(
-        stroke="white",  # get from config
+        stroke=config["color"],
         fill="none",
         attrib={
             "stroke-width": stroke_width,
@@ -500,7 +500,11 @@ async def fft_waveform_webms(app: AppInfo) -> int:
 
 
 async def waveform_webms_audio(
-    app: AppInfo, audio: Path, logo: bool = False, background: bool = False
+    app: AppInfo,
+    audio: Path,
+    logo: bool = False,
+    background: bool = False,
+    variant: str = "waveform-white",
 ) -> int:
     """A developmental application."""
 
@@ -515,7 +519,6 @@ async def waveform_webms_audio(
     assert sample_rate % fps == 0
 
     config = SvgenConfig(project="guild")
-    variant = "waveform"
 
     tasks = []
 

@@ -35,6 +35,7 @@ from apothecary.svgen.symbols.background import (
 from apothecary.video import VIDEO_SUFFIX
 from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S, async_thumbnail, async_upload
+from tasks.album import waveform_webms_audio
 from tasks.publish import (
     DEFAULT_DESCRIPTION,
     DEFAULT_KEYWORDS,
@@ -413,6 +414,13 @@ async def irradiated_animations(app: AppInfo) -> int:
             else "purple"
         )
         logo_variant = "purple" if variant == "yellow" else "yellow"
+
+    assert (
+        await waveform_webms_audio(
+            app, audio, variant=f"waveform-{logo_variant}"
+        )
+        == 0
+    )
 
     tasks = []
 
