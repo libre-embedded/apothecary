@@ -40,6 +40,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
@@ -395,65 +396,10 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
         sources.append(source)
 
         # Add ffts.
-        source = "left_fft"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=prefix + f"{source}.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-            mute=True,
-        )
-        transform_kwargs: dict[str, Any] = {
-            "scene": scene,
-            "rotation": 270,
-            "positionY": canvas_height,
-            "lock": True,
-        }
-        if is_portrait:
-            await film.set_transform(
-                item_id,
-                scaleX=canvas_height / canvas_width,
-                **transform_kwargs,
-            )
-        else:
-            await film.set_transform(
-                item_id,
-                scaleY=(canvas_width // 2) / (canvas_height // 2),
-                **transform_kwargs,
-            )
-        sources.append(source)
-        source = "right_fft"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=prefix + f"{source}.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-            mute=True,
-        )
-        transform_kwargs["rotation"] = 90
-        transform_kwargs["positionX"] = canvas_width
-        if is_portrait:
-            await film.set_transform(
-                item_id,
-                scaleX=-(canvas_height / canvas_width),
-                **transform_kwargs,
-            )
-        else:
-            await film.set_transform(
-                item_id,
-                scaleX=-1,
-                scaleY=(canvas_width // 2) / (canvas_height // 2),
-                **transform_kwargs,
-            )
-        sources.append(source)
+        async for source in add_fft_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         # Add logo.
         source = "logo"
@@ -479,58 +425,10 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
         sources.append(source)
 
         # Add left and right channels.
-        waveform_height = 474  # svgen config source of truth
-        waveform_width = 800
-        source = "left"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=prefix + f"{source}.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-            mute=True,
-        )
-        x_offset = waveform_height
-        if not is_portrait:
-            x_offset += round(min(canvas_width, canvas_height) * 0.1)
-        else:
-            x_offset += (canvas_width - (2 * waveform_height)) // 4
-        await film.set_transform(
-            item_id,
-            scene=scene,
-            rotation=90,
-            width=canvas_height,
-            scaleX=canvas_height / waveform_width,
-            positionX=x_offset,
-            lock=True,
-        )
-        sources.append(source)
-        source = "right"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=prefix + f"{source}.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-            mute=True,
-        )
-        await film.set_transform(
-            item_id,
-            scene=scene,
-            width=canvas_height,
-            rotation=90,
-            scaleX=canvas_height / waveform_width,
-            scaleY=-1.0,
-            positionX=canvas_width - x_offset,
-            lock=True,
-        )
-        sources.append(source)
+        async for source in add_waveform_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         await film.pause_and_cursor(fps, *sources)
 

@@ -33,6 +33,7 @@ from apothecary.obs.context import (
     obs_film,
     recording_scope,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
@@ -76,6 +77,12 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             tracks=[],
         )
         sources.append(source)
+
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene, asset_prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
@@ -187,6 +194,12 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film, scene, asset_prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         # Music.
         track = "instrumental.wav"
