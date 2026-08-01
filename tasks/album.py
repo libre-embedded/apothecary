@@ -493,14 +493,18 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             tracks=[],
             mute=True,
         )
+        x_offset = waveform_height
+        if not is_portrait:
+            x_offset += round(min(canvas_width, canvas_height) * 0.1)
+        else:
+            x_offset += (canvas_width - (2 * waveform_height)) // 4
         await film.set_transform(
             item_id,
             scene=scene,
             rotation=90,
             width=canvas_height,
             scaleX=canvas_height / waveform_width,
-            positionX=waveform_height
-            + round(min(canvas_width, canvas_height) * 0.1),
+            positionX=x_offset,
             lock=True,
         )
         sources.append(source)
@@ -523,10 +527,7 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
             rotation=90,
             scaleX=canvas_height / waveform_width,
             scaleY=-1.0,
-            positionX=canvas_width
-            - (
-                waveform_height + round(min(canvas_width, canvas_height) * 0.1)
-            ),
+            positionX=canvas_width - x_offset,
             lock=True,
         )
         sources.append(source)

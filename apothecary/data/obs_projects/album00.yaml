@@ -16,7 +16,7 @@ app:
   # - tasks.album.waveform_webms
   # - tasks.album.query_transform
   # - tasks.album.query_transform
-  - tasks.album.horizontal
-  # - tasks.album.vertical
+  # - tasks.album.horizontal
+  - tasks.album.vertical
   # need upscale then publish
   # - tasks.album.sample_audio
