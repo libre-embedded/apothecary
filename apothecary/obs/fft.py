@@ -90,6 +90,7 @@ async def add_waveform_sources(
     suffix: str,
     canvas_height: int,
     canvas_width: int,
+    ext_x_offset: int = None,
 ) -> AsyncIterator[str]:
     """Add waveform-animation sources to OBS scene."""
 
@@ -110,10 +111,13 @@ async def add_waveform_sources(
         mute=True,
     )
     x_offset = waveform_height
-    if not is_portrait:
-        x_offset += round(min(canvas_width, canvas_height) * 0.1)
-    else:
-        x_offset += (canvas_width - (2 * waveform_height)) // 4
+    if ext_x_offset is None:
+        if not is_portrait:
+            ext_x_offset = round(min(canvas_width, canvas_height) * 0.1)
+        else:
+            ext_x_offset = (canvas_width - (2 * waveform_height)) // 4
+    x_offset += ext_x_offset
+
     await film.set_transform(
         item_id,
         scene=scene,
