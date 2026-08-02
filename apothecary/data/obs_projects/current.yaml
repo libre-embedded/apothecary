@@ -13,6 +13,7 @@ includes:
   # - levelbg04.yaml
   # - oppose_deception.yaml
   # - song1.yaml
-  - vid00.yaml
+  # - vid00.yaml
+  - vid01.yaml
   # - album00.yaml
   # - album01.yaml

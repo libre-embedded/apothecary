@@ -37,5 +37,5 @@ app:
   # - tasks.publish.upload_youtube_wow
   # - tasks.wow.irradiated_upload
   - tasks.wow.irradiated_animations
-  - tasks.wow.irradiated_horizontal
-  # - tasks.wow.irradiated_vertical
+  # - tasks.wow.irradiated_horizontal
+  - tasks.wow.irradiated_vertical
