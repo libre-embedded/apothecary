@@ -3,30 +3,44 @@ variants:
   - name: waveform-white
     data:
       color: white
+      fft_opacity: &fft_opacity 0.25
+      wave_opacity: &wave_opacity 0.75
       width: &wave_width 800  # 48000 // 60
       height: &wave_height 474  # (1920 - (1080 * 0.9)) // 2
   - name: waveform-black
     data:
       color: black
+      fft_opacity: *fft_opacity
+      wave_opacity: *wave_opacity
       width: *wave_width
       height: *wave_height
+
   - name: waveform-purple
     data:
       color: purple
+      fft_opacity: 0.5
+      wave_opacity: 0.9
       width: *wave_width
       height: *wave_height
   - name: waveform-yellow
     data:
       color: yellow
+      fft_opacity: 0.5
+      wave_opacity: 0.9
       width: *wave_width
       height: *wave_height
+
   - name: waveform-red
     data:
       color: red
+      fft_opacity: *fft_opacity
+      wave_opacity: *wave_opacity
       width: *wave_width
       height: *wave_height
   - name: waveform-blue
     data:
       color: blue
+      fft_opacity: *fft_opacity
+      wave_opacity: *wave_opacity
       width: *wave_width
       height: *wave_height

@@ -218,10 +218,7 @@ def fft_waveform_config_raw(
 
     builder.point(Point(), PathCmd.LINE)
     builder.close()
-    yield builder.path(
-        fill=config["color"],
-        opacity=0.25,  # get from config
-    )
+    yield builder.path(fill=config["color"], opacity=config["fft_opacity"])
 
 
 def waveform_config_raw(
@@ -258,7 +255,7 @@ def waveform_config_raw(
         fill="none",
         attrib={
             "stroke-width": stroke_width,
-            "stroke-opacity": 0.75,  # get from config
+            "stroke-opacity": config["wave_opacity"],
         },
     )
 
