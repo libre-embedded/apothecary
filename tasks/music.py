@@ -36,6 +36,7 @@ from apothecary.svgen.animations.logo import (
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import animated_background_config
 from apothecary.video.measure import count_frames
+from tasks.album import waveform_webms
 from tasks.audio import get_videos_dir
 
 
@@ -321,7 +322,8 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
 
     base = app_videos_path(app)
     instrumental = base.joinpath("instrumental.wav")
-    assert instrumental.is_file()
+
+    assert await waveform_webms(app) == 0
 
     filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
     fps = app.config_param("fps", 0, strict=True)

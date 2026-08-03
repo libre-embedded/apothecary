@@ -33,14 +33,14 @@ variants:
   - name: waveform-red
     data:
       color: red
-      fft_opacity: *fft_opacity
-      wave_opacity: *wave_opacity
+      fft_opacity: 0.5
+      wave_opacity: 0.9
       width: *wave_width
       height: *wave_height
   - name: waveform-blue
     data:
       color: blue
-      fft_opacity: *fft_opacity
-      wave_opacity: *wave_opacity
+      fft_opacity: 0.5
+      wave_opacity: 0.9
       width: *wave_width
       height: *wave_height

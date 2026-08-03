@@ -237,7 +237,7 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
-    stroke_width = 2  # get from config
+    stroke_width = 3  # get from config
 
     # Initial position.
     curr_y = normalize_int16(points[0], height, stroke_width)
@@ -505,6 +505,8 @@ async def waveform_webms_audio(
 ) -> int:
     """A developmental application."""
 
+    assert audio.is_file(), audio
+
     base = app_videos_path(app)
 
     canvas_width, canvas_height = VideoType.STANDARD.width_height(app)
@@ -676,7 +678,35 @@ async def waveform_webms_instrumental(app: AppInfo) -> int:
     )
 
 
+async def waveform_webms_vocals(app: AppInfo) -> int:
+    """A developmental application."""
+
+    base = app_videos_path(app)
+    suffix = app.config_param("audio_suffix", "", strict=True)
+
+    assert (
+        await waveform_webms_audio(
+            app,
+            base.joinpath(f"instrumental.{suffix}"),
+            variant="waveform-black",
+        )
+        == 0
+    )
+
+    return await waveform_webms_audio(
+        app, base.joinpath(f"vocal_mix.{suffix}")
+    )
+
+
 async def waveform_webms(app: AppInfo) -> int:
+    """A developmental application."""
+
+    if app.config_param("has_vocals", False, strict=True):
+        return await waveform_webms_vocals(app)
+    return await waveform_webms_instrumental(app)
+
+
+async def waveform_webms_dev(app: AppInfo) -> int:
     """A developmental application."""
 
     return await waveform_webms_audio(
