@@ -338,6 +338,18 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
         )
         sources.append(source)
 
+        # Add ffts.
+        async for source in add_fft_sources(
+            film,
+            scene,
+            asset_prefix,
+            suffix,
+            canvas_height,
+            canvas_width,
+            name_suffix="-vocal_mix",
+        ):
+            sources.append(source)
+
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
         color = "white"
@@ -449,6 +461,23 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film,
+            scene,
+            asset_prefix,
+            suffix,
+            canvas_height,
+            canvas_width,
+            ext_x_offset=(
+                8
+                if is_portrait
+                else 48 + ((canvas_width - center_length) // 4)
+            ),
+            name_suffix="-vocal_mix",
+        ):
+            sources.append(source)
 
         # Music.
         track = "vocal_mix.wav"

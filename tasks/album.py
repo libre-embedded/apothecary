@@ -502,6 +502,7 @@ async def waveform_webms_audio(
     logo: bool = False,
     background: bool = False,
     variant: str = "waveform-white",
+    name_suffix: str = "",
 ) -> int:
     """A developmental application."""
 
@@ -522,7 +523,7 @@ async def waveform_webms_audio(
     tasks = []
 
     suffix = app.config_param("animation_suffix", "", strict=True)
-    output = base.joinpath(f"left.{suffix}")
+    output = base.joinpath(f"left{name_suffix}.{suffix}")
     if not output.is_file():
         tasks.append(
             asyncio.create_task(
@@ -543,7 +544,7 @@ async def waveform_webms_audio(
         )
 
     filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
-    output = base.joinpath(f"left_fft.{suffix}")
+    output = base.joinpath(f"left_fft{name_suffix}.{suffix}")
     if not output.is_file():
         tasks.append(
             asyncio.create_task(
@@ -563,7 +564,7 @@ async def waveform_webms_audio(
             )
         )
 
-    output = base.joinpath(f"right.{suffix}")
+    output = base.joinpath(f"right{name_suffix}.{suffix}")
     if not output.is_file():
         tasks.append(
             asyncio.create_task(
@@ -583,7 +584,7 @@ async def waveform_webms_audio(
             )
         )
 
-    output = base.joinpath(f"right_fft.{suffix}")
+    output = base.joinpath(f"right_fft{name_suffix}.{suffix}")
     if not output.is_file():
         tasks.append(
             asyncio.create_task(
@@ -694,7 +695,7 @@ async def waveform_webms_vocals(app: AppInfo) -> int:
     )
 
     return await waveform_webms_audio(
-        app, base.joinpath(f"vocal_mix.{suffix}")
+        app, base.joinpath(f"vocal_mix.{suffix}"), name_suffix="-vocal_mix"
     )
 
 

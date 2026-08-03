@@ -16,12 +16,13 @@ async def add_fft_sources(
     suffix: str,
     canvas_height: int,
     canvas_width: int,
+    name_suffix: str = "",
 ) -> AsyncIterator[str]:
     """Add fft-animation sources to OBS scene."""
 
     is_portrait = canvas_height > canvas_width
 
-    source = "left_fft"
+    source = f"left_fft{name_suffix}"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
@@ -53,7 +54,7 @@ async def add_fft_sources(
         )
     yield source
 
-    source = "right_fft"
+    source = f"right_fft{name_suffix}"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
@@ -91,6 +92,7 @@ async def add_waveform_sources(
     canvas_height: int,
     canvas_width: int,
     ext_x_offset: int = None,
+    name_suffix: str = "",
 ) -> AsyncIterator[str]:
     """Add waveform-animation sources to OBS scene."""
 
@@ -98,7 +100,7 @@ async def add_waveform_sources(
 
     waveform_height = 474  # svgen config source of truth
     waveform_width = 800
-    source = "left"
+    source = f"left{name_suffix}"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
@@ -128,7 +130,7 @@ async def add_waveform_sources(
         lock=True,
     )
     yield source
-    source = "right"
+    source = f"right{name_suffix}"
     _, item_id = await film.create_input(
         source,
         "ffmpeg_source",
