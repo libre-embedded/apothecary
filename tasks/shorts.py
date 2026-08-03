@@ -39,7 +39,9 @@ from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S
+from tasks.music import music_video_backgrounds
 from tasks.obs import handle_inner_transitions
+from tasks.publish import upload_youtube_music, upscale_4k_music
 
 # pylint: disable=too-many-statements, too-many-locals
 
@@ -56,7 +58,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
         sources = []
 
-        has_vocals = app.config_param("has_vocals", True)
+        has_vocals = app.config_param("has_vocals", True, strict=True)
         suffix = app.config_param("animation_suffix", "", strict=True)
         color = "black" if has_vocals else "white"
         background_color = "white" if has_vocals else "black"
@@ -573,6 +575,24 @@ async def vocals_short(app: AppInfo) -> int:
 async def vocals_full(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
     return await vocals_base(app, VideoType.STANDARD)
+
+
+async def produce_track(app: AppInfo) -> int:
+    """Produce a full track."""
+
+    # Animate.
+    assert await music_video_backgrounds(app) == 0
+
+    # Record.
+    assert await instrumental_full(app) == 0
+    assert await instrumental_short(app) == 0
+    if app.config_param("has_vocals", True, strict=True):
+        assert await vocals_full(app) == 0
+        assert await vocals_short(app) == 0
+
+    # Upscale and upload.
+    assert await upscale_4k_music(app) == 0
+    return await upload_youtube_music(app)
 
 
 async def healer_short(
