@@ -18,6 +18,7 @@ includes:
   # - vid04.yaml
   # - vid05.yaml
   # - song1.yaml
-  - cod00.yaml
+  # - cod00.yaml
+  - cod01.yaml
   # - album00.yaml
   # - album01.yaml
