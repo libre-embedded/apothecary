@@ -38,9 +38,4 @@ app:
   # - tasks.clips.cod_music
   # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
-  # - tasks.wow.irradiated_thumbnail
-  - tasks.wow.irradiated_animations
-  - tasks.wow.irradiated_horizontal
-  # - tasks.wow.irradiated_vertical
-  # - tasks.wow.irradiated_upscale
-  # - tasks.wow.irradiated_upload
+  - tasks.wow.irradiated_full

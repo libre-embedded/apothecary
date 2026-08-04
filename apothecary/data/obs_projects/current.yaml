@@ -11,9 +11,13 @@ includes:
   # future:
   # levelbg06, levelbg07, cod18, cod19, cod20, cod21, cod22, cod_best_play
   # - levelbg04.yaml
-  - vid00.yaml
+  # - vid00.yaml
+  # - vid01.yaml
+  # - vid02.yaml
   # - vid03.yaml
-  # - song1.yaml
+  # - vid04.yaml
+  # - vid05.yaml
+  - song1.yaml
   # - cod00.yaml
   # - album00.yaml
   # - album01.yaml
