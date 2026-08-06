@@ -13,11 +13,11 @@ includes:
   # - levelbg04.yaml
   # - album00.yaml
   # - album01.yaml
-  - jackb.yaml
+  # - jackb.yaml
   # - vid06.yaml
   # - vid07.yaml
   # - vid08.yaml
-  # - amber1.yaml
+  - amber1.yaml
   # - vid09.yaml
   # - vid10.yaml
   # - vid11.yaml
