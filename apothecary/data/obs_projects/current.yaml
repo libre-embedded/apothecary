@@ -17,10 +17,10 @@ includes:
   # - vid06.yaml
   # - vid07.yaml
   # - vid08.yaml
-  - amber1.yaml
+  # - amber1.yaml
   # - vid09.yaml
   # - vid10.yaml
-  # - vid11.yaml
+  - vid11.yaml
   # - beat_quarters.yaml
   # - cod06.yaml
   # - cod07.yaml
