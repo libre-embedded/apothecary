@@ -56,10 +56,10 @@ app:
   # - apothecary.math.symmetric_average_test
   # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  - tasks.clips.cod_final
+  # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
-  # - tasks.wow.irradiated_full
   # - tasks.clips.fix_audio
+  - tasks.wow.irradiated_full
 
 commands:
   - [stepper, "set count 800"]

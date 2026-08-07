@@ -22,10 +22,10 @@ includes:
   # - vid10.yaml
   # - vid11.yaml
   # - beat_quarters.yaml
-  - cod06.yaml
+  # - cod06.yaml
   # - cod07.yaml
   # - cod08.yaml
-  # - keys0.yaml
+  - keys0.yaml
   # - cod09.yaml
   # - cod10.yaml
   # - cod11.yaml
