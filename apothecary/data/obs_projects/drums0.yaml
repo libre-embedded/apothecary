@@ -12,7 +12,4 @@ config:
 
 app:
   # - tasks.wow.irradiated_thumbnail
-  # - tasks.wow.irradiated_full
-  - tasks.wow.irradiated_vertical
-  - tasks.wow.irradiated_upscale
-  - tasks.wow.irradiated_upload
+  - tasks.wow.irradiated_full
