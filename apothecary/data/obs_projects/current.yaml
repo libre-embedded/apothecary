@@ -31,8 +31,8 @@ includes:
   # - cod11.yaml
   # - drums0.yaml
   # - amber003.yaml
-  - levelbg00.yaml
+  # - levelbg00.yaml
   # - levelbg01.yaml
   # - levelbg02.yaml
   # - levelbg03.yaml
-  # - spcx_anthem.yaml
+  - spcx_anthem.yaml

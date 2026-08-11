@@ -86,8 +86,7 @@ app:
   # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
   # - tasks.publish.upload_youtube_wow
-  # - tasks.wow.irradiated_full
-  - tasks.wow.irradiated_upload
+  - tasks.wow.irradiated_full
 
 structs:
   - name: clips
