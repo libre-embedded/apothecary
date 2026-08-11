@@ -21,6 +21,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
@@ -36,7 +37,7 @@ from apothecary.svgen.animations.logo import (
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import animated_background_config
 from apothecary.video.measure import count_frames
-from tasks.album import waveform_webms
+from tasks.album import waveform_webms, waveform_webms_audio
 from tasks.audio import get_videos_dir
 
 
@@ -156,7 +157,12 @@ async def two_track_base(  # pylint: disable=too-many-locals
         )
         sources.append(source)
 
-        # needs translation
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene_name, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
+
         source = "logo"
         _, item_id = await film.create_input(
             source,
@@ -177,6 +183,12 @@ async def two_track_base(  # pylint: disable=too-many-locals
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film, scene_name, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         # add instrumental
         source = instrumental
@@ -311,6 +323,11 @@ async def two_track_animations(app: AppInfo) -> int:
         )
 
     await asyncio.gather(*tasks)
+
+    # Waveform animations.
+    assert (
+        await waveform_webms_audio(app, base.joinpath("instrumental.wav")) == 0
+    )
 
     return 0
 
