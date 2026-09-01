@@ -15,4 +15,5 @@ config:
 
 app:
   # - tasks.shorts.produce_track
-  - tasks.music.music_video_backgrounds
+  # - tasks.music.music_video_backgrounds
+  - tasks.album.waveform_webms

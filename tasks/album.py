@@ -501,10 +501,14 @@ async def waveform_webms_audio(
     audio: Path,
     logo: bool = False,
     background: bool = False,
-    variant: str = "waveform-white",
+    variant: str = None,
     name_suffix: str = "",
 ) -> int:
     """A developmental application."""
+
+    # Use foreground variant by default.
+    if variant is None:
+        variant = f"waveform-{app.config_param('fg_variant', 'white')}"
 
     assert audio.is_file(), audio
 

@@ -247,6 +247,9 @@ async def two_track_horizontal(
     return await two_track_base(app, VideoType.STANDARD)
 
 
+DEFAULT_FOREGROUND = "white"
+
+
 async def two_track_vertical(
     app: AppInfo,
 ) -> int:
@@ -314,7 +317,7 @@ async def two_track_animations(app: AppInfo) -> int:
             logo_graphic(
                 output,
                 SvgenConfig(project="guild"),
-                "white",
+                DEFAULT_FOREGROUND,
                 fps,
                 logo_width,
                 logo_width,
@@ -356,7 +359,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
     tasks = []
 
     # Background videos.
-    fg_variant = app.config_param("fg_variant", "white")
+    fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
     bg_variant = app.config_param("bg_variant", "black")
 
     background_kwargs: dict[str, Any] = {
@@ -365,7 +368,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
         "filter_depth": 4 * filter_depth,
         "audio": instrumental,
     }
-    if fg_variant == "white" or bg_variant == "white":
+    if DEFAULT_FOREGROUND in (fg_variant, bg_variant):
         background_kwargs["compose"] = animated_background_config
         background_kwargs["frame_data"] = background_frame_data_meta
 
