@@ -352,7 +352,9 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
     tasks = []
 
     # Background videos.
-    for variant in ["white", "black"]:
+    fg_variant = app.config_param("fg_variant", "white")
+    bg_variant = app.config_param("bg_variant", "black")
+    for variant in [fg_variant, bg_variant]:
         output = base.joinpath(f"background-{variant}.{suffix}")
         if not output.is_file():
             tasks.append(
@@ -367,7 +369,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
-                    dry_run=not has_vocals and variant == "white",
+                    dry_run=not has_vocals and variant == fg_variant,
                 )
             )
 
@@ -386,7 +388,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
-                    dry_run=not has_vocals and variant == "white",
+                    dry_run=not has_vocals and variant == fg_variant,
                 )
             )
 
@@ -410,7 +412,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         frame_data=corner_frame_data_meta,
                         audio=audio,
                         filter_depth=3 * filter_depth,
-                        dry_run=not has_vocals and variant == "black",
+                        dry_run=not has_vocals and variant == bg_variant,
                     )
                 )
 
@@ -432,7 +434,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         audio=audio,
                         filter_depth=filter_depth,
                         strategy=FrameDataStrategy.LEFT_RIGHT,
-                        dry_run=not has_vocals and variant == "black",
+                        dry_run=not has_vocals and variant == bg_variant,
                     )
                 )
             output = base.joinpath(f"{name}-right-{variant}.{suffix}")
@@ -449,7 +451,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         audio=audio,
                         filter_depth=filter_depth,
                         strategy=FrameDataStrategy.LEFT_RIGHT,
-                        dry_run=not has_vocals and variant == "black",
+                        dry_run=not has_vocals and variant == bg_variant,
                     )
                 )
 
@@ -460,7 +462,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
             # Use vocals for white mask variant if present.
             audio = instrumental
             vocals = base.joinpath("vocals.wav")
-            if vocals.is_file() and variant == "white":
+            if vocals.is_file() and variant == fg_variant:
                 audio = vocals
 
             tasks.append(
@@ -474,7 +476,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=corner_frame_data_meta,
                     audio=audio,
                     filter_depth=2 * filter_depth,
-                    dry_run=not has_vocals and variant == "black",
+                    dry_run=not has_vocals and variant == bg_variant,
                 )
             )
 

@@ -1,0 +1,18 @@
+---
+includes:
+  - base.yaml
+  - showcase_base.yaml
+
+config:
+  # amber003 (purple logos + intro, yellow background + outro)
+  # levelbg03 irradiated (purple logos + intro, yellow background + outro)
+  videos_subdir: &slug amber003
+  asset_subdir: *slug
+
+  has_vocals: false
+  tracks:
+    - instrumental
+
+app:
+  # - tasks.shorts.produce_track
+  - tasks.music.music_video_backgrounds

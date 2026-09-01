@@ -1,0 +1,6 @@
+---
+config:
+  record_audio: false
+
+  fg_variant: purple
+  bg_variant: yellow
