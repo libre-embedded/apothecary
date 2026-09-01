@@ -2,6 +2,9 @@
 config:
   record_audio: false
 
+  intro_variant: circle
+  outro_variant: circle-yellow
+
   fg_variant: purple
   bg_variant: yellow
   do_vertical: false

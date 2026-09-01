@@ -60,8 +60,12 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
         has_vocals = app.config_param("has_vocals", True, strict=True)
         suffix = app.config_param("animation_suffix", "", strict=True)
-        color = "black" if has_vocals else "white"
-        background_color = "white" if has_vocals else "black"
+
+        fg_variant = app.config_param("fg_variant", "white")
+        bg_variant = app.config_param("bg_variant", "black")
+
+        color = bg_variant if has_vocals else fg_variant
+        background_color = fg_variant if has_vocals else bg_variant
 
         # Background.
         source = f"{scene} Background"
@@ -230,15 +234,21 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         sources.append(source)
 
         # could hoist '2' variant to param at some point
-        source = "Intro Animation"
-        intro_outro_name = (
-            f"{'9x16' if is_portrait else '16x9'}-{color[:2]}-2.{suffix}"
+        intro_variant = app.config_param("intro_variant", color[:2])
+        outro_variant = app.config_param("outro_variant", intro_variant)
+        intro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{intro_variant}-2.{suffix}"
         )
+        outro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{outro_variant}-2.{suffix}"
+        )
+
+        source = "Intro Animation"
         await film.create_input(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=app_windows_common(app, "intro") + intro_outro_name,
+            local_file=app_windows_common(app, "intro") + intro_name,
             lock=True,
             restart_on_activate=False,
             pause=True,
@@ -253,7 +263,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             outro_source,
             "ffmpeg_source",
             scene=scene,
-            local_file=app_windows_common(app, "outro") + intro_outro_name,
+            local_file=app_windows_common(app, "outro") + outro_name,
             lock=True,
             restart_on_activate=False,
             pause=True,
@@ -284,7 +294,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             outro_frames: int = ARBITER.decode(  # type: ignore
                 app_common_path(app, "outro", "frame_counts.yaml"),
                 require_success=True,
-            ).data[intro_outro_name]
+            ).data[outro_name]
 
             builder.sleep(num_frames - outro_frames)
             builder.source_action(outro_source)

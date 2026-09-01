@@ -14,6 +14,5 @@ config:
     - instrumental
 
 app:
-  # - tasks.shorts.produce_track
   # - tasks.music.music_video_backgrounds
-  - tasks.album.waveform_webms
+  - tasks.shorts.instrumental_full
