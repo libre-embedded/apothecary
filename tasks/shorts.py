@@ -234,8 +234,12 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         sources.append(source)
 
         # could hoist '2' variant to param at some point
-        intro_variant = app.config_param("intro_variant", color[:2])
-        outro_variant = app.config_param("outro_variant", intro_variant)
+        intro_variant = app.config_param("intro_variant", color[:2]).replace(
+            "16x9-", ""
+        )
+        outro_variant = app.config_param(
+            "outro_variant", intro_variant
+        ).replace("16x9-", "")
         intro_name = (
             f"{'9x16' if is_portrait else '16x9'}-{intro_variant}-2.{suffix}"
         )

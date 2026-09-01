@@ -6,7 +6,7 @@ includes:
 config:
   # amber003 (purple logos + intro, yellow background + outro)
   # levelbg03 irradiated (purple logos + intro, yellow background + outro)
-  videos_subdir: &slug amber003
+  videos_subdir: &slug levelbg03
   asset_subdir: *slug
 
   has_vocals: false
@@ -15,4 +15,6 @@ config:
 
 app:
   # - tasks.music.music_video_backgrounds
-  - tasks.shorts.instrumental_full
+  # - tasks.shorts.instrumental_full
+  - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_horizontal
