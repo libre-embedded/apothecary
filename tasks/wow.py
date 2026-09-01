@@ -321,9 +321,21 @@ async def irradiated_base(  # pylint: disable=too-many-locals
 
         await film.pause_and_cursor(fps, *sources)
 
-        intro_outro_name = f"{'9x16' if is_portrait else '16x9'}-wh-2.{suffix}"
-        intro = animations.stage_source("intro", intro_outro_name)
-        outro = animations.stage_source("outro", intro_outro_name)
+        # could hoist '2' variant to param at some point
+        intro_variant = app.config_param("intro_variant", "wh").replace(
+            "16x9-", ""
+        )
+        outro_variant = app.config_param(
+            "outro_variant", intro_variant
+        ).replace("16x9-", "")
+        intro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{intro_variant}-2.{suffix}"
+        )
+        outro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{outro_variant}-2.{suffix}"
+        )
+        intro = animations.stage_source("intro", intro_name)
+        outro = animations.stage_source("outro", outro_name)
         await animations.add_staged_sources()
 
         # Play animations and audio.
@@ -346,7 +358,7 @@ async def irradiated_base(  # pylint: disable=too-many-locals
         with animations.builder.recording():
             animations.builder.source_action(intro, action=RESTART)
 
-            outro_count = animations.counts["outro"][intro_outro_name]
+            outro_count = animations.counts["outro"][outro_name]
 
             animations.builder.sleep(num_frames - outro_count)
             animations.builder.source_action(outro, action=RESTART)

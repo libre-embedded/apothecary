@@ -4,9 +4,7 @@ includes:
   - showcase_base.yaml
 
 config:
-  # amber003 (purple logos + intro, yellow background + outro)
-  # levelbg03 irradiated (purple logos + intro, yellow background + outro)
-  videos_subdir: &slug levelbg03
+  videos_subdir: &slug levelbg03  # amber003
   asset_subdir: *slug
 
   has_vocals: false
@@ -14,7 +12,27 @@ config:
     - instrumental
 
 app:
+  # amber003
   # - tasks.music.music_video_backgrounds
   # - tasks.shorts.instrumental_full
-  - tasks.wow.irradiated_animations
+  #
+  # need to assign healer1/dps1 videos
+  # lap0_0 Y-P (arcane feral)
+  # lap0_1 P-Y (ele unholy)
+  # lap0_2 Y-P (dev surv)
+  # lap0_3 P-Y (arms ret)
+  # lap0_4 Y-P (ww destro)
+  # lap0_5 P-Y (dh sp)
+  # lap0_6 Y-P (outlaw boomkin)
+  #
+  # levelbg03, needs configurable intro
+  # - tasks.wow.irradiated_animations
   - tasks.wow.irradiated_horizontal
+  #
+  # lap1_0 Y-P (arcane feral)
+  # lap1_1 P-Y (ele unholy)
+  # lap1_2 Y-P (dev surv)
+  # lap1_3 P-Y (arms ret)
+  # lap1_4 Y-P (ww destro)
+  # lap1_5 P-Y (dh sp)
+  # lap1_6 Y-P (outlaw boomkin)
