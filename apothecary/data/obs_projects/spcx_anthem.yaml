@@ -33,11 +33,11 @@ config:
     - instrumental
 
 app:
-  - tasks.thumbnail.music_thumbnails
+  # - tasks.thumbnail.music_thumbnails
   # - tasks.obs.record_song
-  # - tasks.music.two_track_animations
-  # - tasks.music.two_track_horizontal
-  # - tasks.music.two_track_vertical
-  # - tasks.wow.irradiated_upscale
-  # - tasks.wow.two_track_upload
+  - tasks.music.two_track_animations
+  - tasks.music.two_track_horizontal
+  - tasks.music.two_track_vertical
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.two_track_upload
   # - tasks.thumbnail.album_thumbnail

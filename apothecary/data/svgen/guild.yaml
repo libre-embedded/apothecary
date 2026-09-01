@@ -3,6 +3,7 @@ includes:
   - guild/circle.yaml
   - guild/bg.yaml
   - guild/16x9.yaml
+  - guild/waveform.yaml
 
 theme: guild
 
@@ -40,8 +41,3 @@ variants:
       color: *yellow
       background:
         color: *purple
-
-  - name: waveform
-    data:
-      width: 800  # 48000 // 60
-      height: 474  # (1920 - (1080 * 0.9)) // 2

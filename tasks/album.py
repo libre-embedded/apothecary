@@ -5,15 +5,18 @@ A module implementing album-related tasks.
 # built-in
 import asyncio
 from contextlib import AsyncExitStack
+import math
 from pathlib import Path
 from typing import Any, Iterator, cast
 
 # third-party
+import numpy as np
 from quasimoto.sampler.frequency import HasFrequencyMixin
 from quasimoto.sampler.notes import Note
 from quasimoto.wave.writer import WaveWriter
 from runtimepy.net.arbiter.info import AppInfo
 from runtimepy.primitives.types.int import Int16
+from scipy.fft import rfft, rfftfreq
 from svgen.attribute.viewbox import ViewBox
 from svgen.cartesian.mutate import Translation
 from svgen.cartesian.point import Point
@@ -37,6 +40,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART, ObsFilm
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
@@ -175,6 +179,48 @@ def normalize_int16(value: int, height: int, stroke_width: int) -> float:
     return norm_value + half_height + (stroke_width // 2)
 
 
+def fft_waveform_config_raw(
+    viewbox: ViewBox, config: dict[str, Any], channel: str
+) -> Iterator[Element]:
+    """Create a path for the waveform."""
+
+    del viewbox
+
+    points = config[channel]
+
+    builder = PathBuilder()
+
+    scalar = config["height"]
+
+    def x_coord(idx: int) -> float:
+        """Get x coordinate."""
+        return cast(int, config["width"]) * (
+            math.log2(idx) / math.log2(len(points))
+        )
+
+    builder.point(Point(), PathCmd.MOVE)
+
+    curr_y = scalar * points[0]
+
+    assert curr_y == 0  # dc bias ignored
+    # builder.point(Point(y=curr_y), PathCmd.LINE)
+
+    prev_y = curr_y
+    prev_x = 0.0
+    for idx, point in enumerate(points[1:]):
+        curr_y = scalar * point
+        curr_x = x_coord(idx + 1)
+        builder.translation(
+            Translation(dx=curr_x - prev_x, dy=curr_y - prev_y), PathCmd.LINE
+        )
+        prev_y = curr_y
+        prev_x = curr_x
+
+    builder.point(Point(), PathCmd.LINE)
+    builder.close()
+    yield builder.path(fill=config["color"], opacity=config["fft_opacity"])
+
+
 def waveform_config_raw(
     viewbox: ViewBox, config: dict[str, Any], channel: str
 ) -> Iterator[Element]:
@@ -191,7 +237,7 @@ def waveform_config_raw(
 
     builder = PathBuilder()
 
-    stroke_width = 6
+    stroke_width = 3  # get from config
 
     # Initial position.
     curr_y = normalize_int16(points[0], height, stroke_width)
@@ -205,12 +251,13 @@ def waveform_config_raw(
         prev_y = curr_y
 
     yield builder.path(
-        stroke="white",
+        stroke=config["color"],
         fill="none",
-        attrib={"stroke-width": stroke_width, "stroke-opacity": 0.33},
+        attrib={
+            "stroke-width": stroke_width,
+            "stroke-opacity": config["wave_opacity"],
+        },
     )
-
-    # place min and max text for debugging
 
 
 def waveform_config_left(
@@ -221,12 +268,28 @@ def waveform_config_left(
     yield from waveform_config_raw(viewbox, config, "left")
 
 
+def fft_waveform_config_left(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create a path for the waveform."""
+
+    yield from fft_waveform_config_raw(viewbox, config, "left")
+
+
 def waveform_config_right(
     viewbox: ViewBox, config: dict[str, Any]
 ) -> Iterator[Element]:
     """Create a path for the waveform."""
 
     yield from waveform_config_raw(viewbox, config, "right")
+
+
+def fft_waveform_config_right(
+    viewbox: ViewBox, config: dict[str, Any]
+) -> Iterator[Element]:
+    """Create a path for the waveform."""
+
+    yield from fft_waveform_config_raw(viewbox, config, "right")
 
 
 def raw_frame_data_meta(
@@ -270,6 +333,8 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
     kind: VideoType,
 ) -> int:
     """Create animations for irradiated music video."""
+
+    assert await waveform_webms(app) == 0
 
     async with obs_film(app, kind=kind) as (film, prefix):
         canvas_width, canvas_height = kind.width_height(app)
@@ -327,6 +392,12 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
         )
         sources.append(source)
 
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
+
         # Add logo.
         source = "logo"
         _, item_id = await film.create_input(
@@ -351,69 +422,10 @@ async def album_base(  # pylint: disable=too-many-locals,too-many-statements
         sources.append(source)
 
         # Add left and right channels.
-        source = "left"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=prefix + f"{source}.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-            mute=True,
-        )
-        if is_portrait:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_width,
-                scaleX=1.35,
-                lock=True,
-            )
-        else:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_height,
-                rotation=90,
-                scaleX=1.35,
-                positionX=474,
-                lock=True,
-            )
-        sources.append(source)
-        source = "right"
-        _, item_id = await film.create_input(
-            source,
-            "ffmpeg_source",
-            scene=scene,
-            local_file=prefix + f"{source}.{suffix}",
-            restart_on_activate=False,
-            pause=True,
-            hw_decode=True,
-            tracks=[],
-            mute=True,
-        )
-        if is_portrait:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_width,
-                scaleX=1.35,
-                lock=True,
-            )
-        else:
-            await film.set_transform(
-                item_id,
-                scene=scene,
-                width=canvas_height,
-                rotation=90,
-                scaleX=1.35,
-                scaleY=-1.0,
-                positionX=canvas_width - 474,
-                lock=True,
-            )
-        sources.append(source)
+        async for source in add_waveform_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         await film.pause_and_cursor(fps, *sources)
 
@@ -456,8 +468,45 @@ async def vertical(app: AppInfo) -> int:
     return await album_base(app, VideoType.FULL_SHORT)
 
 
-async def waveform_webms(app: AppInfo) -> int:
+async def fft_waveform_webms(app: AppInfo) -> int:
     """A developmental application."""
+
+    sample_rate = app.config_param("audio_sample_rate", 0, strict=True)
+    fps = app.config_param("fps", 0, strict=True)
+    assert sample_rate % fps == 0, (sample_rate, fps)
+
+    batch_size = (sample_rate // fps) // 4
+
+    hanning = np.hanning(batch_size)
+    print(hanning)
+
+    frequencies = rfftfreq(batch_size, 4 / sample_rate)
+    print(frequencies)
+
+    # [
+    #     rfft(  # pylint: disable=no-member
+    #         (x.astype(np.float64) / self.normal_divisor)
+    #         * self.hanning,
+    #         overwrite_x=True,
+    #     ).real
+    #     for x in self.channels
+    # ],
+    print(rfft)
+
+    return 0
+
+
+async def waveform_webms_audio(
+    app: AppInfo,
+    audio: Path,
+    logo: bool = False,
+    background: bool = False,
+    variant: str = "waveform-white",
+    name_suffix: str = "",
+) -> int:
+    """A developmental application."""
+
+    assert audio.is_file(), audio
 
     base = app_videos_path(app)
 
@@ -470,87 +519,197 @@ async def waveform_webms(app: AppInfo) -> int:
     assert sample_rate % fps == 0
 
     config = SvgenConfig(project="guild")
-    variant = "waveform"
 
-    audio = await concatenate_audio(app)
+    tasks = []
 
     suffix = app.config_param("animation_suffix", "", strict=True)
-    output = base.joinpath(f"left.{suffix}")
-    await logo_graphic(
-        output,
-        config,
-        variant,
-        fps,
-        sample_rate // fps,  # one point per column
-        (canvas_width - logo_width) // 2,  # use empty space left from logo
-        compose=waveform_config_left,
-        frame_data=raw_frame_data_meta,
-        strategy=FrameDataStrategy.RAW,
-        audio=audio,
-        dry_run=output.is_file(),
-    )
+    output = base.joinpath(f"left{name_suffix}.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            asyncio.create_task(
+                logo_graphic(
+                    output,
+                    config,
+                    variant,
+                    fps,
+                    sample_rate // fps,  # one point per column
+                    (canvas_width - logo_width)
+                    // 2,  # use empty space left from logo
+                    compose=waveform_config_left,
+                    frame_data=raw_frame_data_meta,
+                    strategy=FrameDataStrategy.RAW,
+                    audio=audio,
+                )
+            )
+        )
 
-    output = base.joinpath(f"right.{suffix}")
-    await logo_graphic(
-        output,
-        config,
-        variant,
-        fps,
-        sample_rate // fps,  # one point per column
-        (canvas_width - logo_width) // 2,  # use empty space left from logo
-        compose=waveform_config_right,
-        frame_data=raw_frame_data_meta,
-        strategy=FrameDataStrategy.RAW,
-        audio=audio,
-        dry_run=output.is_file(),
-    )
-
-    # logo
     filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
-    output = base.joinpath(f"logo.{suffix}")
-    await logo_graphic(
-        output,
-        config,
-        "white",
-        fps,
-        logo_width,
-        logo_width,
-        frame_data=corner_frame_data_meta,
-        audio=audio,
-        filter_depth=filter_depth,
-        dry_run=output.is_file(),
-    )
+    output = base.joinpath(f"left_fft{name_suffix}.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            asyncio.create_task(
+                logo_graphic(
+                    output,
+                    config,
+                    variant,
+                    fps,
+                    min(canvas_width, canvas_height),
+                    min(canvas_width, canvas_height) // 2,
+                    compose=fft_waveform_config_left,
+                    frame_data=raw_frame_data_meta,
+                    strategy=FrameDataStrategy.FFT,
+                    audio=audio,
+                    filter_depth=filter_depth * 3,
+                )
+            )
+        )
 
-    # background
-    output = base.joinpath(f"background.{suffix}")
-    config = SvgenConfig(project="guild_background")
-    variant = "black"
-    await logo_graphic(
-        output,
-        config,
-        variant,
-        fps,
-        canvas_width,
-        canvas_height,
-        compose=animated_background_config,
-        frame_data=background_frame_data_meta,
-        audio=audio,
-        filter_depth=2 * filter_depth,
-        dry_run=output.is_file(),
-    )
-    output = base.joinpath(f"background-vertical.{suffix}")
-    await logo_graphic(
-        output,
-        config,
-        f"{variant}-vertical",
-        fps,
-        canvas_height,
-        canvas_width,
-        compose=animated_background_config,
-        frame_data=background_frame_data_meta,
-        audio=audio,
-        filter_depth=2 * filter_depth,
-        dry_run=output.is_file(),
-    )
+    output = base.joinpath(f"right{name_suffix}.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            asyncio.create_task(
+                logo_graphic(
+                    output,
+                    config,
+                    variant,
+                    fps,
+                    sample_rate // fps,  # one point per column
+                    (canvas_width - logo_width)
+                    // 2,  # use empty space left from logo
+                    compose=waveform_config_right,
+                    frame_data=raw_frame_data_meta,
+                    strategy=FrameDataStrategy.RAW,
+                    audio=audio,
+                )
+            )
+        )
+
+    output = base.joinpath(f"right_fft{name_suffix}.{suffix}")
+    if not output.is_file():
+        tasks.append(
+            asyncio.create_task(
+                logo_graphic(
+                    output,
+                    config,
+                    variant,
+                    fps,
+                    min(canvas_width, canvas_height),
+                    min(canvas_width, canvas_height) // 2,
+                    compose=fft_waveform_config_right,
+                    frame_data=raw_frame_data_meta,
+                    strategy=FrameDataStrategy.FFT,
+                    audio=audio,
+                    filter_depth=filter_depth * 3,
+                )
+            )
+        )
+
+    if logo:
+        output = base.joinpath(f"logo.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        config,
+                        "white",
+                        fps,
+                        logo_width,
+                        logo_width,
+                        frame_data=corner_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                    )
+                )
+            )
+
+    if background:
+        output = base.joinpath(f"background.{suffix}")
+        config = SvgenConfig(project="guild_background")
+        variant = "black"
+        if not output.is_file():
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        config,
+                        variant,
+                        fps,
+                        canvas_width,
+                        canvas_height,
+                        compose=animated_background_config,
+                        frame_data=background_frame_data_meta,
+                        audio=audio,
+                        filter_depth=2 * filter_depth,
+                    )
+                )
+            )
+        output = base.joinpath(f"background-vertical.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                asyncio.create_task(
+                    logo_graphic(
+                        output,
+                        config,
+                        f"{variant}-vertical",
+                        fps,
+                        canvas_height,
+                        canvas_width,
+                        compose=animated_background_config,
+                        frame_data=background_frame_data_meta,
+                        audio=audio,
+                        filter_depth=2 * filter_depth,
+                    )
+                )
+            )
+
+    if tasks:
+        await asyncio.gather(*tasks)
 
     return 0
+
+
+async def waveform_webms_instrumental(app: AppInfo) -> int:
+    """A developmental application."""
+
+    base = app_videos_path(app)
+    suffix = app.config_param("audio_suffix", "", strict=True)
+    return await waveform_webms_audio(
+        app, base.joinpath(f"instrumental.{suffix}")
+    )
+
+
+async def waveform_webms_vocals(app: AppInfo) -> int:
+    """A developmental application."""
+
+    base = app_videos_path(app)
+    suffix = app.config_param("audio_suffix", "", strict=True)
+
+    assert (
+        await waveform_webms_audio(
+            app,
+            base.joinpath(f"instrumental.{suffix}"),
+            variant="waveform-black",
+        )
+        == 0
+    )
+
+    return await waveform_webms_audio(
+        app, base.joinpath(f"vocal_mix.{suffix}"), name_suffix="-vocal_mix"
+    )
+
+
+async def waveform_webms(app: AppInfo) -> int:
+    """A developmental application."""
+
+    if app.config_param("has_vocals", False, strict=True):
+        return await waveform_webms_vocals(app)
+    return await waveform_webms_instrumental(app)
+
+
+async def waveform_webms_dev(app: AppInfo) -> int:
+    """A developmental application."""
+
+    return await waveform_webms_audio(
+        app, await concatenate_audio(app), logo=True, background=True
+    )

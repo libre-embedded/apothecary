@@ -20,6 +20,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
@@ -35,6 +36,7 @@ from apothecary.svgen.symbols.background import (
 from apothecary.video import VIDEO_SUFFIX
 from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S, async_thumbnail, async_upload
+from tasks.album import waveform_webms_audio
 from tasks.publish import (
     DEFAULT_DESCRIPTION,
     DEFAULT_KEYWORDS,
@@ -282,6 +284,12 @@ async def irradiated_base(  # pylint: disable=too-many-locals
         )
         sources.append(source)
 
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
+
         # Add logo.
         source = "logo"
         _, item_id = await film.create_input(
@@ -304,6 +312,12 @@ async def irradiated_base(  # pylint: disable=too-many-locals
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film, scene, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         await film.pause_and_cursor(fps, *sources)
 
@@ -377,6 +391,27 @@ def irradiated_frame_data_meta(
     return frame_data
 
 
+def variant_info(app: AppInfo) -> tuple[str, str]:
+    """Get variant and logo variant for the configured project."""
+
+    if app.config_param("grayscale", False):
+        variant = "black"
+        logo_variant = "white"
+    elif app.config_param("is_cod", False):
+        variant = "blue"  # "red"
+        logo_variant = "red"  # "blue"
+    else:
+        variant = (
+            "yellow"
+            if app.config_param("intro_variant", "", strict=True)
+            == "16x9-circle"
+            else "purple"
+        )
+        logo_variant = "purple" if variant == "yellow" else "yellow"
+
+    return variant, logo_variant
+
+
 async def irradiated_animations(app: AppInfo) -> int:
     """Create animations for irradiated music video."""
 
@@ -396,23 +431,18 @@ async def irradiated_animations(app: AppInfo) -> int:
         "filter_depth": 2 * filter_depth,
         "audio": audio,
     }
-
     if app.config_param("grayscale", False):
-        variant = "black"
-        logo_variant = "white"
         background_kwargs["compose"] = animated_background_config
         background_kwargs["frame_data"] = background_frame_data_meta
-    elif app.config_param("is_cod", False):
-        variant = "blue"  # "red"
-        logo_variant = "red"  # "blue"
-    else:
-        variant = (
-            "yellow"
-            if app.config_param("intro_variant", "", strict=True)
-            == "16x9-circle"
-            else "purple"
+
+    variant, logo_variant = variant_info(app)
+
+    assert (
+        await waveform_webms_audio(
+            app, audio, variant=f"waveform-{logo_variant}"
         )
-        logo_variant = "purple" if variant == "yellow" else "yellow"
+        == 0
+    )
 
     tasks = []
 

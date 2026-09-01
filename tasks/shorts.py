@@ -33,12 +33,15 @@ from apothecary.obs.context import (
     obs_film,
     recording_scope,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
 from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S
+from tasks.music import music_video_backgrounds
 from tasks.obs import handle_inner_transitions
+from tasks.publish import upload_youtube_music, upscale_4k_music
 
 # pylint: disable=too-many-statements, too-many-locals
 
@@ -55,7 +58,7 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
 
         sources = []
 
-        has_vocals = app.config_param("has_vocals", True)
+        has_vocals = app.config_param("has_vocals", True, strict=True)
         suffix = app.config_param("animation_suffix", "", strict=True)
         color = "black" if has_vocals else "white"
         background_color = "white" if has_vocals else "black"
@@ -76,6 +79,12 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             tracks=[],
         )
         sources.append(source)
+
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene, asset_prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
@@ -187,6 +196,22 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film,
+            scene,
+            asset_prefix,
+            suffix,
+            canvas_height,
+            canvas_width,
+            ext_x_offset=(
+                8
+                if is_portrait
+                else 48 + ((canvas_width - center_length) // 4)
+            ),
+        ):
+            sources.append(source)
 
         # Music.
         track = "instrumental.wav"
@@ -315,6 +340,18 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
         )
         sources.append(source)
 
+        # Add ffts.
+        async for source in add_fft_sources(
+            film,
+            scene,
+            asset_prefix,
+            suffix,
+            canvas_height,
+            canvas_width,
+            name_suffix="-vocal_mix",
+        ):
+            sources.append(source)
+
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
         color = "white"
@@ -427,6 +464,23 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
         )
         sources.append(source)
 
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film,
+            scene,
+            asset_prefix,
+            suffix,
+            canvas_height,
+            canvas_width,
+            ext_x_offset=(
+                8
+                if is_portrait
+                else 48 + ((canvas_width - center_length) // 4)
+            ),
+            name_suffix="-vocal_mix",
+        ):
+            sources.append(source)
+
         # Music.
         track = "vocal_mix.wav"
         source = f"{scene} Music"
@@ -521,6 +575,24 @@ async def vocals_short(app: AppInfo) -> int:
 async def vocals_full(app: AppInfo) -> int:
     """Record a YouTube short with OBS."""
     return await vocals_base(app, VideoType.STANDARD)
+
+
+async def produce_track(app: AppInfo) -> int:
+    """Produce a full track."""
+
+    # Animate.
+    assert await music_video_backgrounds(app) == 0
+
+    # Record.
+    assert await instrumental_full(app) == 0
+    assert await instrumental_short(app) == 0
+    if app.config_param("has_vocals", True, strict=True):
+        assert await vocals_full(app) == 0
+        assert await vocals_short(app) == 0
+
+    # Upscale and upload.
+    assert await upscale_4k_music(app) == 0
+    return await upload_youtube_music(app)
 
 
 async def healer_short(

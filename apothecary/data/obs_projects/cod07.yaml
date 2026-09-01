@@ -5,78 +5,51 @@ includes:
   - drum_keywords.yaml
 
 config:
-  videos_subdir: &slug cod08
+  videos_subdir: &slug cod07
   asset_subdir: *slug
 
-  youtube_name: Conductor, We Have a Problem
-  font_scalar: 0.6
+  youtube_name: That's Confirmed
+  # font_scalar: 0.8
   x_offset: -96
 
   youtube_keywords:
-    - Team Deathmatch
-    - Marine SP
+    - Kill Confirmed
     - LW3A1 Frostline
+    - Payback
 
   # not recored yet
   # music: cod01_instrumental
-  game_volume_offset: -0.2
-  record_audio: false
-  # audio_tracks:
-  #   bass: 1.0
-  #   keys: 1.0
+
+  game_volume_offset: -0.1
+  # music_volume: 0.95
 
   # "2025-10-28_19-46-45"
   disable_viewer: true
   clips:
-    - [136, 1959]
-    - [2779, 3297]
-    - [5544, 6326]
-    # - [7345, 7577]
-    - [8611, 9029]
-    - [9693, 10508]  # 9335
-    - [11882, 12551]
-    - [12839, 13235]
-    - [13815, 14247]
-    - [14837, 15620]
-    - [17737, 18216]
-    - [22679, 23845]
-    - [25361, 25974]
-    - [26777, 27744]
-    - [28477, 29208]
+    - [719, 979]
+    - [3102, 7454]
+    - [9599, 11003]
+    - [15429, 15852]
+    - [18003, 19544]
+    - [20352, 21582]
 
 # useful for 'tasks.clips.viewer'
 # port_overrides:
 #   runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
+  # - tasks.thumbnail.cod_thumbnail
   # - tasks.clips.cutter
   # - tasks.clips.combiner
+  # - tasks.clips.durations
   # - tasks.clips.cod_draft
-  # - tasks.thumbnail.cod_thumbnail
-  # - apothecary.math.symmetric_average_test
   # - tasks.clips.cod_sound_check
   # - tasks.clips.cod_music
-  - tasks.clips.cod_final
+  # - tasks.clips.cod_final
   # - tasks.publish.upload_youtube_cod
-  # - tasks.wow.irradiated_full
-  # - tasks.clips.fix_audio
+  - tasks.wow.irradiated_full
 
-commands:
-  - [stepper, "set count 800"]
-  # - [stepper, "set simulate_time true"]
-  # - [toggler, "set period_s 0.016667"]
-  # - [toggler, "set paused false"]
-tasks:
-  - name: toggler
-    factory: StepperToggler
 structs:
-  - name: signal
-    factory: SignalSimulation
-  - name: stepper
-    factory: ToggleStepper
-    config:
-      step_dt_ns: 20833  # 48 kHz
-
   - name: clips
     factory: obs_clips
     config:

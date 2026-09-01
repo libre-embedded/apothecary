@@ -1,99 +1,85 @@
 ---
 includes:
   - base.yaml
-  - dps_intro.yaml
-  - bg_video.yaml
-  - layout_2560.yaml
+  - cod_base.yaml
   - drum_keywords.yaml
 
 config:
-  videos_subdir: &slug levelbg03
+  videos_subdir: &slug cod08
   asset_subdir: *slug
 
-  # note: manually remove intro/outro files when re-configuring duration
-  # intro_duration_s: 2
-  # outro_duration_s: 2
-
-  youtube_name: War Song Gulch
-  # font_scalar: 0.8
+  youtube_name: Conductor, We Have a Problem
+  font_scalar: 0.6
   x_offset: -96
-  y_offset: -48
+
   youtube_keywords:
-    - Sentinel
-    - Survival
-    - Hunter
-    - Warsong Gulch
-    - 10v10
-    - Random Battleground
-    - Druid of the Claw
-    - Feral
-    - Druid
+    - Team Deathmatch
+    - Marine SP
+    - LW3A1 Frostline
 
-  # frame index -> scene name
-  # intro: dps (surv hunter)
-  # outro: healer (feral druid)
-  frame_actions:
-    148: H/D
-    272: Healer Full
-    538: H/D
-    600: Healer Full
-    835: D/H
-    1083: H/D
-    1401: DPS Full
-    1650: D/H
-    1895: DPS Full
-    2670: D/H
-    2920: DPS Full
-    2350: H/D
-    4674: Healer Full
-    5242: D/H
-    5757: H/D
-    6077: D/H
-    6301: DPS Full
-    6649: H/D
-    8092: DPS Full
+  # not recored yet
+  # music: cod01_instrumental
+  game_volume_offset: -0.2
+  record_audio: false
+  # audio_tracks:
+  #   bass: 1.0
+  #   keys: 1.0
 
-  # record_audio: true
-  game_volume_offset: -0.1
-  music: levelbg03_instrumental.wav
-
+  # "2025-10-28_19-46-45"
   disable_viewer: true
   clips:
-    - [1330, 1773]
-    - [2464, 2782]
-    - [3324, 5699]
-    - [6232, 9635]
-    - [25295, 27947]
-    - [33605, 35148]
+    - [136, 1959]
+    - [2779, 3297]
+    - [5544, 6326]
+    # - [7345, 7577]
+    - [8611, 9029]
+    - [9693, 10508]  # 9335
+    - [11882, 12551]
+    - [12839, 13235]
+    - [13815, 14247]
+    - [14837, 15620]
+    - [17737, 18216]
+    - [22679, 23845]
+    - [25361, 25974]
+    - [26777, 27744]
+    - [28477, 29208]
 
 # useful for 'tasks.clips.viewer'
 # port_overrides:
 #   runtimepy_http_server: 8001
 app:
-  # - tasks.thumbnail.wow_thumbnail
-  # clip workflow
   # - tasks.clips.viewer
-  # - tasks.clips.duo_cutter
-  # - tasks.clips.duo_combiner
-  # - tasks.clips.duo_validator
-  # - tasks.audio.generate_all
-  # - apothecary.gak.tasks.compute_action_time
-  # - tasks.obs.build_quad
-  # - tasks.obs.prod
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
-  # - tasks.publish.upload_youtube_wow
-  # - tasks.wow.irradiated_full
-  - tasks.wow.irradiated_upload
+  # - tasks.clips.cutter
+  # - tasks.clips.combiner
+  # - tasks.clips.cod_draft
+  # - tasks.thumbnail.cod_thumbnail
+  # - apothecary.math.symmetric_average_test
+  # - tasks.clips.cod_sound_check
+  # - tasks.clips.cod_music
+  # - tasks.clips.cod_final
+  # - tasks.publish.upload_youtube_cod
+  # - tasks.clips.fix_audio
+  - tasks.wow.irradiated_full
 
+commands:
+  - [stepper, "set count 800"]
+  # - [stepper, "set simulate_time true"]
+  # - [toggler, "set period_s 0.016667"]
+  # - [toggler, "set paused false"]
+tasks:
+  - name: toggler
+    factory: StepperToggler
 structs:
+  - name: signal
+    factory: SignalSimulation
+  - name: stepper
+    factory: ToggleStepper
+    config:
+      step_dt_ns: 20833  # 48 kHz
+
   - name: clips
     factory: obs_clips
     config:
-      video_type: double  # duo footage clipping
       path: [*slug]
       markdown: |
         # Clip Viewer

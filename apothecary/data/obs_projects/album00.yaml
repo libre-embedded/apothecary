@@ -12,9 +12,11 @@ config:
   y_offset: 48
 
 app:
-  - tasks.album.waveform_webms
+  # - tasks.album.fft_waveform_webms
+  # - tasks.album.waveform_webms
   # - tasks.album.query_transform
   # - tasks.album.query_transform
-  - tasks.album.horizontal
+  # - tasks.album.horizontal
+  - tasks.album.vertical
   # need upscale then publish
   # - tasks.album.sample_audio

@@ -14,11 +14,13 @@ from typing import Any, Iterable, Iterator, Optional
 
 # third-party
 import aiofiles
+import numpy as np
 from quasimoto.sampler.frequency import HasFrequencyMixin
 from quasimoto.sampler.notes import Note
 from quasimoto.wave.reader import WaveReader
 from quasimoto.wave.writer import WaveWriter
 from runtimepy.primitives.types.int import Int16
+from scipy.fft import rfft
 from vcorelib.asyncio.cli import run_command
 from vcorelib.logging import LoggerType, log_time
 from vcorelib.math import nano_str, to_nanos
@@ -183,6 +185,98 @@ class FrameDataStrategy(Enum):
     LEFT_RIGHT = auto()
     # for raw sample data, i.e. waveform animations
     RAW = auto()
+    # for raw sample fourier transform data, i.e. waveform animations
+    FFT = auto()
+
+
+BATCH_SIZE = 48000 // 60
+
+
+def fft_48khz_60fps(
+    param: list[int], batch_size: int = BATCH_SIZE
+) -> list[float]:
+    """Frequency domain conversion for canonical audio channel."""
+
+    iterations = []
+    num_samples = len(param)
+    num_batches = num_samples // batch_size
+    hanning = np.hanning(batch_size)
+    for iter_idx in range(num_batches):
+
+        storage = np.zeros(batch_size, dtype=int)
+        start_idx = iter_idx * batch_size
+        for idx in range(min(num_samples, batch_size)):
+            if start_idx + idx < num_samples:
+                storage[idx] = param[start_idx + idx]
+
+        iterations.append(
+            np.abs(
+                rfft(  # pylint: disable=no-member
+                    # assumes 16-bit signed
+                    (storage.astype(np.float64) / 32768) * hanning,
+                    overwrite_x=True,
+                ).real
+            )
+            / num_batches
+        )
+
+    if not iterations:
+        result = np.zeros((batch_size // 2) + 1, dtype=int)
+    elif len(iterations) == 1:
+        result = iterations[0]
+    else:
+        result = np.sum(iterations, axis=0)
+
+    length = len(result)
+    for idx in range(length):
+        result[idx] *= idx / length
+
+    return result  # type: ignore
+
+
+def normalized_fft_data(
+    channel: list[list[int]], filter_depth: int
+) -> list[list[float]]:
+    """Get FFT frame data for one channel."""
+
+    result = [fft_48khz_60fps(x) for x in channel]
+    num_frames = len(result)
+
+    # Ensure uniform bins.
+    num_bins = len(result[0])
+    for idx in range(num_frames):
+        assert len(result[idx]) == num_bins, (idx, len(result[idx]), num_bins)
+
+    # Organize by bin for averaging.
+    by_bin = {
+        idx: symmetric_average(filter_depth, [x[idx] for x in result])
+        for idx in range(num_bins)
+    }
+
+    # Convert back.
+    result = [
+        [by_bin[bin_idx][idx] for bin_idx in range(num_bins)]
+        for idx in range(num_frames)
+    ]
+
+    # Normalize to 1.0 max.
+    max_val = 0.0
+    for frame in result:
+        for point in frame:
+            max_val = max(max_val, point)
+    result = [[x / max_val for x in frame] for frame in result]
+
+    return result
+
+
+def fft_left_right(
+    left: list[list[int]], right: list[list[int]], filter_depth: int
+) -> tuple[list[list[float]], list[list[float]]]:
+    """Get FFT frame data from audio frame data."""
+
+    return normalized_fft_data(left, filter_depth), normalized_fft_data(
+        right, filter_depth
+    )
 
 
 def normalized_left_right(
@@ -250,12 +344,18 @@ async def gen_frame_data(
                         data, filter_depth=filter_depth
                     )
                 else:
-                    assert strategy == FrameDataStrategy.RAW
                     param1 = []
                     param2 = []
                     for left, right in data:
                         param1.append(left)  # type: ignore
                         param2.append(right)  # type: ignore
+
+                    if strategy == FrameDataStrategy.FFT:
+                        param1, param2 = fft_left_right(  # type: ignore
+                            param1,  # type: ignore
+                            param2,  # type: ignore
+                            filter_depth,
+                        )
 
     assert len(param1) == len(param2), (strategy, len(param1), len(param2))
 
@@ -311,6 +411,7 @@ async def logo_graphic(  # pylint: disable=too-many-locals
         num_frames = len(frames)
 
         if dry_run:
+            logger.info("Dry-run only (%d frames).", num_frames)
             return num_frames
 
         tasks: list[asyncio.Task[Optional[bytes]]] = []

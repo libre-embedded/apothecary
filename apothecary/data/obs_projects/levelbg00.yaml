@@ -95,7 +95,11 @@ app:
   # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k
   # - tasks.publish.upload_youtube_wow
-  - tasks.wow.irradiated_full
+  # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_horizontal
+  - tasks.wow.irradiated_vertical
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.irradiated_upload
 
 structs:
   - name: clips

@@ -21,6 +21,7 @@ from apothecary.obs.context import (
     app_windows_common,
     obs_film,
 )
+from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
 from apothecary.svgen.animations import FrameDataGenerator
@@ -36,6 +37,7 @@ from apothecary.svgen.animations.logo import (
 from apothecary.svgen.config import SvgenConfig
 from apothecary.svgen.symbols.background import animated_background_config
 from apothecary.video.measure import count_frames
+from tasks.album import waveform_webms, waveform_webms_audio
 from tasks.audio import get_videos_dir
 
 
@@ -155,7 +157,12 @@ async def two_track_base(  # pylint: disable=too-many-locals
         )
         sources.append(source)
 
-        # needs translation
+        # Add ffts.
+        async for source in add_fft_sources(
+            film, scene_name, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
+
         source = "logo"
         _, item_id = await film.create_input(
             source,
@@ -176,6 +183,12 @@ async def two_track_base(  # pylint: disable=too-many-locals
             lock=True,
         )
         sources.append(source)
+
+        # Add left and right channels.
+        async for source in add_waveform_sources(
+            film, scene_name, prefix, suffix, canvas_height, canvas_width
+        ):
+            sources.append(source)
 
         # add instrumental
         source = instrumental
@@ -311,6 +324,11 @@ async def two_track_animations(app: AppInfo) -> int:
 
     await asyncio.gather(*tasks)
 
+    # Waveform animations.
+    assert (
+        await waveform_webms_audio(app, base.joinpath("instrumental.wav")) == 0
+    )
+
     return 0
 
 
@@ -321,13 +339,15 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
 
     base = app_videos_path(app)
     instrumental = base.joinpath("instrumental.wav")
-    assert instrumental.is_file()
+
+    assert await waveform_webms(app) == 0
 
     filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
     fps = app.config_param("fps", 0, strict=True)
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
+    has_vocals = app.config_param("has_vocals", True)
 
     tasks = []
 
@@ -347,6 +367,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
+                    dry_run=not has_vocals and variant == "white",
                 )
             )
 
@@ -365,6 +386,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=background_frame_data_meta,
                     audio=instrumental,
                     filter_depth=4 * filter_depth,  # can be a bit flashy
+                    dry_run=not has_vocals and variant == "white",
                 )
             )
 
@@ -388,6 +410,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         frame_data=corner_frame_data_meta,
                         audio=audio,
                         filter_depth=3 * filter_depth,
+                        dry_run=not has_vocals and variant == "black",
                     )
                 )
 
@@ -409,6 +432,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         audio=audio,
                         filter_depth=filter_depth,
                         strategy=FrameDataStrategy.LEFT_RIGHT,
+                        dry_run=not has_vocals and variant == "black",
                     )
                 )
             output = base.joinpath(f"{name}-right-{variant}.{suffix}")
@@ -425,6 +449,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                         audio=audio,
                         filter_depth=filter_depth,
                         strategy=FrameDataStrategy.LEFT_RIGHT,
+                        dry_run=not has_vocals and variant == "black",
                     )
                 )
 
@@ -449,6 +474,7 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     frame_data=corner_frame_data_meta,
                     audio=audio,
                     filter_depth=2 * filter_depth,
+                    dry_run=not has_vocals and variant == "black",
                 )
             )
 

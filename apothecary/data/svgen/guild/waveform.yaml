@@ -1,0 +1,33 @@
+---
+variants:
+  - name: waveform-black
+    data: &waveform_base
+      color: black
+      fft_opacity: 0.5
+      wave_opacity: 0.9
+      width: 800  # 48000 // 60
+      height: 474  # (1920 - (1080 * 0.9)) // 2
+  - name: waveform-white
+    data:
+      <<: *waveform_base
+      color: white
+      fft_opacity: 0.25
+      wave_opacity: 0.75
+
+  - name: waveform-purple
+    data:
+      <<: *waveform_base
+      color: purple
+  - name: waveform-yellow
+    data:
+      <<: *waveform_base
+      color: yellow
+
+  - name: waveform-red
+    data:
+      <<: *waveform_base
+      color: red
+  - name: waveform-blue
+    data:
+      <<: *waveform_base
+      color: blue

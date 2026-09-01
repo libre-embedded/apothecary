@@ -1,59 +1,98 @@
 ---
 includes:
   - base.yaml
-  - cod_base.yaml
+  - dps_intro.yaml
+  - bg_video.yaml
+  - layout_2560.yaml
   - drum_keywords.yaml
 
 config:
-  videos_subdir: &slug cod07
+  videos_subdir: &slug levelbg03
   asset_subdir: *slug
 
-  youtube_name: That's Confirmed
+  # note: manually remove intro/outro files when re-configuring duration
+  # intro_duration_s: 2
+  # outro_duration_s: 2
+
+  youtube_name: War Song Gulch
   # font_scalar: 0.8
   x_offset: -96
-
+  y_offset: -48
   youtube_keywords:
-    - Kill Confirmed
-    - LW3A1 Frostline
-    - Payback
+    - Sentinel
+    - Survival
+    - Hunter
+    - Warsong Gulch
+    - 10v10
+    - Random Battleground
+    - Druid of the Claw
+    - Feral
+    - Druid
 
-  # not recored yet
-  # music: cod01_instrumental
+  # frame index -> scene name
+  # intro: dps (surv hunter)
+  # outro: healer (feral druid)
+  frame_actions:
+    148: H/D
+    272: Healer Full
+    538: H/D
+    600: Healer Full
+    835: D/H
+    1083: H/D
+    1401: DPS Full
+    1650: D/H
+    1895: DPS Full
+    2670: D/H
+    2920: DPS Full
+    2350: H/D
+    4674: Healer Full
+    5242: D/H
+    5757: H/D
+    6077: D/H
+    6301: DPS Full
+    6649: H/D
+    8092: DPS Full
 
+  # record_audio: true
   game_volume_offset: -0.1
-  # music_volume: 0.95
+  music: levelbg03_instrumental.wav
 
-  # "2025-10-28_19-46-45"
   disable_viewer: true
   clips:
-    - [719, 979]
-    - [3102, 7454]
-    - [9599, 11003]
-    - [15429, 15852]
-    - [18003, 19544]
-    - [20352, 21582]
+    - [1330, 1773]
+    - [2464, 2782]
+    - [3324, 5699]
+    - [6232, 9635]
+    - [25295, 27947]
+    - [33605, 35148]
 
 # useful for 'tasks.clips.viewer'
 # port_overrides:
 #   runtimepy_http_server: 8001
 app:
+  # - tasks.thumbnail.wow_thumbnail
+  # clip workflow
   # - tasks.clips.viewer
-  # - tasks.thumbnail.cod_thumbnail
-  # - tasks.clips.cutter
-  # - tasks.clips.combiner
-  # - tasks.clips.durations
-  # - tasks.clips.cod_draft
-  # - tasks.clips.cod_sound_check
-  # - tasks.clips.cod_music
-  # - tasks.clips.cod_final
-  # - tasks.publish.upload_youtube_cod
-  # - tasks.wow.irradiated_full
-  - tasks.wow.irradiated_upload
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  # - tasks.clips.duo_validator
+  # - tasks.audio.generate_all
+  # - apothecary.gak.tasks.compute_action_time
+  # - tasks.obs.build_quad
+  # - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
+  - tasks.wow.irradiated_full
 
 structs:
   - name: clips
     factory: obs_clips
     config:
+      video_type: double  # duo footage clipping
       path: [*slug]
       markdown: |
         # Clip Viewer

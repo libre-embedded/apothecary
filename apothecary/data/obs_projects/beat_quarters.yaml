@@ -1,0 +1,14 @@
+---
+includes:
+  - only_drums.yaml
+
+config:
+  videos_subdir: &slug we_shall_beat_to_quarters
+  asset_subdir: *slug
+
+  # font_scalar: 0.8
+  x_offset: -96
+  youtube_name: Beat to Quarters
+
+app:
+  - tasks.wow.irradiated_full

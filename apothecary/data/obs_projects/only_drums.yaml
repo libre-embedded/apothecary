@@ -6,3 +6,4 @@ includes:
 config:
   grayscale: true
   youtube_name_suffix: ""
+  has_vocals: false

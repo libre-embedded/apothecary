@@ -36,10 +36,4 @@ config:
 # use 'proj' target
 app:
   # - tasks.obs.record_song
-  # - tasks.music.music_video_backgrounds
-  # - tasks.shorts.instrumental_full
-  # - tasks.shorts.instrumental_short
-  # - tasks.shorts.vocals_full
-  # - tasks.shorts.vocals_short
-  # - tasks.publish.upscale_4k_music
-  - tasks.publish.upload_youtube_music
+  - tasks.shorts.produce_track
