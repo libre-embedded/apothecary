@@ -4,3 +4,4 @@ config:
 
   fg_variant: purple
   bg_variant: yellow
+  do_vertical: false

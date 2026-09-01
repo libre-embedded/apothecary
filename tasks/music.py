@@ -35,10 +35,14 @@ from apothecary.svgen.animations.logo import (
     right_frame_data_meta,
 )
 from apothecary.svgen.config import SvgenConfig
-from apothecary.svgen.symbols.background import animated_background_config
+from apothecary.svgen.symbols.background import (
+    animated_background_config,
+    animated_background_monochrome_config,
+)
 from apothecary.video.measure import count_frames
 from tasks.album import waveform_webms, waveform_webms_audio
 from tasks.audio import get_videos_dir
+from tasks.wow import irradiated_frame_data_meta
 
 
 async def math_dev(app: AppInfo) -> int:
@@ -354,6 +358,17 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
     # Background videos.
     fg_variant = app.config_param("fg_variant", "white")
     bg_variant = app.config_param("bg_variant", "black")
+
+    background_kwargs: dict[str, Any] = {
+        "compose": animated_background_monochrome_config,
+        "frame_data": irradiated_frame_data_meta,
+        "filter_depth": 4 * filter_depth,
+        "audio": instrumental,
+    }
+    if fg_variant == "white" or bg_variant == "white":
+        background_kwargs["compose"] = animated_background_config
+        background_kwargs["frame_data"] = background_frame_data_meta
+
     for variant in [fg_variant, bg_variant]:
         output = base.joinpath(f"background-{variant}.{suffix}")
         if not output.is_file():
@@ -365,17 +380,14 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     fps,
                     width,
                     height,
-                    compose=animated_background_config,
-                    frame_data=background_frame_data_meta,
-                    audio=instrumental,
-                    filter_depth=4 * filter_depth,  # can be a bit flashy
                     dry_run=not has_vocals and variant == fg_variant,
+                    **background_kwargs,
                 )
             )
 
         # For shorts.
         output = base.joinpath(f"background-{variant}-vertical.{suffix}")
-        if not output.is_file():
+        if not output.is_file() and app.config_param("do_vertical", True):
             tasks.append(
                 logo_graphic(
                     output,
@@ -384,11 +396,8 @@ async def music_video_backgrounds(  # pylint: disable=too-many-locals
                     fps,
                     height,
                     width,
-                    compose=animated_background_config,
-                    frame_data=background_frame_data_meta,
-                    audio=instrumental,
-                    filter_depth=4 * filter_depth,  # can be a bit flashy
                     dry_run=not has_vocals and variant == fg_variant,
+                    **background_kwargs,
                 )
             )
 
