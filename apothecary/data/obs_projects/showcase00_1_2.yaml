@@ -6,6 +6,11 @@ config:
   videos_subdir: &slug lap1_2
   asset_subdir: *slug
 
+  youtube_name: Flight of the Bumblebee - Drumline
+  # font_scalar: 0.8
+  # x_offset: -96
+  # y_offset: -48
+
   # frame index -> scene name (H/D, D/H, Healer Full, DPS Full)
   # intro: dps (amber, surv)
   # outro: healer (vaughn, dev)
@@ -20,6 +25,7 @@ config:
   # note: manually remove intro/outro files when re-configuring duration
   # intro_duration_s: 2
   # outro_duration_s: 2
+  disable_viewer: true
   clips:
     - [588, 2944]
 

@@ -31,17 +31,22 @@ port_overrides:
   runtimepy_http_server: 8001
 
 config:
-  disable_viewer: true
-  do_vertical: false
+  youtube_name_prefix: "Arena Anthems // "
+  youtube_keywords: []
 
-# - apothecary.gak.tasks.compute_action_time
 app:
   # - tasks.clips.viewer
   # - tasks.clips.duo_cutter
   # - tasks.clips.duo_combiner
-  - tasks.audio.generate_all
-  # - tasks.obs.prod
-  - tasks.obs.build_quad
+  # - tasks.audio.generate_all
+  # - tasks.obs.build_quad
+  # configure thumbnail
+  - tasks.thumbnail.wow_thumbnail
+  # configure scene transitions
   # - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow

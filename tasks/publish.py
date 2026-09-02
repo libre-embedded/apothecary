@@ -301,7 +301,9 @@ async def upload_youtube_music(app: AppInfo) -> int:
 
     cuts = app_videos_path(app).joinpath("cuts")
 
-    base = app.config_param("youtube_name", "", strict=True)
+    base = app.config_param("youtube_name_prefix", "") + app.config_param(
+        "youtube_name", "", strict=True
+    )
     desc = app.config_param("youtube_description", DEFAULT_DESCRIPTION)
     has_vocals = app.config_param("has_vocals", True)
 
