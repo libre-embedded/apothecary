@@ -7,9 +7,7 @@ config:
   asset_subdir: *slug
 
   youtube_name: Six Degrees Outro
-  # font_scalar: 0.8
-  # x_offset: -96
-  # y_offset: -48
+  font_scalar: 0.8
 
   disable_viewer: true
   clips:

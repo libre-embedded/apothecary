@@ -25,18 +25,17 @@ includes:
   # - showcase00_1_6.yaml  # Y-P (outlaw boomkin)
 
 # useful for 'tasks.clips.viewer'
-port_overrides:
-  runtimepy_http_server: 8001
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
   # - tasks.clips.viewer
   # - tasks.clips.duo_cutter
   # - tasks.clips.duo_combiner
-  - tasks.audio.generate_all
-  # fix health bar crops (need borders for positioning configs)
-  # - tasks.obs.setup_scenes
-  # - tasks.obs.build_quad
+  # - tasks.audio.generate_all
   # configure thumbnail
   # - tasks.thumbnail.wow_thumbnail
+  # quad
+  - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]

@@ -195,11 +195,11 @@ CROP_KWARGS: dict[int, dict[str, Any]] = {
         "cropTop": 870,
         "cropBottom": 147,
     },
-    3440: {  # need to check each class with secondary resource, needs y offset
-        "cropLeft": 114,
-        "cropRight": 1563,
+    3440: {
+        "cropLeft": 125,
+        "cropRight": 1569,
         "cropTop": 791,
-        "cropBottom": 174,
+        "cropBottom": 230,
     },
 }
 

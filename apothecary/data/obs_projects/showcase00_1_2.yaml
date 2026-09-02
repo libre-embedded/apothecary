@@ -6,10 +6,9 @@ config:
   videos_subdir: &slug lap1_2
   asset_subdir: *slug
 
-  youtube_name: Flight of the Bumblebee (Drumline)
-  # font_scalar: 0.8
-  # x_offset: -96
-  # y_offset: -48
+  youtube_name: Flight of the Bumblebee
+  font_scalar: 0.75
+  x_offset: -96
 
   # frame index -> scene name (H/D, D/H, Healer Full, DPS Full)
   # intro: dps (amber, surv)
