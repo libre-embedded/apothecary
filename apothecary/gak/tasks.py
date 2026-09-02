@@ -38,9 +38,13 @@ async def generate_intro_outro(app: AppInfo) -> tuple[int, int]:
     variants = [
         ("16x9-circle", canvas_width, canvas_height),
         ("16x9-circle-yellow", canvas_width, canvas_height),
-        ("8x9-circle", canvas_width // 2, canvas_height),
-        ("8x9-circle-yellow", canvas_width // 2, canvas_height),
     ]
+    if app.config_param("do_vertical", True):
+        variants.append(("8x9-circle", canvas_width // 2, canvas_height))
+        variants.append(
+            ("8x9-circle-yellow", canvas_width // 2, canvas_height)
+        )
+
     intro_tasks = []
     outro_tasks = []
     for variant, width, height in variants:

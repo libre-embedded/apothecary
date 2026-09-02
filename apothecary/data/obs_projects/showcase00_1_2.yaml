@@ -11,18 +11,17 @@ config:
   # outro: healer (vaughn, dev)
   frame_actions: {}
 
-  clips:
-    - [588, 2944]
+  # record_audio: true
+  # game_volume_offset: -0.1
+
+  # music: flight of the bumblebee from drumline
+  # music_volume: 0.5
 
   # note: manually remove intro/outro files when re-configuring duration
   # intro_duration_s: 2
   # outro_duration_s: 2
-
-  # record_audio: true
-  game_volume_offset: -0.1
-
-  # music: vid06.wav
-  music_volume: 0.5
+  clips:
+    - [588, 2944]
 
 structs:
   - name: clips

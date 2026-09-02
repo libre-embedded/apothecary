@@ -8,7 +8,6 @@ config:
 
   fg_variant: purple
   bg_variant: yellow
-  do_vertical: false
 
   record_audio: false
   has_vocals: false

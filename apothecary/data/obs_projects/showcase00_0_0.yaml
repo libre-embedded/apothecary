@@ -1,3 +1,9 @@
 ---
 includes:
   - dps_intro.yaml
+
+config:
+  videos_subdir: &slug lap0_0
+  asset_subdir: *slug
+
+  # music: doomtree little mercy

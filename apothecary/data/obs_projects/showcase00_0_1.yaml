@@ -1,3 +1,9 @@
 ---
 includes:
   - healer_intro.yaml
+
+config:
+  videos_subdir: &slug lap0_1
+  asset_subdir: *slug
+
+  # music: microphone mathematics remix

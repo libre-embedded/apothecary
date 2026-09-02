@@ -36,9 +36,11 @@ def border_frame_data_meta(
     def frame_data(balance: float, volume: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
 
+        scalar = 0.75
+
         return {
-            "opacity": ((volume - 0.5) / 2) + 0.5,
-            "gradient_magnitude": balance / 2,
+            "opacity": ((volume - 0.5) * scalar) + 0.5,
+            "gradient_magnitude": balance * scalar,
         }
 
     return frame_data

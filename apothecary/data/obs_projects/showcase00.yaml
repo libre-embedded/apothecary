@@ -32,11 +32,14 @@ port_overrides:
 
 config:
   disable_viewer: true
+  do_vertical: false
+
 app:
   # - tasks.clips.viewer
   # - tasks.clips.duo_cutter
   # - tasks.clips.duo_combiner
   - tasks.audio.generate_all
+  - tasks.obs.prod
   # audit animations
   # - apothecary.gak.tasks.compute_action_time
   # - tasks.obs.build_quad
