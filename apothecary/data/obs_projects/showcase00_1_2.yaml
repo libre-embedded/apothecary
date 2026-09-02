@@ -6,7 +6,7 @@ config:
   videos_subdir: &slug lap1_2
   asset_subdir: *slug
 
-  youtube_name: Flight of the Bumblebee - Drumline
+  youtube_name: Flight of the Bumblebee (Drumline)
   # font_scalar: 0.8
   # x_offset: -96
   # y_offset: -48
