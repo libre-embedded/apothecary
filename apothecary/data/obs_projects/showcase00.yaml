@@ -9,8 +9,8 @@ includes:
   # - layout_3440.yaml (based on layout_2560.yaml)
   #
   # Y-P(dps) if !(n%2) else P-Y(healer)
-  - showcase00_0_0.yaml  # Y-P (arcane feral)
-  # - showcase00_0_1.yaml  # P-Y (ele unholy)
+  # - showcase00_0_0.yaml  # Y-P (arcane feral, needs transitions)
+  - showcase00_0_1.yaml  # P-Y (ele unholy)
   # - showcase00_0_2.yaml  # Y-P (dev surv)
   # - showcase00_0_3.yaml  # P-Y (arms ret)
   # - showcase00_0_4.yaml  # Y-P (ww destro)
@@ -28,11 +28,12 @@ includes:
 # port_overrides:
 #   runtimepy_http_server: 8001
 app:
-  # - tasks.clips.viewer
-  # - tasks.clips.duo_cutter
-  # - tasks.clips.duo_combiner
   # configure thumbnail
   # - tasks.thumbnail.wow_thumbnail
+  # configure main clip
+  # - tasks.clips.viewer
+  - tasks.clips.duo_cutter
+  - tasks.clips.duo_combiner
   # quad
   - tasks.audio.generate_all
   - tasks.obs.build_quad
