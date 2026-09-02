@@ -1,38 +1,45 @@
 ---
+# amber == dps1_full (yellow)
+# vaughn == healer1_full (purple)
 includes:
   - base.yaml
-  - showcase_base.yaml
+  #
+  # complete:
+  # - showcase00_music.yaml
+  #
+  # need to implement:
+  # - layout_3440.yaml (based on layout_2560.yaml)
+  #
+  # Y-P(dps) if !(n%2) else P-Y(healer)
+  # - showcase00_0_0.yaml  # Y-P (arcane feral)
+  # - showcase00_0_1.yaml  # P-Y (ele unholy)
+  # - showcase00_0_2.yaml  # Y-P (dev surv)
+  # - showcase00_0_3.yaml  # P-Y (arms ret)
+  # - showcase00_0_4.yaml  # Y-P (ww destro)
+  # - showcase00_0_5.yaml  # P-Y (dh sp)
+  # - showcase00_0_6.yaml  # Y-P (outlaw boomkin)
+  # - showcase00_1_0.yaml  # Y-P (arcane feral)
+  # - showcase00_1_1.yaml  # P-Y (ele unholy)
+  - showcase00_1_2.yaml  # Y-P (dev surv, shortest game)
+  # - showcase00_1_3.yaml  # P-Y (arms ret)
+  # - showcase00_1_4.yaml  # Y-P (ww destro)
+  # - showcase00_1_5.yaml  # P-Y (dh sp)
+  # - showcase00_1_6.yaml  # Y-P (outlaw boomkin)
+
+# useful for 'tasks.clips.viewer'
+port_overrides:
+  runtimepy_http_server: 8001
 
 config:
-  videos_subdir: &slug levelbg03  # amber003
-  asset_subdir: *slug
-
-  has_vocals: false
-  tracks:
-    - instrumental
-
+  disable_viewer: true
 app:
-  # amber003
-  # - tasks.music.music_video_backgrounds
-  # - tasks.shorts.instrumental_full
-  #
-  # need to assign healer1/dps1 videos
-  # lap0_0 Y-P (arcane feral)
-  # lap0_1 P-Y (ele unholy)
-  # lap0_2 Y-P (dev surv)
-  # lap0_3 P-Y (arms ret)
-  # lap0_4 Y-P (ww destro)
-  # lap0_5 P-Y (dh sp)
-  # lap0_6 Y-P (outlaw boomkin)
-  #
-  # levelbg03, needs configurable intro
-  # - tasks.wow.irradiated_animations
-  - tasks.wow.irradiated_horizontal
-  #
-  # lap1_0 Y-P (arcane feral)
-  # lap1_1 P-Y (ele unholy)
-  # lap1_2 Y-P (dev surv)
-  # lap1_3 P-Y (arms ret)
-  # lap1_4 Y-P (ww destro)
-  # lap1_5 P-Y (dh sp)
-  # lap1_6 Y-P (outlaw boomkin)
+  # - tasks.clips.viewer
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  - tasks.audio.generate_all
+  # audit animations
+  # - apothecary.gak.tasks.compute_action_time
+  # - tasks.obs.build_quad
+  # - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - tasks.obs.prod

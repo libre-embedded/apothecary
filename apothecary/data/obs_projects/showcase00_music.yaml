@@ -1,0 +1,23 @@
+---
+config:
+  videos_subdir: &slug levelbg03  # amber003
+  asset_subdir: *slug
+
+  intro_variant: 16x9-circle
+  outro_variant: 16x9-circle-yellow
+
+  fg_variant: purple
+  bg_variant: yellow
+  do_vertical: false
+
+  record_audio: false
+  has_vocals: false
+  tracks:
+    - instrumental
+app:
+  # amber003
+  # - tasks.music.music_video_backgrounds
+  # - tasks.shorts.instrumental_full
+  # levelbg03
+  # - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_horizontal

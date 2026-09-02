@@ -466,12 +466,17 @@ async def combine_clips(
     """Combine clips."""
 
     base = app_videos_path(app)
-    recordings = list(base.joinpath(recordings_dir).iterdir())
-    assert len(recordings) == len(app.config_param("clips", [], strict=True))
 
     video_suffix = "avi"
     output = base.joinpath(f"{output_name}.{video_suffix}")
     if output.is_file():
+        return
+
+    recordings = list(base.joinpath(recordings_dir).iterdir())
+    assert len(recordings) == len(app.config_param("clips", [], strict=True))
+
+    if len(recordings) == 1:
+        recordings[0].rename(output)
         return
 
     # Create concatenated video if necessary.
