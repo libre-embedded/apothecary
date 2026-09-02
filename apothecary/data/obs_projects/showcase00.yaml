@@ -1,8 +1,6 @@
 ---
-# amber == dps1_full (yellow)
-# vaughn == healer1_full (purple)
 includes:
-  - base.yaml
+  - showcase_base.yaml
   #
   # complete:
   # - showcase00_music.yaml
@@ -29,17 +27,13 @@ includes:
 # useful for 'tasks.clips.viewer'
 port_overrides:
   runtimepy_http_server: 8001
-
-config:
-  youtube_name_prefix: "Arena Anthems // "
-  youtube_keywords: []
-
 app:
   # - tasks.clips.viewer
-  - tasks.clips.duo_cutter
-  - tasks.clips.duo_combiner
-  # fix health bar crops, (use 'prod' w/ dry run?)
-  # - tasks.audio.generate_all
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  - tasks.audio.generate_all
+  # fix health bar crops (need borders for positioning configs)
+  # - tasks.obs.setup_scenes
   # - tasks.obs.build_quad
   # configure thumbnail
   # - tasks.thumbnail.wow_thumbnail

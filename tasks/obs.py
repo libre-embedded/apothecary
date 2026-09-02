@@ -9,7 +9,7 @@ blob/master/docs/generated/protocol.md#enums
 
 # built-in
 import asyncio
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, suppress
 from typing import Any, Iterator, NamedTuple
 
 # third-party
@@ -952,16 +952,25 @@ async def setup_scenes(app: AppInfo) -> int:  # pylint: disable=too-many-locals
                 )
             )
 
-        # Set scene order and create transitions.
-        scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
-        transitions = []
-        fps = app.config_param("fps", 0, strict=True)
-        for _ in range(2):
-            for scene in scenes:
-                transitions.append(sleep_frames(12 * fps)[1])
-                transitions.append(set_scene(scene)[1])
+        await asyncio.sleep(6)
+        await film.pause_and_cursor(60, *sources)
+        await asyncio.sleep(6)
+        await film.conn.batch(
+            *(build_media_input_action(PLAY, name=x)[1] for x in sources)
+        )
 
-        await film.record(sources, scenes[-1], transitions, 16 * fps, fps)
+        with suppress(KeyboardInterrupt):
+            await asyncio.sleep(5 * 60)
+
+        # Set scene order and create transitions.
+        # scenes = ["DPS Full", "D/H", "Healer Full", "H/D"]
+        # transitions = []
+        # fps = app.config_param("fps", 0, strict=True)
+        # for _ in range(2):
+        #     for scene in scenes:
+        #         transitions.append(sleep_frames(12 * fps)[1])
+        #         transitions.append(set_scene(scene)[1])
+        # await film.record(sources, scenes[-1], transitions, 16 * fps, fps)
 
     return 0
 

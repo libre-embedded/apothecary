@@ -1,0 +1,7 @@
+---
+config:
+  layout_width: &layout_width 3440
+  scene_setup_kwargs:
+    "H/D": &kwargs
+      layout_width: *layout_width
+    "D/H": *kwargs

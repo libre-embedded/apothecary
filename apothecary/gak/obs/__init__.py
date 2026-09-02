@@ -182,18 +182,24 @@ async def setup_dps_scene(
 
 DEFAULT_LAYOUT_WIDTH = 5120
 CROP_KWARGS: dict[int, dict[str, Any]] = {
-    DEFAULT_LAYOUT_WIDTH: {
+    DEFAULT_LAYOUT_WIDTH: {  # needs updating
         "cropLeft": 130,
         "cropRight": 1570,
         "cropTop": 876,
         "cropBottom": 152,
     },
     DEFAULT_LAYOUT_WIDTH
-    // 2: {
+    // 2: {  # needs updating
         "cropLeft": 160,
         "cropRight": 1506,
         "cropTop": 870,
         "cropBottom": 147,
+    },
+    3440: {  # need to check each class with secondary resource, needs y offset
+        "cropLeft": 114,
+        "cropRight": 1563,
+        "cropTop": 791,
+        "cropBottom": 174,
     },
 }
 
