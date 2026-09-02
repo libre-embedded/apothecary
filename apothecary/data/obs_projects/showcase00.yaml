@@ -9,7 +9,7 @@ includes:
   # - layout_3440.yaml (based on layout_2560.yaml)
   #
   # Y-P(dps) if !(n%2) else P-Y(healer)
-  # - showcase00_0_0.yaml  # Y-P (arcane feral)
+  - showcase00_0_0.yaml  # Y-P (arcane feral)
   # - showcase00_0_1.yaml  # P-Y (ele unholy)
   # - showcase00_0_2.yaml  # Y-P (dev surv)
   # - showcase00_0_3.yaml  # P-Y (arms ret)
@@ -20,7 +20,7 @@ includes:
   # - showcase00_1_1.yaml  # P-Y (ele unholy)
   # - showcase00_1_2.yaml  # Y-P (dev surv, shortest game, needs transitions)
   # - showcase00_1_3.yaml  # P-Y (arms ret)
-  - showcase00_1_4.yaml  # Y-P (ww destro)
+  # - showcase00_1_4.yaml  # Y-P (ww destro, needs transitions)
   # - showcase00_1_5.yaml  # P-Y (dh sp)
   # - showcase00_1_6.yaml  # Y-P (outlaw boomkin)
 
@@ -31,10 +31,10 @@ app:
   # - tasks.clips.viewer
   # - tasks.clips.duo_cutter
   # - tasks.clips.duo_combiner
-  # - tasks.audio.generate_all
   # configure thumbnail
   # - tasks.thumbnail.wow_thumbnail
   # quad
+  - tasks.audio.generate_all
   - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod

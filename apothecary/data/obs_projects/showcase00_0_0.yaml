@@ -6,4 +6,85 @@ config:
   videos_subdir: &slug lap0_0
   asset_subdir: *slug
 
-  # music: doomtree little mercy
+  youtube_name: Little Mercy
+  x_offset: -32
+  y_offset: -16
+
+  disable_viewer: true
+  clips:
+    - [1081, 15988]
+
+structs:
+  - name: clips
+    factory: obs_clips
+    config:
+      video_type: double  # duo footage clipping
+      path: [*slug]
+      markdown: |
+        # Clip Viewer
+
+        For workflows that require gathering sub clips.
+      buttons:
+        - key: &key clips
+          icon: play
+          text: Toggle
+          variant: success
+          payload:
+            toggle: true
+        - key: *key
+          icon: rewind
+          text: Decrement
+          variant: primary
+          payload:
+            decrement: true
+        - key: *key
+          icon: fast-forward
+          text: Increment
+          variant: primary
+          payload:
+            increment: true
+        - key: *key
+          icon: skip-backward
+          text: Previous
+          variant: secondary
+          payload:
+            previous: true
+        - key: *key
+          icon: skip-forward
+          text: Next
+          variant: secondary
+          payload:
+            next: true
+        - key: *key
+          icon: arrow-repeat
+          text: Reset
+          variant: warning
+          payload:
+            reset: true
+        - key: *key
+          icon: clock-history
+          text: Count
+          variant: success
+          payload:
+            count: true
+        - key: *key
+          icon: skip-start
+          text: Start
+          variant: primary
+          payload:
+            count: true
+            goto_start: true
+        - key: *key
+          icon: skip-end
+          text: End
+          variant: primary
+          payload:
+            count: true
+            goto_end: true
+
+        - key: app
+          icon: x-octagon
+          text: Exit
+          variant: danger
+          payload:
+            exit: true

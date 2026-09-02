@@ -456,7 +456,11 @@ class ObsClips(RuntimeStruct):
         )
         if self.kind is VideoType.DOUBLE:
             await self.film.set_transform(
-                item_id, scene=SCENE, positionX=x_offset // 2, lock=True
+                item_id,
+                scene=SCENE,
+                positionX=x_offset // 2,
+                positionY=-82,
+                lock=True,
             )
         self.sources.append(source)
 
