@@ -10,7 +10,7 @@ from svgen.attribute.viewbox import ViewBox
 from svgen.element import Element
 
 # internal
-from apothecary.audio.sample import FrameDataGenerator
+from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.symbols.border import gradient_border
 
 
@@ -36,11 +36,9 @@ def border_frame_data_meta(
     def frame_data(balance: float, volume: float) -> dict[str, Any]:
         """Balance and volume in 0.0-1.0 domain."""
 
-        scalar = 0.75
-
         return {
-            "opacity": ((volume - 0.5) * scalar) + 0.5,
-            "gradient_magnitude": balance * scalar,
+            "opacity": volume,  # ((volume - 0.5) / 2) + 0.5,
+            "gradient_magnitude": balance / 2,
         }
 
     return frame_data

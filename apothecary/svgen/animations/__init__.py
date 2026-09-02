@@ -229,7 +229,7 @@ def default_frame_data_meta(
         return {
             "offset": 180 * balance,
             "scale": volume_scalar,
-            "opacity": volume_scalar,
+            "opacity": volume,  # volume_scalar
             "gradient_magnitude": volume / 2,
             "translation": {
                 # this assumes canvas width and aspect ratio
