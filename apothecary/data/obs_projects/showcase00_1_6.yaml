@@ -10,9 +10,9 @@ config:
   font_scalar: 0.76
   x_offset: -104
 
-  # disable_viewer: true
+  disable_viewer: true
   clips:
-    - [0, 1]
+    - [658, 9912]
 
 structs:
   - name: clips

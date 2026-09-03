@@ -11,9 +11,9 @@ config:
   x_offset: -96
   y_offset: 24
 
-  # disable_viewer: true
+  disable_viewer: true
   clips:
-    - [0, 1]
+    - [650, 4149]
 
 structs:
   - name: clips

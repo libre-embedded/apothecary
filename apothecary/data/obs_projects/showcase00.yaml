@@ -15,7 +15,7 @@ includes:
   # - showcase00_0_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_0_4.yaml  # Y-P (ww destro, needs transitions)
   # - showcase00_0_5.yaml  # P-Y (dh sp, needs transitions)
-  # - showcase00_0_6.yaml  # Y-P (outlaw boomkin)
+  # - showcase00_0_6.yaml  # Y-P (outlaw boomkin, needs transitions)
   - showcase00_1_0.yaml  # Y-P (arcane feral)
   # - showcase00_1_1.yaml  # P-Y (ele unholy)
   # - showcase00_1_2.yaml  # Y-P (dev surv, shortest game, needs transitions)
@@ -25,18 +25,18 @@ includes:
   # - showcase00_1_6.yaml  # Y-P (outlaw boomkin)
 
 # useful for 'tasks.clips.viewer'
-port_overrides:
-  runtimepy_http_server: 8001
+# port_overrides:
+#   runtimepy_http_server: 8001
 app:
   # configure thumbnail
   # - tasks.thumbnail.wow_thumbnail
   # configure main clip
-  - tasks.clips.viewer
+  # - tasks.clips.viewer
   # quad
-  # - tasks.clips.duo_cutter
-  # - tasks.clips.duo_combiner
-  # - tasks.audio.generate_all
-  # - tasks.obs.build_quad
+  - tasks.clips.duo_cutter
+  - tasks.clips.duo_combiner
+  - tasks.audio.generate_all
+  - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
