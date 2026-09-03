@@ -1,0 +1,9 @@
+---
+includes:
+  - healer_intro.yaml
+
+config:
+  videos_subdir: &slug lap1_1
+  asset_subdir: *slug
+
+  youtube_name: Love's Like Drumming

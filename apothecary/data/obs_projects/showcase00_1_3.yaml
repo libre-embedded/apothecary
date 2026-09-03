@@ -1,0 +1,9 @@
+---
+includes:
+  - healer_intro.yaml
+
+config:
+  videos_subdir: &slug lap1_3
+  asset_subdir: *slug
+
+  youtube_name: 14,400 Minutes

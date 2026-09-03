@@ -1,0 +1,9 @@
+---
+includes:
+  - dps_intro.yaml
+
+config:
+  videos_subdir: &slug lap1_6
+  asset_subdir: *slug
+
+  youtube_name: Survival Of The Littest
