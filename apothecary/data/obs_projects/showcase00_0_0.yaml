@@ -14,6 +14,41 @@ config:
   clips:
     - [1081, 15988]
 
+  # intro: feral (DPS Full)
+  frame_actions:
+    261: H/D
+    471: Healer Full
+    801: D/H
+    1441: Healer Full
+    2283: H/D
+    2686: Healer Full
+    3631: D/H
+    4173: Healer Full
+    4383: H/D
+    4692: Healer Full
+    4909: H/D
+    5319: D/H
+    5493: DPS Full
+    6038: H/D
+    6254: D/H
+    6977: H/D
+    7305: Healer Full
+    7899: D/H
+    8253: DPS Full
+    8773: H/D
+    9536: Healer Full
+    9960: H/D
+    10050: D/H
+    10395: H/D
+    10542: Healer Full
+    11589: D/H
+    1172: H/D
+    12179: D/H
+    12302: DPS Full
+    12889: Healer Full
+    13856: H/D
+    14305: DPS Full
+
 structs:
   - name: clips
     factory: obs_clips
