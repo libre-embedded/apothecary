@@ -18,5 +18,5 @@ app:
   # - tasks.music.music_video_backgrounds
   # - tasks.shorts.instrumental_full
   # levelbg03
-  # - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_animations
   - tasks.wow.irradiated_horizontal

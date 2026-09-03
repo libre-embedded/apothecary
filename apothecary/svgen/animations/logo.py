@@ -51,7 +51,7 @@ def corner_frame_data_meta(
         return {
             "offset": 180 * balance,
             "scale": 0.5 + (volume / 2),
-            "opacity": (2 / 3) + (volume / 3),
+            "opacity": volume,  # (2 / 3) + (volume / 3)
             "gradient_magnitude": volume,
             "translation": {
                 # this assumes canvas width and aspect ratio
@@ -103,7 +103,7 @@ def music_frame_data_meta(
         return {
             "offset": 180 * balance,
             "scale": volume_scalar,
-            "opacity": volume_scalar,
+            "opacity": volume,  # volume_scalar
             # only change from default
             "gradient_magnitude": volume,
             "translation": {
@@ -131,7 +131,7 @@ def mono_logo_data(
 
     return {
         "scale": scalar,
-        "opacity": scalar,
+        "opacity": param,  # scalar
         "gradient_magnitude": param,
         "translation": {
             # this assumes canvas width and aspect ratio

@@ -73,7 +73,7 @@ def music_video_mono_logo_data(
 
     return {
         "scale": 0.5 + (param / 2),
-        "opacity": (2 / 3) + (param / 3),
+        "opacity": param,  # (2 / 3) + (param / 3)
         "gradient_magnitude": param,
         "translation": {
             # this assumes canvas width and aspect ratio
