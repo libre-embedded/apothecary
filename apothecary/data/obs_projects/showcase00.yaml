@@ -5,9 +5,9 @@ includes:
   # complete:
   # - showcase00_music.yaml
   #
-  # - showcase00_0_0.yaml  # needs music
-  # - showcase00_0_1.yaml  # P-Y (ele unholy, needs transitions)
-  # - showcase00_0_2.yaml  # Y-P (dev surv, needs transitions)
+  - showcase00_0_0.yaml  # needs music
+  # - showcase00_0_1.yaml  # needs transitions
+  # - showcase00_0_2.yaml  # needs transitions
   # - showcase00_0_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_0_4.yaml  # Y-P (ww destro, needs transitions)
   # - showcase00_0_5.yaml  # P-Y (dh sp, needs transitions)
@@ -17,8 +17,8 @@ includes:
   # - showcase00_1_2.yaml  # Y-P (dev surv, needs transitions)
   # - showcase00_1_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_1_4.yaml  # Y-P (ww destro, needs transitions)
-  - showcase00_1_5.yaml  # P-Y (dh sp)
-  # - showcase00_1_6.yaml  # Y-P (outlaw boomkin)
+  # - showcase00_1_5.yaml  # P-Y (dh sp, needs transitions)
+  # - showcase00_1_6.yaml  # Y-P (outlaw boomkin, needs transitions)
 
 # useful for 'tasks.clips.viewer'
 # port_overrides:
@@ -29,12 +29,12 @@ app:
   # configure main clip
   # - tasks.clips.viewer
   # quad
-  - tasks.clips.duo_cutter
-  - tasks.clips.duo_combiner
-  - tasks.audio.generate_all
-  - tasks.obs.build_quad
+  # - tasks.clips.duo_cutter
+  # - tasks.clips.duo_combiner
+  # - tasks.audio.generate_all
+  # - tasks.obs.build_quad
   # configure scene transitions
-  # - tasks.obs.prod
+  - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
