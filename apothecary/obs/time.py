@@ -140,17 +140,21 @@ class ObsActionBuilder:
         *names: str,
         action: ObsMediaInputAction = PLAY,
         track: bool = True,
+        frame_index: int = None,
     ) -> None:
         """Perform actions on sources."""
 
-        self.source_actions.setdefault(self.frame_index, [])
+        if frame_index is None:
+            frame_index = self.frame_index
+
+        self.source_actions.setdefault(frame_index, [])
 
         for name in names:
             self._actions.append(
                 build_media_input_action(action, name=name)[1]
             )
             if track:
-                self.source_actions[self.frame_index].append((name, action))
+                self.source_actions[frame_index].append((name, action))
 
     def linear(self, *actions: str | float | int) -> None:
         """Handle linear actions."""

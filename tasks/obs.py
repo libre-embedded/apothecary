@@ -68,10 +68,11 @@ async def add_music_logo_sources(
     asset_prefix: str,
     suffix: str,
     music_volume: float = None,
-) -> list[str]:
+) -> tuple[list[str], list[str]]:
     """Add sources for animated music logos."""
 
     intro_sources = []
+    music_sources = []
 
     path = app_videos_path(app).joinpath(music)
     base = path.with_suffix("")
@@ -216,7 +217,7 @@ async def add_music_logo_sources(
             volume=music_volume,
             monitor=AudioMonitorType.MONITOR_AND_OUTPUT,
         )
-        intro_sources.append(source)
+        music_sources.append(source)
 
         # Add border webm if found.
         border = path.with_suffix(f".{suffix}")
@@ -240,7 +241,7 @@ async def add_music_logo_sources(
                 border,
             )
 
-    return intro_sources
+    return intro_sources, music_sources
 
 
 class WowFilmInfo(NamedTuple):
@@ -774,22 +775,30 @@ async def prod_base(
         # Select initial scene.
         intro_scene = app.config_param("intro_scene", "", strict=True)
         outro_scene = app.config_param("outro_scene", "", strict=True)
+        music_offset: int = round(
+            app.config_param("music_offset_s", 0.0) * fps
+        )
 
         intro_sources = []
+        music_sources = []
 
         # Handle music sources.
         music = app.config_param("music", "")
         if music:
-            intro_sources.extend(
-                await add_music_logo_sources(
-                    film,
-                    app,
-                    music,
-                    asset_prefix,
-                    suffix,
-                    music_volume=app.config_param("music_volume", None),
-                )
+            result = await add_music_logo_sources(
+                film,
+                app,
+                music,
+                asset_prefix,
+                suffix,
+                music_volume=app.config_param("music_volume", None),
             )
+            intro_sources.extend(result[0])
+
+            if music_offset != 0:
+                music_sources.extend(result[1])
+            else:
+                intro_sources.extend(result[1])
 
         source = "Intro Animation"
         intro_variant = app.config_param("intro_variant", "", strict=True)
@@ -846,7 +855,12 @@ async def prod_base(
 
         # Pause and set cursor only when all sources are added.
         await film.pause_and_cursor(
-            fps, *sources, *intro_sources, outro_source, *overlay_sources
+            fps,
+            *sources,
+            *intro_sources,
+            *music_sources,
+            outro_source,
+            *overlay_sources,
         )
 
         # Load all linear actions.
@@ -857,22 +871,41 @@ async def prod_base(
             app, builder, film, asset_prefix, suffix, intro_frames
         )
 
+        # Handle positive music offset via action builder.
+        if music_offset > 0:
+            builder.source_action(*music_sources, frame_index=music_offset)
+
         inter = round(app.config_param("inter_s", 0, strict=True) * fps)
+
+        # Set starting scene.
         pre_record = [
             # disable preview (???)
-            # Set starting scene.
             sleep_frames(inter)[1],
             set_scene(intro_scene)[1],
-            # Play sources.
             sleep_frames(inter)[1],
+        ]
+
+        # Handle negative music offset via early start and delay.
+        if music_offset < 0:
+            pre_record += [
+                *(
+                    build_media_input_action(PLAY, name=x)[1]
+                    for x in music_sources
+                ),
+                sleep_frames(abs(music_offset))[1],
+            ]
+
+        # Start main sources.
+        pre_record += [
             *(build_media_input_action(PLAY, name=x)[1] for x in sources),
-            # Startup delay then record + intro, transitions and stop
-            # record.
-            sleep_frames(round(app.config_param("startup_s", 0) * fps))[1],
-            *(
-                build_media_input_action(PLAY, name=x)[1]
-                for x in intro_sources
-            ),
+        ]
+
+        # Play intro sources after possible startup delay.
+        startup_s = round(app.config_param("startup_s", 0) * fps)
+        if startup_s:
+            pre_record.append(sleep_frames(startup_s)[1])
+        pre_record += [
+            *(build_media_input_action(PLAY, name=x)[1] for x in intro_sources)
         ]
 
         # Open source projectors.

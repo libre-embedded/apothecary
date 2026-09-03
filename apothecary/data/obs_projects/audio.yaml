@@ -8,5 +8,5 @@ config:
   audio_zero_cross_threshold: 512
   max_zero_frames: 2
 
-  # keep this fixed for recording
+  # use 'game_volume_offset' per project
   game_volume: 0.5
