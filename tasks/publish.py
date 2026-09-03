@@ -122,7 +122,9 @@ async def upload_youtube_wow(app: AppInfo) -> int:
 
     cuts = app_videos_path(app).joinpath("cuts")
 
-    base = app.config_param("youtube_name", "", strict=True)
+    base = app.config_param("youtube_name_prefix", "") + app.config_param(
+        "youtube_name", "", strict=True
+    )
 
     keywords = app.config_param("youtube_keywords", [], strict=True)
     keywords.extend(WOW_KEYWORDS.copy())
@@ -175,7 +177,9 @@ async def upload_youtube_cod(app: AppInfo) -> int:
 
     cuts = app_videos_path(app).joinpath("cuts")
 
-    base = app.config_param("youtube_name", "", strict=True)
+    base = app.config_param("youtube_name_prefix", "") + app.config_param(
+        "youtube_name", "", strict=True
+    )
 
     keywords = app.config_param("youtube_keywords", [], strict=True)
     keywords.extend(COD_KEYWORDS.copy())
