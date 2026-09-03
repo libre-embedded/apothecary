@@ -844,14 +844,15 @@ async def healer_short(
 
         builder.source_action(intro_source)
 
-        with recording_scope(actions):
+        with builder.recording():
             # Wait for full intro and main body.
             builder.sleep(action_frames)
 
             # Play outro last.
             builder.source_action(outro_source)
-            actions.extend(builder.build())
-            actions.extend(fsleep(outro_frames))
+            builder.sleep(outro_frames)
+
+        actions.extend(builder.build())
 
         await film.conn.batch(*actions, sleep_frames(fps)[1])
 
@@ -1092,14 +1093,15 @@ async def dps_short(app: AppInfo) -> int:
 
         builder.source_action(intro_source)
 
-        with recording_scope(actions):
+        with builder.recording():
             # Wait for full intro and main body.
             builder.sleep(action_frames)
 
             # Play outro last.
             builder.source_action(outro_source)
-            actions.extend(builder.build())
-            actions.extend(fsleep(outro_frames))
+            builder.sleep(outro_frames)
+
+        actions.extend(builder.build())
 
         await film.conn.batch(*actions, sleep_frames(fps)[1])
 
