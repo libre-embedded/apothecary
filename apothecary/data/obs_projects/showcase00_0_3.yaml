@@ -6,10 +6,14 @@ config:
   videos_subdir: &slug lap0_3
   asset_subdir: *slug
 
-  youtube_name: One
-  font_scalar: 1.1
-  y_offset: -48
-  x_offset: -16
+  youtube_name: todo
+  # font_scalar: 1.1
+  # y_offset: -48
+  # x_offset: -16
+
+  music: lap0_3.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:
