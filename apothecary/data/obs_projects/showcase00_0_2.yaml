@@ -6,12 +6,35 @@ config:
   videos_subdir: &slug lap0_2
   asset_subdir: *slug
 
-  youtube_name: Grimace
-  y_offset: -16
+  youtube_name: Pandaria Hero battle03
+  font_scalar: 0.8
+  x_offset: -104
+
+  music: lap0_2.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:
     - [1181, 7431]
+
+  # intro: devastation (DPS Full)
+  frame_actions:
+    390: D/H
+    571: H/D
+    661: DPS Full
+    1303: D/H
+    1484: DPS Full
+    1841: Healer Full
+    2106: H/D
+    2443: Healer Full
+    2904: D/H
+    3470: Healer Full
+    3574: D/H
+    3934: DPS Full
+    4457: D/H
+    4851: H/D
+    5233: Healer Full
 
 structs:
   - name: clips

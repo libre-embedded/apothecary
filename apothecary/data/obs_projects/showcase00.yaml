@@ -5,9 +5,9 @@ includes:
   # complete:
   # - showcase00_music.yaml
   # - showcase00_0_0.yaml
+  # - showcase00_0_1.yaml
   #
-  - showcase00_0_1.yaml
-  # - showcase00_0_2.yaml  # needs transitions
+  - showcase00_0_2.yaml  # needs transitions
   # - showcase00_0_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_0_4.yaml  # Y-P (ww destro, needs transitions)
   # - showcase00_0_5.yaml  # P-Y (dh sp, needs transitions)
@@ -35,9 +35,9 @@ app:
   # - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
-  - tasks.publish.upload_youtube_wow
+  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
