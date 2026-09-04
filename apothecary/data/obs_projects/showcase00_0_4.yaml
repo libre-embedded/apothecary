@@ -6,8 +6,14 @@ config:
   videos_subdir: &slug lap0_4
   asset_subdir: *slug
 
-  youtube_name: New Aquarium
-  y_offset: -48
+  youtube_name: Ohn'ahran Centaur Hunt
+  font_scalar: 0.75
+  x_offset: -96
+  y_offset: 8
+
+  music: lap0_4.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:
