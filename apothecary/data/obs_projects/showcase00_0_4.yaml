@@ -19,6 +19,19 @@ config:
   clips:
     - [564, 6007]
 
+  # intro: ww (DPS Full)
+  frame_actions:
+    333: H/D
+    569: DPS Full
+    803: Healer Full
+    1277: D/H
+    1826: DPS Full
+    1940: D/H
+    2337: Healer Full
+    3418: H/D
+    4329: D/H
+    4467: Healer Full
+
 structs:
   - name: clips
     factory: obs_clips
