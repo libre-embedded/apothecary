@@ -4,7 +4,6 @@ includes:
   #
   # complete:
   # - showcase00_music.yaml
-  #
   - showcase00_0_0.yaml  # needs music
   # - showcase00_0_1.yaml  # needs transitions
   # - showcase00_0_2.yaml  # needs transitions
@@ -37,7 +36,7 @@ app:
   # - tasks.obs.prod
   # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
+  - tasks.shorts.dps_short
+  - tasks.shorts.healer_short
   - tasks.publish.upscale_4k
   - tasks.publish.upload_youtube_wow

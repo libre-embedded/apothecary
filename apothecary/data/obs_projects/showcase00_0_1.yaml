@@ -6,14 +6,23 @@ config:
   videos_subdir: &slug lap0_1
   asset_subdir: *slug
 
-  youtube_name: Microphone Mathematics Remix
-  font_scalar: 0.64
-  x_offset: -96
-  y_offset: 16
+  youtube_name: todo
+  # font_scalar: 0.64
+  # x_offset: -96
+  # y_offset: 16
+
+  # music: microphone_mathematics_remix.wav
+  # music_volume: 0.80
+  # music_offset_s: 2
+  # game_volume_offset: 0.30
 
   disable_viewer: true
   clips:
     - [715, 9734]
+
+  # intro: elemental (Healer Full)
+  frame_actions:
+    60: H/D
 
 structs:
   - name: clips
