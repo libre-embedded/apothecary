@@ -6,9 +6,13 @@ config:
   videos_subdir: &slug lap0_5
   asset_subdir: *slug
 
-  youtube_name: Shorting the AA
-  y_offset: -48
-  x_offset: -96
+  youtube_name: Lost City
+  x_offset: -48
+  y_offset: -24
+
+  music: lap0_5.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:
