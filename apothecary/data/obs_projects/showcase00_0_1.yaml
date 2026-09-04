@@ -6,15 +6,13 @@ config:
   videos_subdir: &slug lap0_1
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.64
-  # x_offset: -96
-  # y_offset: 16
+  youtube_name: pvp2-4
+  y_offset: -36
+  x_offset: -24
 
-  # music: microphone_mathematics_remix.wav
-  # music_volume: 0.80
-  # music_offset_s: 2
-  # game_volume_offset: 0.30
+  music: lap0_1.wav
+  music_volume: 0.75
+  game_volume_offset: 0.25
 
   disable_viewer: true
   clips:
@@ -22,7 +20,29 @@ config:
 
   # intro: elemental (Healer Full)
   frame_actions:
-    60: H/D
+    0: D/H
+    381: Healer Full
+    1044: H/D
+    1210: D/H
+    1403: H/D
+    1611: Healer Full
+    2047: D/H
+    2306: DPS Full
+    2930: H/D
+    3145: DPS Full
+    3410: Healer Full
+    3514: D/H
+    3859: H/D
+    4029: DPS Full
+    4430: Healer Full
+    4796: H/D
+    5209: D/H
+    5775: DPS Full
+    5989: D/H
+    6445: H/D
+    6840: Healer Full
+    7283: H/D
+    7361: DPS Full
 
 structs:
   - name: clips

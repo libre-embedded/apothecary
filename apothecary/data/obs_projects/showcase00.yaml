@@ -4,8 +4,9 @@ includes:
   #
   # complete:
   # - showcase00_music.yaml
-  - showcase00_0_0.yaml  # needs music
-  # - showcase00_0_1.yaml  # needs transitions
+  # - showcase00_0_0.yaml
+  #
+  - showcase00_0_1.yaml
   # - showcase00_0_2.yaml  # needs transitions
   # - showcase00_0_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_0_4.yaml  # Y-P (ww destro, needs transitions)
