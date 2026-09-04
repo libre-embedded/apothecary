@@ -6,13 +6,36 @@ config:
   videos_subdir: &slug lap0_6
   asset_subdir: *slug
 
-  youtube_name: Pnnbll
-  y_offset: -16
-  x_offset: -16
+  youtube_name: Sans Primus (Hero A)
+  font_scalar: 0.8
+  x_offset: -96
+  # y_offset: -16
 
   disable_viewer: true
   clips:
     - [460, 8784]
+
+  music: lap0_6.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
+
+  # intro: outlaw (DPS Full)
+  frame_actions:
+    1031: D/H
+    1606: Healer Full
+    1926: DPS Full
+    2190: D/H
+    2381: H/D
+    2578: Healer Full
+    3222: DPS Full
+    3875: Healer Full
+    4158: D/H
+    4646: DPS Full
+    4829: Healer Full
+    5175: DPS Full
+    5580: Healer Full
+    6582: D/H
+    7201: Healer Full
 
 structs:
   - name: clips

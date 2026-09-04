@@ -18,6 +18,18 @@ config:
   clips:
     - [1136, 5371]
 
+  # intro: havoc (Healer Full)
+  frame_actions:
+    216: H/D
+    388: DPS Full
+    777: D/H
+    1008: H/D
+    1281: Healer Full
+    1818: DPS Full
+    2731: H/D
+    2926: Healer Full
+    3204: DPS Full
+
 structs:
   - name: clips
     factory: obs_clips
