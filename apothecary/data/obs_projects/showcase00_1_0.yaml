@@ -14,12 +14,17 @@ config:
   clips:
     - [650, 4149]
 
-  music: lap0_6.wav
+  music: lap1_0.wav
   music_volume: 0.8
   game_volume_offset: 0.3
 
   # intro: arcane (DPS Full)
-  frame_actions: {}
+  frame_actions:
+    160: D/H
+    657: H/D
+    887: D/H
+    1038: DPS Full
+    1979: Healer Full
 
 structs:
   - name: clips

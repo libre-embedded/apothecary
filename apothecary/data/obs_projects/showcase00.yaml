@@ -11,9 +11,9 @@ includes:
   # - showcase00_0_4.yaml
   # - showcase00_0_5.yaml
   # - showcase00_0_6.yaml
+  # - showcase00_1_0.yaml
   #
-  - showcase00_1_0.yaml  # needs transitions
-  # - showcase00_1_1.yaml  # P-Y (ele unholy, needs transitions)
+  - showcase00_1_1.yaml  # needs transitions
   # - showcase00_1_2.yaml  # Y-P (dev surv, needs transitions)
   # - showcase00_1_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_1_4.yaml  # Y-P (ww destro, needs transitions)
@@ -25,7 +25,7 @@ includes:
 #   runtimepy_http_server: 8001
 app:
   # configure thumbnail
-  # - tasks.thumbnail.wow_thumbnail
+  - tasks.thumbnail.wow_thumbnail
   # configure main clip
   # - tasks.clips.viewer
   # quad
@@ -35,7 +35,7 @@ app:
   # - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod
-  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
   # - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short

@@ -6,9 +6,9 @@ config:
   videos_subdir: &slug lap1_1
   asset_subdir: *slug
 
-  youtube_name: Love's Like Drumming
-  font_scalar: 0.8
-  x_offset: -96
+  youtube_name: todo
+  # font_scalar: 0.8
+  # x_offset: -96
 
   disable_viewer: true
   clips:
