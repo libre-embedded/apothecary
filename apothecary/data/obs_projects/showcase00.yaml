@@ -12,9 +12,9 @@ includes:
   # - showcase00_0_5.yaml
   # - showcase00_0_6.yaml
   # - showcase00_1_0.yaml
+  # - showcase00_1_1.yaml
   #
-  - showcase00_1_1.yaml  # needs transitions
-  # - showcase00_1_2.yaml  # Y-P (dev surv, needs transitions)
+  - showcase00_1_2.yaml  # needs transitions
   # - showcase00_1_3.yaml  # P-Y (arms ret, needs transitions)
   # - showcase00_1_4.yaml  # Y-P (ww destro, needs transitions)
   # - showcase00_1_5.yaml  # P-Y (dh sp, needs transitions)
@@ -35,8 +35,8 @@ app:
   # - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod
-  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
+  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
   # - tasks.shorts.dps_short
   # - tasks.shorts.healer_short
   # - tasks.publish.upscale_4k

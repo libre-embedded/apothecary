@@ -20,7 +20,34 @@ config:
     - [899, 13734]
 
   # intro: unholy (Healer Full)
-  frame_actions: {}
+  frame_actions:
+    30: D/H
+    220: DPS Full
+    562: H/D
+    840: Healer Full
+    1414: DPS Full
+    1740: Healer Full
+    1960: DPS Full
+    2880: D/H
+    2960: H/D
+    4046: D/H
+    4596: DPS Full
+    5021: Healer Full
+    5372: DPS Full
+    6159: Healer Full
+    7127: DPS Full
+    7405: D/H
+    7790: H/D
+    7939: DPS Full
+    8135: H/D
+    8616: DPS Full
+    8727: Healer Full
+    9496: H/D
+    9593: D/H
+    9752: H/D
+    10261: D/H
+    10440: DPS Full
+    10524: Healer Full
 
 structs:
   - name: clips

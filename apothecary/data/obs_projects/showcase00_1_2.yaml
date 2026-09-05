@@ -6,27 +6,29 @@ config:
   videos_subdir: &slug lap1_2
   asset_subdir: *slug
 
-  youtube_name: Flight of the Bumblebee
-  font_scalar: 0.75
-  x_offset: -96
+  youtube_name: pvp7 moment3
+  # font_scalar: 0.75
+  y_offset: -16
+  x_offset: -16
+
+  music: lap1_2.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
+
+  disable_viewer: true
+  clips:
+    - [588, 2944]
 
   # frame index -> scene name (H/D, D/H, Healer Full, DPS Full)
   # intro: dps (amber, surv)
   # outro: healer (vaughn, dev)
-  frame_actions: {}
-
-  # record_audio: true
-  # game_volume_offset: -0.1
-
-  # music: flight of the bumblebee from drumline
-  # music_volume: 0.5
-
-  # note: manually remove intro/outro files when re-configuring duration
-  # intro_duration_s: 2
-  # outro_duration_s: 2
-  disable_viewer: true
-  clips:
-    - [588, 2944]
+  frame_actions:
+    160: Healer Full
+    607: DPS Full
+    863: Healer Full
+    1184: H/D
+    1409: D/H
+    1633: Healer Full
 
 structs:
   - name: clips
