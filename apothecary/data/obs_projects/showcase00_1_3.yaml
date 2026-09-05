@@ -6,13 +6,21 @@ config:
   videos_subdir: &slug lap1_3
   asset_subdir: *slug
 
-  youtube_name: 14,400 Minutes
-  y_offset: -16
-  x_offset: -32
+  youtube_name: Outlands Moment Diamond Mountain
+  font_scalar: 0.55
+  x_offset: -96
+  y_offset: 42
+
+  music: lap1_3.wav
+  music_volume: 0.9
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:
     - [712, 6915]
+
+  # intro healer (ret)
+  frame_actions: {}
 
 structs:
   - name: clips
