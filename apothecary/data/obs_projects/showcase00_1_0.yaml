@@ -6,14 +6,20 @@ config:
   videos_subdir: &slug lap1_0
   asset_subdir: *slug
 
-  youtube_name: In the Hall of the Mountain King
-  font_scalar: 0.55
-  x_offset: -96
-  y_offset: 24
+  youtube_name: Loa Bwonsamdi (H)
+  font_scalar: 0.9
+  x_offset: -72
 
   disable_viewer: true
   clips:
     - [650, 4149]
+
+  music: lap0_6.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
+
+  # intro: arcane (DPS Full)
+  frame_actions: {}
 
 structs:
   - name: clips
