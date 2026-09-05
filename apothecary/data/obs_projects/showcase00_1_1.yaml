@@ -6,13 +6,21 @@ config:
   videos_subdir: &slug lap1_1
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.8
-  # x_offset: -96
+  youtube_name: PVP General, WoW 5
+  font_scalar: 0.9
+  y_offset: -16
+  x_offset: -96
+
+  music: lap1_1.wav
+  music_volume: 0.8
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:
     - [899, 13734]
+
+  # intro: unholy (Healer Full)
+  frame_actions: {}
 
 structs:
   - name: clips
