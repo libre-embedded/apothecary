@@ -50,7 +50,7 @@ config:
 
 app:
   # - tasks.thumbnail.mix_thumbnail
-  # upscale everything to 4k?
-  - tasks.mix.prod
+  - tasks.mix.handle_4k_upscales
+  # - tasks.mix.prod
   # - tasks.publish.mix_description
   # - tasks.publish.upload_youtube_mix

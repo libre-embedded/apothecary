@@ -8,3 +8,4 @@ config:
 
   animation_filter_depth: 2  # was 3
   animation_suffix: webm
+  source_video_suffix: avi

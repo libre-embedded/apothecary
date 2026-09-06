@@ -8,6 +8,7 @@ from typing import cast
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
+from vcorelib.asyncio.cli import run_command
 from vcorelib.dict.cache import FileCache
 
 # internal
@@ -88,20 +89,55 @@ async def make_transitions(app: AppInfo) -> int:
     return 0
 
 
+async def handle_4k_upscales(app: AppInfo) -> None:
+    """Handle just-in-time 4k upscaling."""
+
+    videos = app.config_param("videos", [""], strict=True)
+    base_path = app_videos_path(app)
+    video_suffix = app.config_param("source_video_suffix", "", strict=True)
+    width = app.config_param("canvas_width", 0, strict=True) * 2
+    height = app.config_param("canvas_height", 0, strict=True) * 2
+
+    # Handle 4k upscale.
+    for video in videos:
+        path = base_path.joinpath(f"{video}.{video_suffix}")
+        if not path.is_file():
+            raw_path = base_path.joinpath(f"{video}_1080p.{video_suffix}")
+            assert raw_path.is_file(), video
+
+            await run_command(
+                app.logger,
+                "ffmpeg",
+                "-i",
+                str(raw_path),
+                "-vf",
+                f"scale={width}x{height}",
+                "-lossless",
+                "1",
+                "-c:v",
+                "utvideo",
+                "-c:a",
+                "copy",
+                str(path),
+            )
+
+
 async def prod(app: AppInfo) -> int:
     """An application for producing OBS films."""
 
+    await handle_4k_upscales(app)
+
     async with obs_film(app, kind=VideoType.FOURK) as (film, prefix):
+        videos = app.config_param("videos", [""], strict=True)
+        base_path = app_videos_path(app)
+
         # Load file paths.
         paths = {}
-        base_path = app_videos_path(app)
         for item in base_path.iterdir():
             if item.is_file():
                 paths[item.with_suffix("").name] = (item, prefix + item.name)
 
         # Load duration data.
-        videos = app.config_param("videos", [""], strict=True)
-
         with FileCache(
             base_path.joinpath("durations.yaml")
         ).loaded() as durations:
