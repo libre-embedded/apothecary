@@ -13,7 +13,7 @@ config:
 
   music: lap1_4.wav
   music_volume: 0.9
-  game_volume_offset: 0.25
+  game_volume_offset: 0.30
 
   disable_viewer: true
   clips:
