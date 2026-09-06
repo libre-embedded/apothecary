@@ -6,10 +6,14 @@ config:
   videos_subdir: &slug lap1_5
   asset_subdir: *slug
 
-  youtube_name: todo
-  # font_scalar: 0.7
-  # x_offset: -96
+  youtube_name: Sans Primus (Hero BC)
+  font_scalar: 0.8
+  x_offset: -104
   # y_offset: 16
+
+  music: lap1_5.wav
+  music_volume: 0.85
+  game_volume_offset: 0.3
 
   disable_viewer: true
   clips:

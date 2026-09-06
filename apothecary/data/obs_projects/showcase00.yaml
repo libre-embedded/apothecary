@@ -15,9 +15,9 @@ includes:
   # - showcase00_1_1.yaml
   # - showcase00_1_2.yaml
   # - showcase00_1_3.yaml
+  # - showcase00_1_4.yaml
   #
-  - showcase00_1_4.yaml
-  # - showcase00_1_5.yaml  # needs music
+  - showcase00_1_5.yaml
   # - showcase00_1_6.yaml  # needs music
 
 # useful for 'tasks.clips.viewer'
@@ -35,9 +35,9 @@ app:
   # - tasks.obs.build_quad
   # configure scene transitions
   # - tasks.obs.prod
-  # - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  # - tasks.obs.prod
-  - tasks.shorts.dps_short
-  - tasks.shorts.healer_short
-  - tasks.publish.upscale_4k
-  - tasks.publish.upload_youtube_wow
+  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
+  - tasks.obs.prod
+  # - tasks.shorts.dps_short
+  # - tasks.shorts.healer_short
+  # - tasks.publish.upscale_4k
+  # - tasks.publish.upload_youtube_wow
