@@ -16,9 +16,8 @@ includes:
   # - showcase00_1_2.yaml
   # - showcase00_1_3.yaml
   # - showcase00_1_4.yaml
-  #
-  - showcase00_1_5.yaml
-  # - showcase00_1_6.yaml  # needs music
+  # - showcase00_1_5.yaml
+  - showcase00_1_6.yaml
 
 # useful for 'tasks.clips.viewer'
 # port_overrides:
