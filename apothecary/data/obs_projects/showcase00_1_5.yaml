@@ -6,14 +6,39 @@ config:
   videos_subdir: &slug lap1_5
   asset_subdir: *slug
 
-  youtube_name: untitled 02 | 06.23.2014.
-  font_scalar: 0.7
-  x_offset: -96
-  y_offset: 16
+  youtube_name: todo
+  # font_scalar: 0.7
+  # x_offset: -96
+  # y_offset: 16
 
   disable_viewer: true
   clips:
     - [642, 13227]
+
+  # intro healer (sp)
+  frame_actions:
+    167: D/H
+    383: H/D
+    519: DPS Full
+    983: Healer Full
+    1740: DPS Full
+    2306: Healer Full
+    3597: H/D
+    4051: D/H
+    4523: H/D
+    4693: Healer Full
+    5149: H/D
+    5573: DPS Full
+    6129: Healer Full
+    6595: D/H
+    6790: H/D
+    7171: D/H
+    7909: DPS Full
+    8355: Healer Full
+    9028: H/D
+    9434: DPS Full
+    10006: Healer Full
+    10668: DPS Full
 
 structs:
   - name: clips

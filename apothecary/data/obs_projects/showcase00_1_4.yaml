@@ -6,12 +6,20 @@ config:
   videos_subdir: &slug lap1_4
   asset_subdir: *slug
 
-  youtube_name: Six Degrees Outro
-  font_scalar: 0.8
+  youtube_name: todo
+  # font_scalar: 0.8
 
   disable_viewer: true
   clips:
     - [1259, 4550]
+
+  # intro dps (destro)
+  frame_actions:
+    0: H/D
+    150: DPS Full
+    989: Healer Full
+    1243: DPS Full
+    1908: Healer Full
 
 structs:
   - name: clips

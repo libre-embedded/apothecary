@@ -20,7 +20,24 @@ config:
     - [712, 6915]
 
   # intro healer (ret)
-  frame_actions: {}
+  frame_actions:
+    15: DPS Full
+    268: Healer Full
+    715: DPS Full
+    980: Healer Full
+    1270: DPS Full
+    1629: Healer Full
+    1844: H/D
+    1990: DPS Full
+    2303: D/H
+    2491: Healer Full
+    3210: DPS Full
+    3629: D/H
+    3787: DPS Full
+    4000: Healer Full
+    4214: DPS Full
+    5140: D/H
+    5318: DPS Full
 
 structs:
   - name: clips

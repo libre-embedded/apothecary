@@ -6,13 +6,35 @@ config:
   videos_subdir: &slug lap1_6
   asset_subdir: *slug
 
-  youtube_name: Survival Of The Littest
-  font_scalar: 0.76
-  x_offset: -104
+  youtube_name: todo
+  # font_scalar: 0.76
+  # x_offset: -104
 
   disable_viewer: true
   clips:
     - [658, 9912]
+
+  # intro dps (boomkin)
+  frame_actions:
+    60: Healer Full
+    378: H/D
+    488: DPS Full
+    951: H/D
+    1121: DPS Full
+    1565: D/H
+    2349: DPS Full
+    3055: Healer Full
+    4209: DPS Full
+    4445: D/H
+    4587: H/D
+    4695: DPS Full
+    5151: H/D
+    5568: D/H
+    5871: DPS Full
+    6714: H/D
+    6953: D/H
+    7079: DPS Full
+    7982: Healer Full
 
 structs:
   - name: clips
