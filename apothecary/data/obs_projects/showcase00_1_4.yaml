@@ -6,8 +6,14 @@ config:
   videos_subdir: &slug lap1_4
   asset_subdir: *slug
 
-  youtube_name: todo
+  youtube_name: battle06
   # font_scalar: 0.8
+  x_offset: -32
+  y_offset: -24
+
+  music: lap1_4.wav
+  music_volume: 0.9
+  game_volume_offset: 0.25
 
   disable_viewer: true
   clips:
