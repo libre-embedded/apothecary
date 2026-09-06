@@ -1,0 +1,56 @@
+---
+includes:
+  - mix_keywords.yaml
+
+config:
+  videos_subdir: &slug showcase00
+  asset_subdir: *slug
+
+  youtube_name: Step Into The Arena
+  font_scalar: 0.9
+  x_offset: -112
+  y_offset: -8
+  mix_thumbnail_variant: 16x9-circle
+
+  youtube_timeline:
+    00_amber003: [Area Fifty One Two One Two, uBetAX90T4I]
+    01_lap0_0: [Ephemeral Plains, kdObaC-X_NU]
+    02_lap0_1: [pvp2-4, ZSePE4JIjWo]
+    03_lap0_2: [Pandaria Hero battle03, idKjzCzA5KY]
+    04_lap0_3: [Battle for Pandaria Hero, TJhWIuzntlY]
+    05_lap0_4: [Ohn'ahran Centaur Hunt, z9I1P-xdKYs]
+    06_lap0_5: [Lost City, q8GOPnsnx40]
+    07_lap0_6: [Sans Primus (Hero A), uMr1RW3v-OY]
+    08_levelbg03: [War Song Gulch, Lxo0jBmtF38]
+    09_lap1_0: [Loa Bwonsamdi (H), rRP7q3CskwA]
+    10_lap1_1: [PVP General, WoW 5, T3PxRL8NOHg]
+    11_lap1_2: [pvp7 moment3, wYNllc4EM6w]
+    12_lap1_3: [Outlands Moment Diamond Mountain, gQ4xEWneEoI]
+    13_lap1_4: [battle06, f3cgJgVYDm4]
+    14_lap1_5: [Sans Primus (Hero BC), -TTnrzgMfJI]
+    15_lap1_6: [Sans Primus (Hero D) battle04, xOmlg6w6f5o]
+
+  videos:
+    - 00_amber003
+    - 01_lap0_0
+    - 02_lap0_1
+    - 03_lap0_2
+    - 04_lap0_3
+    - 05_lap0_4
+    - 06_lap0_5
+    - 07_lap0_6
+    - 08_levelbg03
+    - 09_lap1_0
+    - 10_lap1_1
+    - 11_lap1_2
+    - 12_lap1_3
+    - 13_lap1_4
+    - 14_lap1_5
+    - 15_lap1_6
+
+app:
+  # - tasks.thumbnail.mix_thumbnail
+  # upscale everything to 4k?
+  - tasks.mix.prod
+  # - tasks.publish.mix_description
+  # - tasks.publish.upload_youtube_mix

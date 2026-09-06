@@ -1,6 +1,7 @@
 ---
 includes:
   - showcase_base.yaml
+  # - showcase_wow.yaml
   #
   # complete:
   # - showcase00_music.yaml
@@ -17,26 +18,5 @@ includes:
   # - showcase00_1_3.yaml
   # - showcase00_1_4.yaml
   # - showcase00_1_5.yaml
-  - showcase00_1_6.yaml
-
-# useful for 'tasks.clips.viewer'
-# port_overrides:
-#   runtimepy_http_server: 8001
-app:
-  # configure thumbnail
-  # - tasks.thumbnail.wow_thumbnail
-  # configure main clip
-  # - tasks.clips.viewer
-  # quad
-  # - tasks.clips.duo_cutter
-  # - tasks.clips.duo_combiner
-  # - tasks.audio.generate_all
-  # - tasks.obs.build_quad
-  # configure scene transitions
-  # - tasks.obs.prod
-  - [tasks.music.logo, tasks.music.logo_mono, tasks.music.outer_border]
-  - tasks.obs.prod
-  # - tasks.shorts.dps_short
-  # - tasks.shorts.healer_short
-  # - tasks.publish.upscale_4k
-  # - tasks.publish.upload_youtube_wow
+  # - showcase00_1_6.yaml
+  - showcase00_mix.yaml

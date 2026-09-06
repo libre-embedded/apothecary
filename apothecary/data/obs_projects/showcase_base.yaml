@@ -1,10 +1,6 @@
 ---
-# amber == dps1_full (yellow)
-# vaughn == healer1_full (purple)
 includes:
   - base.yaml
-  - layout_3440.yaml
 
 config:
-  youtube_name_prefix: "Arena Anthems // "
   youtube_keywords: []

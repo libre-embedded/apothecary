@@ -110,7 +110,7 @@ async def mix_thumbnail(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
     await thumbnail_base(
         app,
-        "16x9-wh",
+        app.config_param("mix_thumbnail_variant", "16x9-wh"),
         color=app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
     )
     return 0
