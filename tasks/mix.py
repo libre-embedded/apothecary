@@ -89,7 +89,7 @@ async def make_transitions(app: AppInfo) -> int:
     return 0
 
 
-async def handle_4k_upscales(app: AppInfo) -> None:
+async def handle_4k_upscales(app: AppInfo) -> int:
     """Handle just-in-time 4k upscaling."""
 
     videos = app.config_param("videos", [""], strict=True)
@@ -121,11 +121,13 @@ async def handle_4k_upscales(app: AppInfo) -> None:
                 str(path),
             )
 
+    return 0
+
 
 async def prod(app: AppInfo) -> int:
     """An application for producing OBS films."""
 
-    await handle_4k_upscales(app)
+    assert await handle_4k_upscales(app) == 0
 
     async with obs_film(app, kind=VideoType.FOURK) as (film, prefix):
         videos = app.config_param("videos", [""], strict=True)

@@ -23,7 +23,7 @@ config:
     07_lap0_6: [Sans Primus (Hero A), uMr1RW3v-OY]
     08_levelbg03: [War Song Gulch, Lxo0jBmtF38]
     09_lap1_0: [Loa Bwonsamdi (H), rRP7q3CskwA]
-    10_lap1_1: [PVP General, WoW 5, T3PxRL8NOHg]
+    10_lap1_1: ["PVP General, WoW 5", T3PxRL8NOHg]
     11_lap1_2: [pvp7 moment3, wYNllc4EM6w]
     12_lap1_3: [Outlands Moment Diamond Mountain, gQ4xEWneEoI]
     13_lap1_4: [battle06, f3cgJgVYDm4]
@@ -50,7 +50,6 @@ config:
 
 app:
   # - tasks.thumbnail.mix_thumbnail
-  - tasks.mix.handle_4k_upscales
   # - tasks.mix.prod
   # - tasks.publish.mix_description
-  # - tasks.publish.upload_youtube_mix
+  - tasks.publish.upload_youtube_mix
