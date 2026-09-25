@@ -1,0 +1,4 @@
+---
+config:
+  irradiated_thumbnail_color: jupiter.primary
+  is_jupiter: true

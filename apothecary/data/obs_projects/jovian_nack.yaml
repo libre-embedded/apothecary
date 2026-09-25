@@ -1,6 +1,7 @@
 ---
 includes:
   - only_drums.yaml
+  - jupiter.yaml
 
 config:
   videos_subdir: &slug jovian_nack
@@ -10,8 +11,12 @@ config:
   x_offset: -128
   y_offset: -96
   youtube_name: Jovian NACK
-  irradiated_thumbnail_color: "#A95318"  # need to put in svgen
 
 app:
   # - tasks.wow.irradiated_thumbnail
-  - tasks.wow.irradiated_full
+  # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_horizontal
+  # - tasks.wow.irradiated_vertical
+  # - tasks.wow.irradiated_upscale
+  # - tasks.wow.irradiated_upload

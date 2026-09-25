@@ -17,17 +17,26 @@ variants:
   - name: waveform-purple
     data:
       <<: *waveform_base
-      color: purple
+      color: logo.purple
   - name: waveform-yellow
     data:
       <<: *waveform_base
-      color: yellow
+      color: logo.yellow
 
   - name: waveform-red
     data:
       <<: *waveform_base
-      color: red
+      color: logo.red
   - name: waveform-blue
     data:
       <<: *waveform_base
-      color: blue
+      color: logo.blue
+
+  - name: waveform-jovianfg
+    data:
+      <<: *waveform_base
+      color: jupiter.primary
+  - name: waveform-jovianbg
+    data:
+      <<: *waveform_base
+      color: jupiter.analogous1

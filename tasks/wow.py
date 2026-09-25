@@ -412,6 +412,9 @@ def variant_info(app: AppInfo) -> tuple[str, str]:
     elif app.config_param("is_cod", False):
         variant = "blue"  # "red"
         logo_variant = "red"  # "blue"
+    elif app.config_param("is_jupiter", False):
+        variant = "jovianbg"
+        logo_variant = "jovianfg"
     else:
         variant = (
             "yellow"
