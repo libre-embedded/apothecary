@@ -62,3 +62,20 @@ variants:
       color: logo.blue
       width: *height
       height: *width
+
+  - name: jovianfg
+    data:
+      color: jupiter.primary
+  - name: jovianbg
+    data:
+      color: jupiter.analogous1
+  - name: jovianfg-vertical
+    data:
+      color: jupiter.primary
+      width: *height
+      height: *width
+  - name: jovianbg-vertical
+    data:
+      color: jupiter.analogous1
+      width: *height
+      height: *width

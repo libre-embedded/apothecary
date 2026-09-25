@@ -1,4 +1,10 @@
 ---
+includes:
+  - base.yaml
+  - drum_keywords.yaml
+
 config:
   irradiated_thumbnail_color: jupiter.primary
   is_jupiter: true
+  youtube_name_suffix: ""
+  has_vocals: false

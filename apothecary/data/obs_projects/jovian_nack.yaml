@@ -1,6 +1,5 @@
 ---
 includes:
-  - only_drums.yaml
   - jupiter.yaml
 
 config:
