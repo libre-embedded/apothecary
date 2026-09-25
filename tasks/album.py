@@ -20,6 +20,7 @@ from scipy.fft import rfft, rfftfreq
 from svgen.attribute.viewbox import ViewBox
 from svgen.cartesian.mutate import Translation
 from svgen.cartesian.point import Point
+from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.path import PathBuilder, PathCmd
 from vcorelib import DEFAULT_ENCODING
@@ -218,7 +219,9 @@ def fft_waveform_config_raw(
 
     builder.point(Point(), PathCmd.LINE)
     builder.close()
-    yield builder.path(fill=config["color"], opacity=config["fft_opacity"])
+    yield builder.path(
+        fill=get_color(config["color"]), opacity=config["fft_opacity"]
+    )
 
 
 def waveform_config_raw(
@@ -251,7 +254,7 @@ def waveform_config_raw(
         prev_y = curr_y
 
     yield builder.path(
-        stroke=config["color"],
+        stroke=get_color(config["color"]),
         fill="none",
         attrib={
             "stroke-width": stroke_width,
