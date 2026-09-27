@@ -1,0 +1,16 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug album02
+  asset_subdir: *slug
+
+  youtube_name: Trojan Javelin
+  album_text_color: "#0080ff"  # logo.blue
+  font_scalar: 0.9
+  x_offset: 96
+  # y_offset: 0
+
+app:
+  - tasks.thumbnail.album_thumbnail
