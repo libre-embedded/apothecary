@@ -56,6 +56,16 @@ variants:
       background:
         color: logo.purple
 
+  - name: 1x1-yellow
+    data:
+      width: *width
+      height: *width
+      scale: *scale
+      gradient_magnitude: *gradient
+      color: logo.yellow
+      background:
+        color: logo.purple
+
   # intro/outro and inner animation variants
   - name: 16x9-circle
     data:
