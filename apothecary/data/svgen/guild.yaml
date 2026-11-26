@@ -1,11 +1,10 @@
 ---
 includes:
+  - common.yaml
   - guild/circle.yaml
   - guild/bg.yaml
   - guild/16x9.yaml
   - guild/waveform.yaml
-
-theme: guild
 
 color: &purple logo.purple
 

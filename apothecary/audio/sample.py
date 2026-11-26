@@ -4,13 +4,14 @@ A module implementing interfaces for generating sample audio.
 
 # built-in
 import asyncio
+from collections.abc import Iterable, Iterator
 from contextlib import AsyncExitStack, ExitStack
 from enum import Enum, auto
 from logging import getLogger
-from os import cpu_count
+from os import process_cpu_count
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, Iterable, Iterator, Optional
+from typing import Any
 
 # third-party
 import aiofiles
@@ -313,7 +314,7 @@ async def gen_frame_data(
     frame_data: FrameDataGenerator,
     filter_depth: int = 0,
     logger: LoggerType = LOG,
-    audio: Path = None,
+    audio: Path | None = None,
     raw: AnimationData = None,
     strategy: FrameDataStrategy = FrameDataStrategy.BALANCE_VOLUME,
 ) -> list[dict[str, Any]]:
@@ -324,38 +325,40 @@ async def gen_frame_data(
     else:
         assert audio is not None
 
-        with log_time(
-            logger,
-            "(%s) Deriving per-frame animation parameters",
-            audio.name,
-            reminder=True,
+        with (
+            log_time(
+                logger,
+                "(%s) Deriving per-frame animation parameters",
+                audio.name,
+                reminder=True,
+            ),
+            WaveReader.from_path(audio) as reader,
         ):
-            with WaveReader.from_path(audio) as reader:
-                data = list(stereo_chunks(reader, fps))
-                if strategy == FrameDataStrategy.BALANCE_VOLUME:
-                    param1 = normalized_left_right_balance_chunks(
-                        data, filter_depth=filter_depth
-                    )
-                    param2 = normalized_volume_chunks(
-                        data, filter_depth=filter_depth
-                    )
-                elif strategy == FrameDataStrategy.LEFT_RIGHT:
-                    param1, param2 = normalized_left_right(
-                        data, filter_depth=filter_depth
-                    )
-                else:
-                    param1 = []
-                    param2 = []
-                    for left, right in data:
-                        param1.append(left)  # type: ignore
-                        param2.append(right)  # type: ignore
+            data = list(stereo_chunks(reader, fps))
+            if strategy == FrameDataStrategy.BALANCE_VOLUME:
+                param1 = normalized_left_right_balance_chunks(
+                    data, filter_depth=filter_depth
+                )
+                param2 = normalized_volume_chunks(
+                    data, filter_depth=filter_depth
+                )
+            elif strategy == FrameDataStrategy.LEFT_RIGHT:
+                param1, param2 = normalized_left_right(
+                    data, filter_depth=filter_depth
+                )
+            else:
+                param1 = []
+                param2 = []
+                for left, right in data:
+                    param1.append(left)  # type: ignore
+                    param2.append(right)  # type: ignore
 
-                    if strategy == FrameDataStrategy.FFT:
-                        param1, param2 = fft_left_right(  # type: ignore
-                            param1,  # type: ignore
-                            param2,  # type: ignore
-                            filter_depth,
-                        )
+                if strategy == FrameDataStrategy.FFT:
+                    param1, param2 = fft_left_right(  # type: ignore
+                        param1,  # type: ignore
+                        param2,  # type: ignore
+                        filter_depth,
+                    )
 
     assert len(param1) == len(param2), (strategy, len(param1), len(param2))
 
@@ -372,10 +375,10 @@ async def logo_graphic(  # pylint: disable=too-many-locals
     compose: SvgComposer = cosmic_logo_config,
     frame_data: FrameDataGeneratorMeta = default_frame_data_meta,
     filter_depth: int = 0,
-    audio: Path = None,
+    audio: Path | None = None,
     logger: LoggerType = LOG,
     add_audio: bool = False,
-    img_dir: Path = None,
+    img_dir: Path | None = None,
     raw: AnimationData = None,
     strategy: FrameDataStrategy = FrameDataStrategy.BALANCE_VOLUME,
     dry_run: bool = False,
@@ -414,10 +417,10 @@ async def logo_graphic(  # pylint: disable=too-many-locals
             logger.info("Dry-run only (%d frames).", num_frames)
             return num_frames
 
-        tasks: list[asyncio.Task[Optional[bytes]]] = []
+        tasks: list[asyncio.Task[bytes | None]] = []
         gen_idx: int = 0
         write_idx: int = 0
-        nproc: int = cpu_count() or 1
+        nproc: int = process_cpu_count() or 1
         rate = RateTracker(depth=nproc)
 
         if img_dir is None:

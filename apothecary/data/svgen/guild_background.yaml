@@ -1,5 +1,6 @@
 ---
-theme: guild
+includes:
+  - common.yaml
 
 width: &width 1920
 height: &height 1080
