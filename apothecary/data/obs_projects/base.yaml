@@ -25,9 +25,8 @@ config:
   #   0: Healer Full
   #   1: DPS Full
 
-  # "Z:\\wow\\" perf garbage
-  asset_prefix: "B:\\Videos\\"
-  asset_unix: /mnt/b/Videos
+  asset_prefix: "C:\\Users\\vaugh\\Videos"
+  asset_unix: /mnt/c/Users/vaugh/Videos
 
   intro_project: &project guild
   logo_project: *project

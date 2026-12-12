@@ -121,7 +121,7 @@ async def album_thumbnail(app: AppInfo) -> int:
 
     await thumbnail_base(
         app,
-        "1x1-wh",
+        app.config_param("album_thumbnail_variant", "1x1-wh"),
         color=app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
     )
 
