@@ -7,6 +7,7 @@ from typing import Any, Iterator
 
 # third-party
 from svgen.attribute.viewbox import ViewBox
+from svgen.color.gradient import lightness_gradient
 from svgen.color.resolve import get_color
 from svgen.element import Element
 from svgen.element.circle import Circle
@@ -15,7 +16,6 @@ from svgen.element.path import Path, PathBuilder
 # internal
 from apothecary.svgen import symmetrical_polar
 from apothecary.svgen.animations.text import compose_text
-from apothecary.svgen.gradient import lightness_gradient
 
 
 def cosmic_logo(

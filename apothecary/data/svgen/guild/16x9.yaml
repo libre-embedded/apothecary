@@ -46,6 +46,7 @@ variants:
       gradient_magnitude: &gradient 0.5
       background:
         color: logo.yellow
+        gradient_magnitude: &bg_gradient 0.333
 
   - name: 8x9-yellow
     data:
@@ -65,6 +66,7 @@ variants:
       color: logo.yellow
       background:
         color: logo.purple
+        gradient_magnitude: *bg_gradient
 
   # intro/outro and inner animation variants
   - name: 16x9-circle
