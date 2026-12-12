@@ -6,11 +6,12 @@ A module implementing an svgen configuration interface.
 import asyncio
 from asyncio.subprocess import PIPE
 from collections import UserDict
+from collections.abc import AsyncIterator, Callable, Iterable
 from contextlib import asynccontextmanager
 from copy import deepcopy
 from logging import DEBUG, getLogger
 from pathlib import Path
-from typing import Any, AsyncIterator, Callable, Iterable, Optional
+from typing import Any
 
 # third-party
 import aiofiles
@@ -75,7 +76,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         super().__init__(variants)
 
     def svg(
-        self, variant: str, data: dict[str, Any] = None
+        self, variant: str, data: dict[str, Any] | None = None
     ) -> tuple[Svg, dict[str, Any]]:
         """Create an SVG document from a variant's data."""
 
@@ -90,7 +91,10 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         return Svg.app(cfg), cfg
 
     def compose(
-        self, variant: str, composer: SvgComposer, data: dict[str, Any] = None
+        self,
+        variant: str,
+        composer: SvgComposer,
+        data: dict[str, Any] | None = None,
     ) -> Svg:
         """Create SVG for the cosmic logo."""
 
@@ -104,8 +108,8 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         variant: str,
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
-        data: dict[str, Any] = None,
-    ) -> Optional[bytes]:
+        data: dict[str, Any] | None = None,
+    ) -> bytes | None:
         """Get JPEG data for a graphic."""
 
         result = None
@@ -138,8 +142,8 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         variant: str,
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
-        data: dict[str, Any] = None,
-    ) -> Optional[bytes]:
+        data: dict[str, Any] | None = None,
+    ) -> bytes | None:
         """Get JPEG data for a graphic."""
 
         result = None
@@ -169,17 +173,19 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
         entry: str = "inkscape",
-        data: dict[str, Any] = None,
+        data: dict[str, Any] | None = None,
         suffix: str = "png",
-    ) -> Optional[bytes]:
+    ) -> bytes | None:
         """Get PNG data for a graphic."""
 
         result = None
 
         args = [entry]
+        kwargs: dict[str, Any] = {"level": DEBUG}
 
         # can't render feDropShadow filter
         if entry == "inkscape":
+            kwargs["env"] = {"SELF_CALL": "1"}
             args.extend(
                 [
                     "-w",
@@ -214,7 +220,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
                 stdin=self.compose(variant, composer=composer, data=data)
                 .encode_str(newlines=False)
                 .encode(),
-                level=DEBUG,
+                **kwargs,
             )
         )
         if proc.proc.returncode == 0 and proc.stdout:
@@ -229,7 +235,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
         width: int = DEFAULT_PX_WIDTH,
         height: int = DEFAULT_PX_HEIGHT,
         variant: str = "16x9",
-        data: dict[str, Any] = None,
+        data: dict[str, Any] | None = None,
         suffix: str = "png",
     ) -> AsyncIterator[Path]:
         """Get a path to an ephemeral PNG."""

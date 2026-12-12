@@ -7,12 +7,16 @@ config:
   asset_subdir: *slug
 
   youtube_name: Advance Parlance!
-  # needs background gradient (also add to other 1x1 + thumbnail?)
-  album_thumbnail_variant: 1x1-yellow
   album_text_color: "#ffff00"  # logo.yellow
+
+  # - tasks.thumbnail.album_thumbnail
+  album_thumbnail_variant: 1x1-yellow
   font_scalar: 0.75
   x_offset: 108
   y_offset: -12
 
+  # music_thumbnail_variant0:
+  # music_thumbnail_variant1:
+
 app:
-  - tasks.thumbnail.album_thumbnail
+  - tasks.thumbnail.music_thumbnails

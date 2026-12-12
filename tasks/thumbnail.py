@@ -98,8 +98,8 @@ async def music_thumbnails(app: AppInfo) -> int:
 
     await thumbnail_base(
         app,
-        "16x9-wh",
-        "16x9-bl",
+        app.config_param("music_thumbnail_variant0", "16x9-wh"),
+        app.config_param("music_thumbnail_variant1", "16x9-bl"),
         color=app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
     )
 
