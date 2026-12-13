@@ -25,7 +25,7 @@ config:
   #   0: Healer Full
   #   1: DPS Full
 
-  asset_prefix: "C:\\Users\\vaugh\\Videos"
+  asset_prefix: "C:\\Users\\vaugh\\Videos\\"
   asset_unix: /mnt/c/Users/vaugh/Videos
 
   intro_project: &project guild

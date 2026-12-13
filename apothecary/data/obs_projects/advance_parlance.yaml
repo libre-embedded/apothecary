@@ -24,9 +24,11 @@ config:
   y_offset: -24
 
   volume:
-    keys: 0.5
+    keys: 0.9
+    vocals: 0.9
   tracks:
     - keys
+    - vocals
 
 app:
   # - tasks.thumbnail.music_thumbnails
