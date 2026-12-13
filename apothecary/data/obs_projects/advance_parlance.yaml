@@ -23,6 +23,11 @@ config:
   x_offset: -48
   y_offset: -24
 
+  volume:
+    keys: 0.5
+  tracks:
+    - keys
+
 app:
-  - tasks.thumbnail.music_thumbnails
-  # - tasks.obs.record_song
+  # - tasks.thumbnail.music_thumbnails
+  - tasks.obs.record_song

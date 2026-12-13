@@ -4,9 +4,9 @@ A module implementing automation for recording sub-clips from raw recordings.
 
 # built-in
 import asyncio
+from collections.abc import AsyncIterator
 from pathlib import Path
 from shutil import rmtree
-from typing import AsyncIterator, Optional
 
 # third-party
 from experimental_lowqa.prompts import async_boolean_select
@@ -306,11 +306,7 @@ async def cod_promote_latest_music(app: AppInfo) -> int:
             app.logger,
             "ffmpeg",
             "-i",
-            str(
-                sorted(list(app_videos_path(app).joinpath("music").iterdir()))[
-                    -1
-                ]
-            ),
+            str(max(app_videos_path(app).joinpath("music").iterdir())),
             "-map",
             "0:a:1",
             "-vn",
@@ -724,14 +720,14 @@ async def viewer(app: AppInfo) -> int:
     """View clips."""
 
     # Wait for stop button press.
-    clips = list(app.search_structs(ObsClips))[0]
+    clips = next(iter(app.search_structs(ObsClips)))
     await clips.exit.wait()
 
     return 0
 
 
 def is_single_zero_cross(
-    current: int, previous: Optional[int], threshold: int
+    current: int, previous: int | None, threshold: int
 ) -> bool:
     """Determine if current and previous sample indicate zero cross."""
 
@@ -844,11 +840,11 @@ async def fix_audio(  # pylint: disable=too-many-locals,too-many-statements
 
                     # Go back to previous point if it's closer to zero
                     # in magnitude.
-                    if prev_left is not None and prev_right is not None:
-                        if abs(left) + abs(right) > abs(prev_left) + abs(
-                            prev_right
-                        ):
-                            zero_cross_offset -= 1
+                    if (prev_left is not None and prev_right is not None) and (
+                        abs(left) + abs(right)
+                        > abs(prev_left) + abs(prev_right)
+                    ):
+                        zero_cross_offset -= 1
 
                     break
 
