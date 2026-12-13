@@ -5,8 +5,10 @@ variants:
       width: &width 1920
       height: &height 1080
       scale: &scale 0.9
+      gradient_magnitude: &gradient 0.5
       background:
         color: logo.yellow
+        gradient_magnitude: &bg_gradient 0.333
 
   # YouTube banner
   - name: 16x9-black
@@ -27,8 +29,10 @@ variants:
       height: *height
       scale: *scale
       color: logo.yellow
+      gradient_magnitude: *gradient
       background:
         color: logo.purple
+        gradient_magnitude: *bg_gradient
 
   - name: 8x9
     data:
@@ -43,10 +47,10 @@ variants:
       width: *width
       height: *width
       scale: *scale
-      gradient_magnitude: &gradient 0.5
+      gradient_magnitude: *gradient
       background:
         color: logo.yellow
-        gradient_magnitude: &bg_gradient 0.333
+        gradient_magnitude: *bg_gradient
 
   - name: 8x9-yellow
     data:

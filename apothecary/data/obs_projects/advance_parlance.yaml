@@ -11,12 +11,18 @@ config:
 
   # - tasks.thumbnail.album_thumbnail
   album_thumbnail_variant: 1x1-yellow
-  font_scalar: 0.75
-  x_offset: 108
-  y_offset: -12
+  # font_scalar: 0.75
+  # x_offset: 108
+  # y_offset: -12
 
-  # music_thumbnail_variant0:
-  # music_thumbnail_variant1:
+  # - tasks.thumbnail.music_thumbnails
+  music_thumbnail_variant: 16x9-yellow
+  music_thumbnail_variant1: 16x9
+  album_text_color1: "#7f00ff"  # logo.purple
+  font_scalar: 0.75
+  x_offset: -48
+  y_offset: -24
 
 app:
   - tasks.thumbnail.music_thumbnails
+  # - tasks.obs.record_song

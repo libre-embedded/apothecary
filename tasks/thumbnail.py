@@ -40,6 +40,7 @@ async def thumbnail_base(
     project: str = "guild",
     color: str = DEFAULT_TEXT_COLOR,
     clean: bool = False,
+    idx_offset: int = 0,
 ) -> None:
     """Record a YouTube short with OBS."""
 
@@ -89,7 +90,9 @@ async def thumbnail_base(
     )
     for idx, variant in enumerate(variants):
         assert variant is not None
-        with subdir.joinpath(f"variant{idx}.png").open("wb") as path_fd:
+        with subdir.joinpath(f"variant{idx + idx_offset}.png").open(
+            "wb"
+        ) as path_fd:
             path_fd.write(variant)
 
 
@@ -98,9 +101,14 @@ async def music_thumbnails(app: AppInfo) -> int:
 
     await thumbnail_base(
         app,
-        app.config_param("music_thumbnail_variant0", "16x9-wh"),
-        app.config_param("music_thumbnail_variant1", "16x9-bl"),
+        app.config_param("music_thumbnail_variant", "16x9-wh"),
         color=app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
+    )
+    await thumbnail_base(
+        app,
+        app.config_param("music_thumbnail_variant1", "16x9-bl"),
+        color=app.config_param("album_text_color1", DEFAULT_TEXT_COLOR),
+        idx_offset=1,
     )
 
     return 0

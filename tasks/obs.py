@@ -9,8 +9,9 @@ blob/master/docs/generated/protocol.md#enums
 
 # built-in
 import asyncio
+from collections.abc import Iterator
 from contextlib import AsyncExitStack, suppress
-from typing import Any, Iterator, NamedTuple
+from typing import Any, NamedTuple
 
 # third-party
 from quasimoto.wave.reader import WaveReader
@@ -67,7 +68,7 @@ async def add_music_logo_sources(
     music: str,
     asset_prefix: str,
     suffix: str,
-    music_volume: float = None,
+    music_volume: float | None = None,
 ) -> tuple[list[str], list[str]]:
     """Add sources for animated music logos."""
 
@@ -483,7 +484,7 @@ async def build_quad(app: AppInfo) -> int:
         await film.add_scene(scene, switch=True)
 
         # Get latest 4 recordings.
-        recordings = list(sorted(recordings_dir.iterdir()))[-4:]
+        recordings = sorted(recordings_dir.iterdir())[-4:]
 
         text_kwargs = {
             "color": 4278255360,
@@ -671,7 +672,7 @@ async def handle_inner_transitions(
     suffix: str,
     intro_frames: int,
     is_short: bool = False,
-    short_scene: str = None,
+    short_scene: str | None = None,
 ) -> None:
     """Add inner-transition sources and schedule transition restarts."""
 
