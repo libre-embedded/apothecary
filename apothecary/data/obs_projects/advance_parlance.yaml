@@ -27,6 +27,13 @@ config:
   # record_video: false
   record_audio: false
 
+  has_vocals: true
+
+  intro_variant: 16x9-yellow
+  outro_variant: 16x9
+  fg_variant: yellow
+  bg_variant: purple
+
   mix: instrumental
   mixes:
     instrumental:
@@ -47,4 +54,6 @@ config:
 
 app:
   # - tasks.thumbnail.music_thumbnails
-  - tasks.obs.record_song
+  # - tasks.obs.record_song
+  # - tasks.shorts.produce_track
+  - tasks.music.music_video_backgrounds
