@@ -50,6 +50,8 @@ async def thumbnail_base(
     if any("1x1" in variant for variant in variant_strs):
         width = 3000
         height = width
+    elif any("9x16" in variant for variant in variant_strs):
+        width, height = VideoType.FULL_SHORT.width_height(app)
     else:
         width, height = VideoType.FOURK.width_height(app)
 
@@ -99,17 +101,27 @@ async def thumbnail_base(
 async def music_thumbnails(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
 
-    await thumbnail_base(
-        app,
+    variants = [
         app.config_param("music_thumbnail_variant", "16x9-wh"),
-        color=app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
-    )
-    await thumbnail_base(
-        app,
         app.config_param("music_thumbnail_variant1", "16x9-bl"),
-        color=app.config_param("album_text_color1", DEFAULT_TEXT_COLOR),
-        idx_offset=1,
-    )
+    ]
+    variants.append(variants[0].replace("16x9", "9x16"))
+    variants.append(variants[1].replace("16x9", "9x16"))
+
+    colors = [
+        app.config_param("album_text_color", DEFAULT_TEXT_COLOR),
+        app.config_param("album_text_color1", DEFAULT_TEXT_COLOR),
+    ]
+    colors.append(colors[0])
+    colors.append(colors[1])
+
+    for idx, variant in enumerate(variants):
+        await thumbnail_base(
+            app,
+            variant,
+            color=colors[idx],
+            idx_offset=idx,
+        )
 
     return 0
 

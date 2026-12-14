@@ -17,11 +17,19 @@ config:
 
   # - tasks.thumbnail.music_thumbnails
   music_thumbnail_variant: 16x9-yellow
-  music_thumbnail_variant1: 16x9
+  music_thumbnail_variant1: 16x9-purple
   album_text_color1: "#7f00ff"  # logo.purple
-  font_scalar: 0.75
-  x_offset: -48
-  y_offset: -24
+
+  # for 16x9
+  # font_scalar: 0.75
+  # x_offset: -48
+  # y_offset: -24
+
+  # for 9x16
+  font_scalar: 0.65
+  x_offset: 224
+  y_offset: 224
+
   youtube_keywords:
     - RP2350
     - Raspberry Pi
@@ -67,7 +75,7 @@ config:
   tracks: []
 
 app:
-  # - tasks.thumbnail.music_thumbnails
+  - tasks.thumbnail.music_thumbnails
   # - tasks.obs.record_song
   # - tasks.music.music_video_backgrounds
   # - tasks.intro.generate_common_intro_outro
@@ -75,5 +83,5 @@ app:
   # - tasks.shorts.vocals_full
   # - tasks.shorts.instrumental_short
   # - tasks.shorts.vocals_short
-  - tasks.publish.upload_youtube_music
+  # - tasks.publish.upload_youtube_music
   # - tasks.shorts.produce_track
