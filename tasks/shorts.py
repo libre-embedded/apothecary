@@ -234,18 +234,20 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         sources.append(source)
 
         # could hoist '2' variant to param at some point
-        intro_variant = app.config_param("intro_variant", color[:2]).replace(
+        # "intro_variant"
+        intro_variant = app.config_param("outro_variant", color[:2]).replace(
             "16x9-", ""
         )
-        outro_variant = app.config_param(
-            "outro_variant", intro_variant
-        ).replace("16x9-", "")
         intro_name = (
             f"{'9x16' if is_portrait else '16x9'}-{intro_variant}-2.{suffix}"
         )
-        outro_name = (
-            f"{'9x16' if is_portrait else '16x9'}-{outro_variant}-2.{suffix}"
-        )
+        # outro_variant = app.config_param(
+        #     "outro_variant", intro_variant
+        # ).replace("16x9-", "")
+        # outro_name = (
+        #     f"{'9x16' if is_portrait else '16x9'}-{outro_variant}-2.{suffix}"
+        # )
+        outro_name = intro_name
 
         source = "Intro Animation"
         await film.create_input(
@@ -339,11 +341,13 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
 
         # Background.
         source = f"{scene} Background"
+
         await film.create_input(
             source,
             "ffmpeg_source",
             scene=scene,
-            local_file=f"{asset_prefix}background-black"
+            local_file=f"{asset_prefix}background"
+            "-{app.config_param('bg_variant', 'black')}"
             f"{'-vertical' if is_portrait else ''}.{suffix}",
             restart_on_activate=False,
             pause=True,
@@ -368,7 +372,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
 
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
-        color = "white"
+        color = app.config_param("fg_variant", "white")
 
         # Drums (bottom).
         source = f"{scene} Drums Left"
@@ -514,7 +518,8 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
         # could hoist '2' variant to param at some point
         source = "Intro Animation"
         intro_outro_name = (
-            f"{'9x16' if is_portrait else '16x9'}-{color[:2]}-2.{suffix}"
+            f"{'9x16' if is_portrait else '16x9'}"
+            "-{color[:2] if color in ('black', 'white') else color}-2.{suffix}"
         )
         await film.create_input(
             source,
