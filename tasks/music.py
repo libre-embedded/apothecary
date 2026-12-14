@@ -555,6 +555,7 @@ async def music_video_backgrounds(
     suffix = app.config_param("animation_suffix", "", strict=True)
     has_vocals = app.config_param("has_vocals", True)
     vocals = base.joinpath("vocals.wav")
+    vocal_mix = base.joinpath("vocal_mix.wav")
 
     tasks = []
 
@@ -584,8 +585,8 @@ async def music_video_backgrounds(
                     height,
                     dry_run=not has_vocals and variant == fg_variant,
                     audio=(
-                        vocals
-                        if vocals.is_file() and variant == bg_variant
+                        vocal_mix
+                        if vocal_mix.is_file() and variant == bg_variant
                         else instrumental
                     ),
                     **background_kwargs,
@@ -605,8 +606,8 @@ async def music_video_backgrounds(
                     width,
                     dry_run=not has_vocals and variant == fg_variant,
                     audio=(
-                        vocals
-                        if vocals.is_file() and variant == bg_variant
+                        vocal_mix
+                        if vocal_mix.is_file() and variant == bg_variant
                         else instrumental
                     ),
                     **background_kwargs,

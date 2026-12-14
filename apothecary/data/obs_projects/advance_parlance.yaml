@@ -65,5 +65,5 @@ app:
   - tasks.music.music_video_backgrounds
   # - tasks.intro.generate_common_intro_outro
   # - tasks.shorts.instrumental_full
-  # - tasks.shorts.vocals_full
+  - tasks.shorts.vocals_full
   # - tasks.shorts.produce_track

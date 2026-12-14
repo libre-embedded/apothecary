@@ -37,6 +37,7 @@ from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import PLAY
 from apothecary.obs.settings import VideoType
 from apothecary.obs.time import ObsActionBuilder
+from apothecary.svgen import DEFAULT_BACKGROUND, DEFAULT_FOREGROUND
 from apothecary.video.measure import count_frames
 from apothecary.youtube import MAX_SHORT_S
 from tasks.music import music_video_backgrounds
@@ -61,8 +62,8 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         has_vocals = app.config_param("has_vocals", True, strict=True)
         suffix = app.config_param("animation_suffix", "", strict=True)
 
-        fg_variant = app.config_param("fg_variant", "white")
-        bg_variant = app.config_param("bg_variant", "black")
+        fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
+        bg_variant = app.config_param("bg_variant", DEFAULT_BACKGROUND)
 
         color = bg_variant if has_vocals else fg_variant
         background_color = fg_variant if has_vocals else bg_variant
@@ -237,7 +238,11 @@ async def instrumental_base(app: AppInfo, kind: VideoType) -> int:
         # "intro_variant"
         intro_variant = app.config_param(
             "outro_variant",
-            color[:2] if color in ("black", "white") else color,
+            (
+                color[:2]
+                if color in (DEFAULT_BACKGROUND, DEFAULT_FOREGROUND)
+                else color
+            ),
         ).replace("16x9-", "")
         intro_name = (
             f"{'9x16' if is_portrait else '16x9'}-{intro_variant}-2.{suffix}"
@@ -348,7 +353,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
             "ffmpeg_source",
             scene=scene,
             local_file=f"{asset_prefix}background"
-            "-{app.config_param('bg_variant', 'black')}"
+            f"-{app.config_param('bg_variant', DEFAULT_BACKGROUND)}"
             f"{'-vertical' if is_portrait else ''}.{suffix}",
             restart_on_activate=False,
             pause=True,
@@ -373,7 +378,7 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
 
         corner_length = 512
         center_length = max(canvas_height, canvas_width) - (2 * corner_length)
-        color = app.config_param("fg_variant", "white")
+        color = app.config_param("fg_variant", DEFAULT_FOREGROUND)
 
         # Drums (bottom).
         source = f"{scene} Drums Left"
@@ -518,9 +523,13 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
 
         # could hoist '2' variant to param at some point
         source = "Intro Animation"
+        color_str = (
+            color[:2]
+            if color in (DEFAULT_BACKGROUND, DEFAULT_FOREGROUND)
+            else color
+        )
         intro_outro_name = (
-            f"{'9x16' if is_portrait else '16x9'}-"
-            f"{color[:2] if color in ('black', 'white') else color}-2.{suffix}"
+            f"{'9x16' if is_portrait else '16x9'}-{color_str}-2.{suffix}"
         )
         await film.create_input(
             source,
@@ -711,7 +720,8 @@ async def healer_short(
                 source,
                 "ffmpeg_source",
                 scene=scene,
-                local_file=f"{prefix}-logo-circle-white.{suffix}",
+                local_file=f"{prefix}-logo-circle-"
+                f"{DEFAULT_FOREGROUND}.{suffix}",
                 restart_on_activate=False,
                 pause=True,
                 hw_decode=True,
@@ -960,7 +970,8 @@ async def dps_short(app: AppInfo) -> int:
                 source,
                 "ffmpeg_source",
                 scene=scene,
-                local_file=f"{prefix}-logo-circle-black.{suffix}",
+                local_file=f"{prefix}-logo-circle-"
+                f"{DEFAULT_BACKGROUND}.{suffix}",
                 restart_on_activate=False,
                 pause=True,
                 hw_decode=True,
