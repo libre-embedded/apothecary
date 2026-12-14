@@ -217,6 +217,7 @@ class SvgenConfig(UserDict[str, dict[str, Any]]):
                 LOG,
                 *args,
                 stdout=PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
                 stdin=self.compose(variant, composer=composer, data=data)
                 .encode_str(newlines=False)
                 .encode(),

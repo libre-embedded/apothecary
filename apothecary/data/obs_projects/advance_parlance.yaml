@@ -46,15 +46,15 @@ config:
       bass_vocal_accent: 0.4
       trombone: 0.3
 
-  tracks:
-    - keys
-    # - vocals  # vocal mix done
-    - bass_vocal_accent
-    - trombone
+  # - keys
+  # - vocals
+  # - bass_vocal_accent
+  # - trombone
+  tracks: []
 
 app:
   # - tasks.thumbnail.music_thumbnails
   # - tasks.obs.record_song
-  # - tasks.shorts.produce_track
-  # - tasks.music.music_video_backgrounds
+  - tasks.music.music_video_backgrounds
   - tasks.shorts.instrumental_full
+  # - tasks.shorts.produce_track

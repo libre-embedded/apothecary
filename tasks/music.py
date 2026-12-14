@@ -339,164 +339,6 @@ async def two_track_animations(app: AppInfo) -> int:
     return 0
 
 
-async def music_video_backgrounds(  # pylint: disable=too-many-locals
-    app: AppInfo,
-) -> int:
-    """Generate a background video for music videos."""
-
-    base = app_videos_path(app)
-    instrumental = base.joinpath("instrumental.wav")
-
-    assert await waveform_webms(app) == 0
-
-    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
-    fps = app.config_param("fps", 0, strict=True)
-    width = app.config_param("canvas_width", 0, strict=True)
-    height = app.config_param("canvas_height", 0, strict=True)
-    suffix = app.config_param("animation_suffix", "", strict=True)
-    has_vocals = app.config_param("has_vocals", True)
-
-    tasks = []
-
-    # Background videos.
-    fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
-    bg_variant = app.config_param("bg_variant", "black")
-
-    background_kwargs: dict[str, Any] = {
-        "compose": animated_background_monochrome_config,
-        "frame_data": irradiated_frame_data_meta,
-        "filter_depth": 4 * filter_depth,
-        "audio": instrumental,
-    }
-    if DEFAULT_FOREGROUND in (fg_variant, bg_variant):
-        background_kwargs["compose"] = animated_background_config
-        background_kwargs["frame_data"] = background_frame_data_meta
-
-    for variant in [fg_variant, bg_variant]:
-        output = base.joinpath(f"background-{variant}.{suffix}")
-        if not output.is_file():
-            tasks.append(
-                logo_graphic(
-                    output,
-                    SvgenConfig(project="guild_background"),
-                    variant,
-                    fps,
-                    width,
-                    height,
-                    dry_run=not has_vocals and variant == fg_variant,
-                    **background_kwargs,
-                )
-            )
-
-        # For shorts.
-        output = base.joinpath(f"background-{variant}-vertical.{suffix}")
-        if not output.is_file() and app.config_param("do_vertical", True):
-            tasks.append(
-                logo_graphic(
-                    output,
-                    SvgenConfig(project="guild_background"),
-                    variant + "-vertical",
-                    fps,
-                    height,
-                    width,
-                    dry_run=not has_vocals and variant == fg_variant,
-                    **background_kwargs,
-                )
-            )
-
-        corner_length = 512  # could move to config
-
-        guild_proj = SvgenConfig(project="guild")
-
-        # Animate these tracks the same.
-        for name in ["bass", "keys"]:
-            audio = base.joinpath(f"{name}.wav")
-            output = base.joinpath(f"{name}-{variant}.{suffix}")
-            if not output.is_file() and audio.is_file():
-                tasks.append(
-                    logo_graphic(
-                        output,
-                        guild_proj,
-                        variant,
-                        fps,
-                        corner_length,
-                        corner_length,
-                        frame_data=corner_frame_data_meta,
-                        audio=audio,
-                        filter_depth=3 * filter_depth,
-                        dry_run=not has_vocals and variant == bg_variant,
-                    )
-                )
-
-        # Mono for bottom corners.
-        name = "drums"
-        audio = base.joinpath(f"{name}.wav")
-        if audio.is_file():
-            output = base.joinpath(f"{name}-left-{variant}.{suffix}")
-            if not output.is_file():
-                tasks.append(
-                    logo_graphic(
-                        output,
-                        guild_proj,
-                        variant,
-                        fps,
-                        corner_length,
-                        corner_length,
-                        frame_data=music_video_left_frame_data_meta,
-                        audio=audio,
-                        filter_depth=filter_depth,
-                        strategy=FrameDataStrategy.LEFT_RIGHT,
-                        dry_run=not has_vocals and variant == bg_variant,
-                    )
-                )
-            output = base.joinpath(f"{name}-right-{variant}.{suffix}")
-            if not output.is_file():
-                tasks.append(
-                    logo_graphic(
-                        output,
-                        guild_proj,
-                        variant,
-                        fps,
-                        corner_length,
-                        corner_length,
-                        frame_data=music_video_right_frame_data_meta,
-                        audio=audio,
-                        filter_depth=filter_depth,
-                        strategy=FrameDataStrategy.LEFT_RIGHT,
-                        dry_run=not has_vocals and variant == bg_variant,
-                    )
-                )
-
-        center = base.joinpath(f"center-{variant}.{suffix}")
-        if not center.is_file():
-            center_length = width - (2 * corner_length)
-
-            # Use vocals for white mask variant if present.
-            audio = instrumental
-            vocals = base.joinpath("vocals.wav")
-            if vocals.is_file() and variant == fg_variant:
-                audio = vocals
-
-            tasks.append(
-                logo_graphic(
-                    center,
-                    guild_proj,
-                    variant,
-                    fps,
-                    center_length,
-                    center_length,
-                    frame_data=corner_frame_data_meta,
-                    audio=audio,
-                    filter_depth=2 * filter_depth,
-                    dry_run=not has_vocals and variant == bg_variant,
-                )
-            )
-
-    await asyncio.gather(*tasks)
-
-    return 0
-
-
 # could hoist to config
 MUSIC_LOGO_VARIANTS = ["circle-black", "circle-white"]
 
@@ -690,5 +532,181 @@ async def outer_border(app: AppInfo) -> int:
 
     # Generate borders.
     await asyncio.gather(*tasks)
+
+    return 0
+
+
+# pylint: disable=too-many-locals,too-many-statements,too-many-branches
+async def music_video_backgrounds(
+    app: AppInfo,
+) -> int:
+    """Generate a background video for music videos."""
+
+    base = app_videos_path(app)
+    instrumental = base.joinpath("instrumental.wav")
+
+    assert await waveform_webms(app) == 0
+
+    filter_depth = app.config_param("animation_filter_depth", 0, strict=True)
+    fps = app.config_param("fps", 0, strict=True)
+    width = app.config_param("canvas_width", 0, strict=True)
+    height = app.config_param("canvas_height", 0, strict=True)
+    suffix = app.config_param("animation_suffix", "", strict=True)
+    has_vocals = app.config_param("has_vocals", True)
+
+    tasks = []
+
+    # Background videos.
+    fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
+    bg_variant = app.config_param("bg_variant", "black")
+
+    background_kwargs: dict[str, Any] = {
+        "compose": animated_background_monochrome_config,
+        "frame_data": irradiated_frame_data_meta,
+        "filter_depth": 4 * filter_depth,
+        "audio": instrumental,
+    }
+    if DEFAULT_FOREGROUND in (fg_variant, bg_variant):
+        background_kwargs["compose"] = animated_background_config
+        background_kwargs["frame_data"] = background_frame_data_meta
+
+    for variant in [fg_variant, bg_variant]:
+        output = base.joinpath(f"background-{variant}.{suffix}")
+        if not output.is_file():
+            tasks.append(
+                logo_graphic(
+                    output,
+                    SvgenConfig(project="guild_background"),
+                    variant,
+                    fps,
+                    width,
+                    height,
+                    dry_run=not has_vocals and variant == fg_variant,
+                    **background_kwargs,
+                )
+            )
+
+        # For shorts.
+        output = base.joinpath(f"background-{variant}-vertical.{suffix}")
+        if not output.is_file() and app.config_param("do_vertical", True):
+            tasks.append(
+                logo_graphic(
+                    output,
+                    SvgenConfig(project="guild_background"),
+                    variant + "-vertical",
+                    fps,
+                    height,
+                    width,
+                    dry_run=not has_vocals and variant == fg_variant,
+                    **background_kwargs,
+                )
+            )
+
+        if tasks:
+            await asyncio.gather(*tasks)
+            tasks = []
+
+        corner_length = 512  # could move to config
+
+        guild_proj = SvgenConfig(project="guild")
+
+        # Animate these tracks the same.
+        for name in ["bass", "keys"]:
+            audio = base.joinpath(f"{name}.wav")
+            output = base.joinpath(f"{name}-{variant}.{suffix}")
+            if not output.is_file() and audio.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        guild_proj,
+                        variant,
+                        fps,
+                        corner_length,
+                        corner_length,
+                        frame_data=corner_frame_data_meta,
+                        audio=audio,
+                        filter_depth=3 * filter_depth,
+                        dry_run=not has_vocals and variant == bg_variant,
+                    )
+                )
+
+        if tasks:
+            await asyncio.gather(*tasks)
+            tasks = []
+
+        # Mono for bottom corners.
+        name = "drums"
+        audio = base.joinpath(f"{name}.wav")
+        if audio.is_file():
+            output = base.joinpath(f"{name}-left-{variant}.{suffix}")
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        guild_proj,
+                        variant,
+                        fps,
+                        corner_length,
+                        corner_length,
+                        frame_data=music_video_left_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                        strategy=FrameDataStrategy.LEFT_RIGHT,
+                        dry_run=not has_vocals and variant == bg_variant,
+                    )
+                )
+            output = base.joinpath(f"{name}-right-{variant}.{suffix}")
+            if not output.is_file():
+                tasks.append(
+                    logo_graphic(
+                        output,
+                        guild_proj,
+                        variant,
+                        fps,
+                        corner_length,
+                        corner_length,
+                        frame_data=music_video_right_frame_data_meta,
+                        audio=audio,
+                        filter_depth=filter_depth,
+                        strategy=FrameDataStrategy.LEFT_RIGHT,
+                        dry_run=not has_vocals and variant == bg_variant,
+                    )
+                )
+
+        if tasks:
+            await asyncio.gather(*tasks)
+            tasks = []
+
+        center = base.joinpath(f"center-{variant}.{suffix}")
+        if not center.is_file():
+            center_length = width - (2 * corner_length)
+
+            # Use vocals for white mask variant if present.
+            audio = instrumental
+            vocals = base.joinpath("vocals.wav")
+            if vocals.is_file() and variant == fg_variant:
+                audio = vocals
+
+            tasks.append(
+                logo_graphic(
+                    center,
+                    guild_proj,
+                    variant,
+                    fps,
+                    center_length,
+                    center_length,
+                    frame_data=corner_frame_data_meta,
+                    audio=audio,
+                    filter_depth=2 * filter_depth,
+                    dry_run=not has_vocals and variant == bg_variant,
+                )
+            )
+
+        if tasks:
+            await asyncio.gather(*tasks)
+            tasks = []
+
+    if tasks:
+        await asyncio.gather(*tasks)
 
     return 0
