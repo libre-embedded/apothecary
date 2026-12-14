@@ -1,7 +1,7 @@
 ---
 variants:
   - name: 16x9
-    data:
+    data: &main_purple
       width: &width 1920
       height: &height 1080
       scale: &scale 0.9
@@ -9,6 +9,9 @@ variants:
       background:
         color: logo.yellow
         gradient_magnitude: &bg_gradient 0.333
+
+  - name: 16x9-purple
+    data: *main_purple
 
   # YouTube banner
   - name: 16x9-black
@@ -135,7 +138,7 @@ variants:
       color: white
       background:
         color: black
-  - name: 9x16
+  - name: 9x16-purple
     data:
       width: *height
       height: *width

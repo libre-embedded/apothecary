@@ -30,7 +30,7 @@ config:
   has_vocals: true
 
   intro_variant: 16x9-yellow
-  outro_variant: 16x9
+  outro_variant: 16x9-purple
   fg_variant: yellow
   bg_variant: purple
 

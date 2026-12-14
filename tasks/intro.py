@@ -176,7 +176,7 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
     durations = [0.5, 1, 1.5, 3]
     variants = [
         (
-            "16x9",
+            "16x9-purple",
             (cfg_width, cfg_height),
             intro_frame_data_meta,
             outro_frame_data_meta,
@@ -224,7 +224,7 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
             outro_frame_data_bw_meta,
         ),
         (
-            "9x16",
+            "9x16-purple",
             (cfg_height, cfg_width),
             intro_frame_data_bw_meta,
             outro_frame_data_bw_meta,
