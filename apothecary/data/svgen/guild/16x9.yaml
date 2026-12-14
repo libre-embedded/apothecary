@@ -135,6 +135,25 @@ variants:
       color: white
       background:
         color: black
+  - name: 9x16
+    data:
+      width: *height
+      height: *width
+      scale: *scale
+      gradient_magnitude: *gradient
+      background:
+        color: logo.yellow
+        gradient_magnitude: *bg_gradient
+  - name: 9x16-yellow
+    data:
+      width: *height
+      height: *width
+      scale: *scale
+      color: logo.yellow
+      gradient_magnitude: *gradient
+      background:
+        color: logo.purple
+        gradient_magnitude: *bg_gradient
   - name: 9x16-wh
     data:
       width: *height
