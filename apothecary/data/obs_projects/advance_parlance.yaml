@@ -22,6 +22,13 @@ config:
   font_scalar: 0.75
   x_offset: -48
   y_offset: -24
+  youtube_keywords:
+    - RP2350
+    - Raspberry Pi
+    - UK
+    - United Kingdom
+    - RISC-V
+    - Garden of Eden
 
   # used for mix-level passes (listen + vu meter clip check)
   # record_video: false
@@ -68,5 +75,5 @@ app:
   # - tasks.shorts.vocals_full
   # - tasks.shorts.instrumental_short
   # - tasks.shorts.vocals_short
-  - tasks.publish.upscale_4k_music
+  - tasks.publish.upload_youtube_music
   # - tasks.shorts.produce_track
