@@ -602,10 +602,6 @@ async def music_video_backgrounds(
                 )
             )
 
-        if tasks:
-            await asyncio.gather(*tasks)
-            tasks = []
-
         corner_length = 512  # could move to config
 
         guild_proj = SvgenConfig(project="guild")
@@ -629,10 +625,6 @@ async def music_video_backgrounds(
                         dry_run=not has_vocals and variant == bg_variant,
                     )
                 )
-
-        if tasks:
-            await asyncio.gather(*tasks)
-            tasks = []
 
         # Mono for bottom corners.
         name = "drums"
@@ -673,10 +665,6 @@ async def music_video_backgrounds(
                     )
                 )
 
-        if tasks:
-            await asyncio.gather(*tasks)
-            tasks = []
-
         center = base.joinpath(f"center-{variant}.{suffix}")
         if not center.is_file():
             center_length = width - (2 * corner_length)
@@ -701,10 +689,6 @@ async def music_video_backgrounds(
                     dry_run=not has_vocals and variant == bg_variant,
                 )
             )
-
-        if tasks:
-            await asyncio.gather(*tasks)
-            tasks = []
 
     if tasks:
         await asyncio.gather(*tasks)

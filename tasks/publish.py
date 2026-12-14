@@ -118,8 +118,6 @@ async def upload_youtube_wow(app: AppInfo) -> int:
 
     assert (await upscale_4k(app)) == 0
 
-    # api_key = "AIzaSyCIsQ1WMz5P3p6vWMqHLTgYyj_BgeIqfYo"  # not used
-
     cuts = app_videos_path(app).joinpath("cuts")
 
     base = app.config_param("youtube_name_prefix", "") + app.config_param(
