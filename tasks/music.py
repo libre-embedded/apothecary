@@ -24,6 +24,7 @@ from apothecary.obs.context import (
 from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART
 from apothecary.obs.settings import VideoType
+from apothecary.svgen import DEFAULT_BACKGROUND, DEFAULT_FOREGROUND
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.animations.border import animated_border_config
 from apothecary.svgen.animations.logo import (
@@ -247,9 +248,6 @@ async def two_track_horizontal(
     return await two_track_base(app, VideoType.STANDARD)
 
 
-DEFAULT_FOREGROUND = "white"
-
-
 async def two_track_vertical(
     app: AppInfo,
 ) -> int:
@@ -266,7 +264,7 @@ async def two_track_animations(app: AppInfo) -> int:
     fps = app.config_param("fps", 0, strict=True)
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
-    variant = "black"
+    variant = DEFAULT_BACKGROUND
 
     tasks = []
 
@@ -340,7 +338,10 @@ async def two_track_animations(app: AppInfo) -> int:
 
 
 # could hoist to config
-MUSIC_LOGO_VARIANTS = ["circle-black", "circle-white"]
+MUSIC_LOGO_VARIANTS = [
+    f"circle-{DEFAULT_BACKGROUND}",
+    f"circle-{DEFAULT_FOREGROUND}",
+]
 
 
 async def logo_dev(app: AppInfo) -> int:
@@ -559,7 +560,7 @@ async def music_video_backgrounds(
 
     # Background videos.
     fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
-    bg_variant = app.config_param("bg_variant", "black")
+    bg_variant = app.config_param("bg_variant", DEFAULT_BACKGROUND)
 
     background_kwargs: dict[str, Any] = {
         "compose": animated_background_monochrome_config,

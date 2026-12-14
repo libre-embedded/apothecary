@@ -6,6 +6,9 @@ A module implementing svgen-related interfaces.
 from svgen.element.circle import Circle
 from svgen.element.path import Path, PathBuilder, PathCmd
 
+DEFAULT_FOREGROUND = "white"
+DEFAULT_BACKGROUND = "black"
+
 
 def inner_polygon(
     circle: Circle,

@@ -4,10 +4,11 @@ A module implementing album-related tasks.
 
 # built-in
 import asyncio
+from collections.abc import Iterator
 from contextlib import AsyncExitStack
-import math
+from math import log2
 from pathlib import Path
-from typing import Any, Iterator, cast
+from typing import Any, cast
 
 # third-party
 import numpy as np
@@ -44,6 +45,7 @@ from apothecary.obs.context import (
 from apothecary.obs.fft import add_fft_sources, add_waveform_sources
 from apothecary.obs.film import RESTART, ObsFilm
 from apothecary.obs.settings import VideoType
+from apothecary.svgen import DEFAULT_BACKGROUND, DEFAULT_FOREGROUND
 from apothecary.svgen.animations import FrameDataGenerator
 from apothecary.svgen.animations.logo import (
     background_frame_data_meta,
@@ -195,9 +197,7 @@ def fft_waveform_config_raw(
 
     def x_coord(idx: int) -> float:
         """Get x coordinate."""
-        return cast(int, config["width"]) * (
-            math.log2(idx) / math.log2(len(points))
-        )
+        return cast(int, config["width"]) * (log2(idx) / log2(len(points)))
 
     builder.point(Point(), PathCmd.MOVE)
 
@@ -504,14 +504,16 @@ async def waveform_webms_audio(
     audio: Path,
     logo: bool = False,
     background: bool = False,
-    variant: str = None,
+    variant: str | None = None,
     name_suffix: str = "",
 ) -> int:
     """A developmental application."""
 
     # Use foreground variant by default.
     if variant is None:
-        variant = f"waveform-{app.config_param('fg_variant', 'white')}"
+        variant = (
+            f"waveform-{app.config_param('fg_variant', DEFAULT_FOREGROUND)}"
+        )
 
     assert audio.is_file(), audio
 
@@ -619,7 +621,7 @@ async def waveform_webms_audio(
                     logo_graphic(
                         output,
                         config,
-                        "white",
+                        DEFAULT_FOREGROUND,
                         fps,
                         logo_width,
                         logo_width,
@@ -633,7 +635,7 @@ async def waveform_webms_audio(
     if background:
         output = base.joinpath(f"background.{suffix}")
         config = SvgenConfig(project="guild_background")
-        variant = "black"
+        variant = DEFAULT_BACKGROUND
         if not output.is_file():
             tasks.append(
                 asyncio.create_task(
@@ -679,39 +681,37 @@ async def waveform_webms_audio(
 async def waveform_webms_instrumental(app: AppInfo) -> int:
     """A developmental application."""
 
-    base = app_videos_path(app)
     suffix = app.config_param("audio_suffix", "", strict=True)
     return await waveform_webms_audio(
-        app, base.joinpath(f"instrumental.{suffix}")
+        app,
+        app_videos_path(app).joinpath(f"instrumental.{suffix}"),
+        variant="waveform-"
+        f"{app.config_param('bg_variant', DEFAULT_BACKGROUND)}",
     )
 
 
 async def waveform_webms_vocals(app: AppInfo) -> int:
     """A developmental application."""
 
-    base = app_videos_path(app)
     suffix = app.config_param("audio_suffix", "", strict=True)
-
-    assert (
-        await waveform_webms_audio(
-            app,
-            base.joinpath(f"instrumental.{suffix}"),
-            variant="waveform-black",
-        )
-        == 0
-    )
-
     return await waveform_webms_audio(
-        app, base.joinpath(f"vocal_mix.{suffix}"), name_suffix="-vocal_mix"
+        app,
+        app_videos_path(app).joinpath(f"vocal_mix.{suffix}"),
+        name_suffix="-vocal_mix",
+        variant="waveform-"
+        f"{app.config_param('fg_variant', DEFAULT_FOREGROUND)}",
     )
 
 
 async def waveform_webms(app: AppInfo) -> int:
     """A developmental application."""
 
+    assert await waveform_webms_instrumental(app) == 0
+
     if app.config_param("has_vocals", False, strict=True):
-        return await waveform_webms_vocals(app)
-    return await waveform_webms_instrumental(app)
+        assert await waveform_webms_vocals(app) == 0
+
+    return 0
 
 
 async def waveform_webms_dev(app: AppInfo) -> int:
