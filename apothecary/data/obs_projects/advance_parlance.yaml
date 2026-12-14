@@ -23,12 +23,27 @@ config:
   x_offset: -48
   y_offset: -24
 
-  volume:
-    keys: 0.9
-    vocals: 0.9
+  # used for mix-level passes (listen + vu meter clip check)
+  # record_video: false
+  record_audio: false
+
+  mix: instrumental
+  mixes:
+    instrumental:
+      keys: 0.7
+      bass_vocal_accent: 0.5
+      trombone: 0.35
+    vocal:
+      keys: 0.7
+      vocals: 0.8
+      bass_vocal_accent: 0.4
+      trombone: 0.3
+
   tracks:
     - keys
-    - vocals
+    # - vocals  # vocal mix done
+    - bass_vocal_accent
+    - trombone
 
 app:
   # - tasks.thumbnail.music_thumbnails

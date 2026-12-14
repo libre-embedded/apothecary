@@ -5,9 +5,9 @@ runtimepy applications.
 
 # built-in
 import asyncio
+from collections.abc import AsyncIterator, Iterator
 from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from pathlib import Path
-from typing import AsyncIterator, Iterator
 
 # third-party
 from runtimepy.net.arbiter.info import AppInfo
@@ -132,17 +132,24 @@ async def obs_film(
 
 
 @contextmanager
-def recording_scope(actions: ObsActions) -> Iterator[None]:
+def recording_scope(
+    actions: ObsActions, do_record: bool = True
+) -> Iterator[None]:
     """
     Add a recording scope to the beginning and end of an OBS actions list.
     """
 
-    actions.append(build_request("StartRecord")[1])
+    if do_record:
+        actions.append(build_request("StartRecord")[1])
+
     yield
+
+    if do_record:
+        actions.append(build_request("StopRecord")[1])
+
     actions.extend(
         [
             build_request("GetStats")[1],
             build_request("GetRecordStatus")[1],
-            build_request("StopRecord")[1],
         ]
     )

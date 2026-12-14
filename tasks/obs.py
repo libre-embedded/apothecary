@@ -375,7 +375,12 @@ async def record_song(app: AppInfo) -> int:
         assert tracks
         app.logger.info("Found files for tracks: %s.", tracks)
 
+        # Load (initial) track volume data.
         volumes: dict[str, float] = app.config_param("volume", {})
+        mix = app.config_param("mix", "")
+        if mix:
+            volumes.update(app.config_param("mixes", {mix: {}})[mix])
+
         syncs: dict[str, int] = app.config_param("sync", {})
 
         scene_name = "record_song"
@@ -401,7 +406,9 @@ async def record_song(app: AppInfo) -> int:
         await film.pause_and_cursor(fps, *tracks)
 
         actions: ObsActions = []
-        with recording_scope(actions):
+        with recording_scope(
+            actions, do_record=app.config_param("record_video", True)
+        ):
             # Un-pause everything.
             actions.extend(
                 [build_media_input_action(PLAY, name=x)[1] for x in tracks]
