@@ -148,7 +148,8 @@ async def generate_no_alpha_outros(  # pylint: disable=too-many-locals
                     )
                 )
 
-    await asyncio.gather(*tasks.values())
+    if tasks:
+        await asyncio.gather(*tasks.values())
 
     # Update frame count database.
     cache = FileCache(base.joinpath("outro", "frame_counts.yaml"))
@@ -311,7 +312,8 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         )
                     )
 
-    await asyncio.gather(*tasks["inner"].values())
+        await asyncio.gather(*tasks["inner"].values())
+        tasks["inner"] = {}
 
     subdir = base.joinpath("intro")
     subdir.mkdir(parents=True, exist_ok=True)
@@ -364,7 +366,8 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         )
                     )
 
-    await asyncio.gather(*tasks["intro"].values())
+        await asyncio.gather(*tasks["intro"].values())
+        tasks["intro"] = {}
 
     subdir = base.joinpath("outro")
     subdir.mkdir(parents=True, exist_ok=True)
@@ -417,7 +420,8 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
                         )
                     )
 
-    await asyncio.gather(*tasks["outro"].values())
+        await asyncio.gather(*tasks["outro"].values())
+        tasks["outro"] = {}
 
     # Update frame count database.
     for subdir_str in ["intro", "inner", "outro"]:
