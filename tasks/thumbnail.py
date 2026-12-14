@@ -34,7 +34,7 @@ def project_thumbnail_data(
 DEFAULT_TEXT_COLOR = "lime"
 
 
-async def thumbnail_base(
+async def thumbnail_base(  # pylint: disable=too-many-locals
     app: AppInfo,
     *variant_strs: str,
     project: str = "guild",
@@ -59,17 +59,20 @@ async def thumbnail_base(
 
     font_size = (height // 12) * app.config_param("font_scalar", 1)
 
-    data: dict[str, Any] = {
-        "text": [
+    data: dict[str, Any] = {}
+    texts: list[dict[str, Any]] = app.config_param("thumbnail_texts", [])
+    if texts:
+        data["text"] = texts
+    else:
+        data["text"] = [
             {
                 "y": font_size * 5 / 4,
                 "size": f"{font_size}px",
                 "color": color,
-                "opacity": 0.5,
+                "opacity": app.config_param("thumbnail_text_opacity", 0.5),
             }
-        ],
-    }
-    project_thumbnail_data(app, data, font_size, width)
+        ]
+        project_thumbnail_data(app, data, font_size, width)
 
     subdir = base.joinpath("thumbnail")
 
