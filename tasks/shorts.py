@@ -519,8 +519,8 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
         # could hoist '2' variant to param at some point
         source = "Intro Animation"
         intro_outro_name = (
-            f"{'9x16' if is_portrait else '16x9'}"
-            "-{color[:2] if color in ('black', 'white') else color}-2.{suffix}"
+            f"{'9x16' if is_portrait else '16x9'}-"
+            f"{color[:2] if color in ('black', 'white') else color}-2.{suffix}"
         )
         await film.create_input(
             source,
