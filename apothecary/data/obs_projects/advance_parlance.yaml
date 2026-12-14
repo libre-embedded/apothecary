@@ -46,6 +46,11 @@ config:
       bass_vocal_accent: 0.4
       trombone: 0.3
 
+  # For animation logic.
+  bass_track_name: bass_vocal_accent
+  keys_track_name: trombone
+  drums_track_name: keys
+
   # - keys
   # - vocals
   # - bass_vocal_accent

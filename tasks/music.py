@@ -608,7 +608,9 @@ async def music_video_backgrounds(
 
         # Animate these tracks the same.
         for name in ["bass", "keys"]:
-            audio = base.joinpath(f"{name}.wav")
+            audio = base.joinpath(
+                f"{app.config_param(f'{name}_track_name', name)}.wav"
+            )
             output = base.joinpath(f"{name}-{variant}.{suffix}")
             if not output.is_file() and audio.is_file():
                 tasks.append(
@@ -628,7 +630,9 @@ async def music_video_backgrounds(
 
         # Mono for bottom corners.
         name = "drums"
-        audio = base.joinpath(f"{name}.wav")
+        audio = base.joinpath(
+            f"{app.config_param('drums_track_name', name)}.wav"
+        )
         if audio.is_file():
             output = base.joinpath(f"{name}-left-{variant}.{suffix}")
             if not output.is_file():
