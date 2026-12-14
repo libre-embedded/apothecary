@@ -553,6 +553,7 @@ async def music_video_backgrounds(
     height = app.config_param("canvas_height", 0, strict=True)
     suffix = app.config_param("animation_suffix", "", strict=True)
     has_vocals = app.config_param("has_vocals", True)
+    vocals = base.joinpath("vocals.wav")
 
     tasks = []
 
@@ -564,7 +565,6 @@ async def music_video_backgrounds(
         "compose": animated_background_monochrome_config,
         "frame_data": irradiated_frame_data_meta,
         "filter_depth": 4 * filter_depth,
-        "audio": instrumental,
     }
     if DEFAULT_FOREGROUND in (fg_variant, bg_variant):
         background_kwargs["compose"] = animated_background_config
@@ -582,6 +582,11 @@ async def music_video_backgrounds(
                     width,
                     height,
                     dry_run=not has_vocals and variant == fg_variant,
+                    audio=(
+                        vocals
+                        if vocals.is_file() and variant == bg_variant
+                        else instrumental
+                    ),
                     **background_kwargs,
                 )
             )
@@ -598,6 +603,11 @@ async def music_video_backgrounds(
                     height,
                     width,
                     dry_run=not has_vocals and variant == fg_variant,
+                    audio=(
+                        vocals
+                        if vocals.is_file() and variant == bg_variant
+                        else instrumental
+                    ),
                     **background_kwargs,
                 )
             )
@@ -675,7 +685,6 @@ async def music_video_backgrounds(
 
             # Use vocals for white mask variant if present.
             audio = instrumental
-            vocals = base.joinpath("vocals.wav")
             if vocals.is_file() and variant == fg_variant:
                 audio = vocals
 
