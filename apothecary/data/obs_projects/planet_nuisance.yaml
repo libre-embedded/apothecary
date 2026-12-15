@@ -28,5 +28,6 @@ config:
 
 app:
   # - tasks.obs.record_song
-  - tasks.music.two_track_animations
-  # - tasks.music.two_track_horizontal
+  # - tasks.intro.generate_common_intro_outro
+  # - tasks.music.two_track_animations
+  - tasks.music.two_track_horizontal

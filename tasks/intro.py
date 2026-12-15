@@ -200,6 +200,18 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
             outro_frame_data_meta,
         ),
         (
+            "16x9-red",
+            (cfg_width, cfg_height),
+            intro_frame_data_meta,
+            outro_frame_data_meta,
+        ),
+        (
+            "16x9-blue",
+            (cfg_width, cfg_height),
+            intro_frame_data_meta,
+            outro_frame_data_meta,
+        ),
+        (
             "16x9-circle-yellow",
             (cfg_width, cfg_height),
             intro_frame_data_meta,
@@ -231,6 +243,18 @@ async def generate_common_intro_outro(  # pylint: disable=too-many-locals
         ),
         (
             "9x16-yellow",
+            (cfg_height, cfg_width),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
+        (
+            "9x16-red",
+            (cfg_height, cfg_width),
+            intro_frame_data_bw_meta,
+            outro_frame_data_bw_meta,
+        ),
+        (
+            "9x16-blue",
             (cfg_height, cfg_width),
             intro_frame_data_bw_meta,
             outro_frame_data_bw_meta,

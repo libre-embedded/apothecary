@@ -212,7 +212,18 @@ async def two_track_base(  # pylint: disable=too-many-locals
 
         await film.pause_and_cursor(fps, *sources)
 
-        intro_outro_name = f"{'9x16' if is_portrait else '16x9'}-wh-2.{suffix}"
+        color = app.config_param("fg_variant", DEFAULT_FOREGROUND)
+        intro_variant = app.config_param(
+            "intro_outro_variant",
+            (
+                color[:2]
+                if color in (DEFAULT_BACKGROUND, DEFAULT_FOREGROUND)
+                else color
+            ),
+        ).replace("16x9-", "")
+        intro_outro_name = (
+            f"{'9x16' if is_portrait else '16x9'}-{intro_variant}-2.{suffix}"
+        )
         intro = animations.stage_source("intro", intro_outro_name)
         outro = animations.stage_source("outro", intro_outro_name)
         await animations.add_staged_sources()

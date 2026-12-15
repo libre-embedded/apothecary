@@ -37,6 +37,28 @@ variants:
         color: logo.purple
         gradient_magnitude: *bg_gradient
 
+  - name: 16x9-red
+    data:
+      width: *width
+      height: *height
+      scale: *scale
+      color: logo.red
+      gradient_magnitude: *gradient
+      background:
+        color: logo.blue
+        gradient_magnitude: *bg_gradient
+
+  - name: 16x9-blue
+    data:
+      width: *width
+      height: *height
+      scale: *scale
+      color: logo.blue
+      gradient_magnitude: *gradient
+      background:
+        color: logo.red
+        gradient_magnitude: *bg_gradient
+
   - name: 8x9
     data:
       width: &half 960
