@@ -30,4 +30,7 @@ app:
   # - tasks.obs.record_song
   # - tasks.intro.generate_common_intro_outro
   # - tasks.music.two_track_animations
-  - tasks.music.two_track_horizontal
+  # - tasks.music.two_track_horizontal
+  - tasks.music.two_track_vertical
+  # - tasks.wow.irradiated_upscale
+  # - tasks.wow.two_track_upload
