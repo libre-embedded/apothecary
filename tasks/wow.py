@@ -406,12 +406,17 @@ def irradiated_frame_data_meta(
 def variant_info(app: AppInfo) -> tuple[str, str]:
     """Get variant and logo variant for the configured project."""
 
+    fg_variant = app.config_param("fg_variant", "")
+    bg_variant = app.config_param("bg_variant", "")
+    if fg_variant and bg_variant:
+        return bg_variant, fg_variant
+
     if app.config_param("grayscale", False):
         variant = "black"
         logo_variant = "white"
     elif app.config_param("is_cod", False):
-        variant = "blue"  # "red"
-        logo_variant = "red"  # "blue"
+        variant = "blue"
+        logo_variant = "red"
     elif app.config_param("is_jupiter", False):
         variant = "jovianbg"
         logo_variant = "jovianfg"
