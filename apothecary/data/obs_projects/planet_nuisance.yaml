@@ -1,0 +1,18 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug planet_nuisance
+  asset_subdir: *slug
+
+  youtube_name: "\"Planet Nuisance\""
+
+  # record_audio: false
+  has_vocals: true
+
+  tracks:
+    - instrumental
+
+app:
+  - tasks.obs.record_song
