@@ -9,24 +9,32 @@ config:
   youtube_name: "\"Planet Nuisance\""
   album_text_color: &color white
   music_thumbnail_variant: 16x9-blue
+  album_thumbnail_variant: 1x1-blue
   youtube_keywords: []
-  x_offset: -108
   thumbnail_text_opacity: &opacity 0.666
 
+  # for 16x9
+  # x_offset: -108
+
+  # for album
+  font_scalar: 0.75
+  x_offset: 108
+  # y_offset: -12
+
   # for 9x16
-  thumbnail_texts:
-    - y: 400
-      x: 144
-      size: 196
-      color: *color
-      opacity: *opacity
-      text: "\"Planet"
-    - y: 1720
-      x: 48
-      size: 196
-      color: *color
-      opacity: *opacity
-      text: "Nuisance\""
+  # thumbnail_texts:
+  #   - y: 400
+  #     x: 144
+  #     size: 196
+  #     color: *color
+  #     opacity: *opacity
+  #     text: "\"Planet"
+  #   - y: 1720
+  #     x: 48
+  #     size: 196
+  #     color: *color
+  #     opacity: *opacity
+  #     text: "Nuisance\""
 
   record_audio: false
   has_vocals: true
@@ -53,5 +61,6 @@ app:
   # - tasks.music.two_track_horizontal
   # - tasks.music.two_track_vertical
   # - tasks.wow.irradiated_upscale
-  - tasks.thumbnail.music_thumbnails
+  # - tasks.thumbnail.music_thumbnails
   # - tasks.wow.two_track_upload
+  - tasks.thumbnail.album_thumbnail

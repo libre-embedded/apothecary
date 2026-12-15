@@ -97,6 +97,28 @@ variants:
         color: logo.purple
         gradient_magnitude: *bg_gradient
 
+  - name: 1x1-red
+    data:
+      width: *width
+      height: *width
+      scale: *scale
+      gradient_magnitude: *gradient
+      color: logo.red
+      background:
+        color: logo.blue
+        gradient_magnitude: *bg_gradient
+
+  - name: 1x1-blue
+    data:
+      width: *width
+      height: *width
+      scale: *scale
+      gradient_magnitude: *gradient
+      color: logo.blue
+      background:
+        color: logo.red
+        gradient_magnitude: *bg_gradient
+
   # intro/outro and inner animation variants
   - name: 16x9-circle
     data:

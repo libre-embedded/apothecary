@@ -6,7 +6,7 @@ config:
   videos_subdir: &slug planet_nuisance_instrumental
   asset_subdir: *slug
 
-  youtube_name_suffix: " - Instrumental"
+  youtube_name_suffix: " Instrumental"
 
   fg_variant: red
   bg_variant: blue
@@ -19,14 +19,30 @@ config:
   x_offset: -108
   thumbnail_text_opacity: &opacity 0.666
 
+  # for 9x16
+  thumbnail_texts:
+    - y: 400
+      x: 144
+      size: 196
+      color: *color
+      opacity: *opacity
+      text: "\"Planet"
+    - y: 1720
+      x: 48
+      size: 196
+      color: *color
+      opacity: *opacity
+      text: "Nuisance\""
+
   record_audio: false
   has_vocals: false
 
 app:
   # - tasks.wow.irradiated_thumbnail
+  - tasks.thumbnail.music_thumbnails
   # - tasks.wow.irradiated_full
-  - tasks.wow.irradiated_animations
-  - tasks.wow.irradiated_horizontal
+  # - tasks.wow.irradiated_animations
+  # - tasks.wow.irradiated_horizontal
   # - tasks.wow.irradiated_vertical
   # - tasks.wow.irradiated_upscale
   # - tasks.wow.irradiated_upload
