@@ -264,9 +264,19 @@ async def two_track_animations(app: AppInfo) -> int:
     fps = app.config_param("fps", 0, strict=True)
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
+    fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
     bg_variant = app.config_param("bg_variant", DEFAULT_BACKGROUND)
 
     tasks = []
+
+    background_kwargs: dict[str, Any] = {
+        "compose": animated_background_monochrome_config,
+        "frame_data": irradiated_frame_data_meta,
+        "filter_depth": 2 * filter_depth,
+    }
+    if DEFAULT_FOREGROUND in (fg_variant, bg_variant):
+        background_kwargs["compose"] = animated_background_config
+        background_kwargs["frame_data"] = background_frame_data_meta
 
     output = base.joinpath(f"background.{suffix}")
     if not output.is_file():
@@ -278,13 +288,11 @@ async def two_track_animations(app: AppInfo) -> int:
                 fps,
                 width,
                 height,
-                compose=animated_background_config,
-                frame_data=background_frame_data_meta,
                 audio=base.joinpath(
                     f"{app.config_param('background_track', '', strict=True)}"
                     ".wav"
                 ),
-                filter_depth=2 * filter_depth,
+                **background_kwargs,
             )
         )
 
@@ -298,17 +306,13 @@ async def two_track_animations(app: AppInfo) -> int:
                 fps,
                 height,
                 width,
-                compose=animated_background_config,
-                frame_data=background_frame_data_meta,
                 audio=base.joinpath(
                     f"{app.config_param('background_track', '', strict=True)}"
                     ".wav"
                 ),
-                filter_depth=2 * filter_depth,
+                **background_kwargs,
             )
         )
-
-    fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
 
     output = base.joinpath(f"logo.{suffix}")
     if not output.is_file():
@@ -334,7 +338,9 @@ async def two_track_animations(app: AppInfo) -> int:
     # Waveform animations.
     assert (
         await waveform_webms_audio(
-            app, base.joinpath("instrumental.wav"), variant=fg_variant
+            app,
+            base.joinpath("instrumental.wav"),
+            variant=f"waveform-{fg_variant}",
         )
         == 0
     )
