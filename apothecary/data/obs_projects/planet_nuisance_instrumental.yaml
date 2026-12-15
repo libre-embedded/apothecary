@@ -1,0 +1,32 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug planet_nuisance_instrumental
+  asset_subdir: *slug
+
+  youtube_name_suffix: " - Instrumental"
+
+  fg_variant: red
+  bg_variant: blue
+  intro_variant: 16x9-red
+
+  youtube_name: "\"Planet Nuisance\""
+  album_text_color: &color white
+  music_thumbnail_variant: 16x9-red
+  youtube_keywords: []
+  x_offset: -108
+  thumbnail_text_opacity: &opacity 0.666
+
+  record_audio: false
+  has_vocals: false
+
+app:
+  # - tasks.wow.irradiated_thumbnail
+  # - tasks.wow.irradiated_full
+  - tasks.wow.irradiated_animations
+  - tasks.wow.irradiated_horizontal
+  # - tasks.wow.irradiated_vertical
+  # - tasks.wow.irradiated_upscale
+  # - tasks.wow.irradiated_upload
