@@ -8,11 +8,25 @@ config:
 
   youtube_name: "\"Planet Nuisance\""
 
-  # record_audio: false
+  record_audio: false
   has_vocals: true
 
-  tracks:
-    - instrumental
+  fg_variant: blue
+  bg_variant: red
+
+  mix: vocal
+  mixes:
+    vocal:
+      guitar: 0.8  # 0.5 for voice recording
+      vocals: 0.8
+
+  background_track: guitar
+  logo_track: vocals
+  # - guitar
+  # - vocals
+  tracks: []
 
 app:
-  - tasks.obs.record_song
+  # - tasks.obs.record_song
+  - tasks.music.two_track_animations
+  # - tasks.music.two_track_horizontal

@@ -264,7 +264,7 @@ async def two_track_animations(app: AppInfo) -> int:
     fps = app.config_param("fps", 0, strict=True)
     width = app.config_param("canvas_width", 0, strict=True)
     height = app.config_param("canvas_height", 0, strict=True)
-    variant = DEFAULT_BACKGROUND
+    bg_variant = app.config_param("bg_variant", DEFAULT_BACKGROUND)
 
     tasks = []
 
@@ -274,7 +274,7 @@ async def two_track_animations(app: AppInfo) -> int:
             logo_graphic(
                 output,
                 SvgenConfig(project="guild_background"),
-                variant,
+                bg_variant,
                 fps,
                 width,
                 height,
@@ -294,7 +294,7 @@ async def two_track_animations(app: AppInfo) -> int:
             logo_graphic(
                 output,
                 SvgenConfig(project="guild_background"),
-                f"{variant}-vertical",
+                f"{bg_variant}-vertical",
                 fps,
                 height,
                 width,
@@ -308,6 +308,8 @@ async def two_track_animations(app: AppInfo) -> int:
             )
         )
 
+    fg_variant = app.config_param("fg_variant", DEFAULT_FOREGROUND)
+
     output = base.joinpath(f"logo.{suffix}")
     if not output.is_file():
         logo_width = round(min(width, height) * 0.9)
@@ -315,7 +317,7 @@ async def two_track_animations(app: AppInfo) -> int:
             logo_graphic(
                 output,
                 SvgenConfig(project="guild"),
-                DEFAULT_FOREGROUND,
+                fg_variant,
                 fps,
                 logo_width,
                 logo_width,
@@ -331,7 +333,10 @@ async def two_track_animations(app: AppInfo) -> int:
 
     # Waveform animations.
     assert (
-        await waveform_webms_audio(app, base.joinpath("instrumental.wav")) == 0
+        await waveform_webms_audio(
+            app, base.joinpath("instrumental.wav"), variant=fg_variant
+        )
+        == 0
     )
 
     return 0
