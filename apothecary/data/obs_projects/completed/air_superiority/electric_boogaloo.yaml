@@ -1,0 +1,62 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug electric_boogaloo
+  asset_subdir: *slug
+
+  youtube_name: Who Do You Play For
+  youtube_keywords: []
+  font_scalar: 0.9
+  x_offset: -96
+  thumbnail_text_opacity: &opacity 0.75
+
+  thumbnail_texts:
+    - y: 400
+      x: 64
+      size: 164
+      opacity: *opacity
+      text: Who Do You
+      color: lime
+    - y: 1720
+      x: 64
+      size: 196
+      opacity: *opacity
+      text: Play For
+      color: lime
+
+  record_audio: false
+  has_vocals: true
+
+  keys_track_name: synth
+
+  fg_variant: purple
+  bg_variant: yellow
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+
+  mix: instrumental
+  mixes:
+    vocal:
+      bass: 1.0  # drop to 0.75
+      synth: 0.25
+      drums: 0.6
+      vocals: 0.8
+    instrumental:
+      bass: 1.0  # drop to 0.75
+      synth: 0.3
+      drums: 0.7
+    vocal_record:
+      instrumental_draft: 0.8
+  tracks:
+    - bass
+    - synth
+    - drums
+    # - vocals
+    # - instrumental_draft
+
+app:
+  # - tasks.obs.record_song
+  - tasks.thumbnail.music_thumbnails
+  # - tasks.shorts.produce_track

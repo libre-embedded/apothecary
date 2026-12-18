@@ -1,0 +1,59 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug battlecruiser_operational
+  asset_subdir: *slug
+
+  youtube_name: Battlecruiser Operational
+  youtube_keywords: []
+  thumbnail_text_opacity: &opacity 0.75
+  font_scalar: 0.7
+  x_offset: -96
+
+  # for 9x16
+  thumbnail_texts:
+    - y: 400
+      x: 32
+      size: 132
+      color: lime
+      opacity: *opacity
+      text: Battlecruiser
+    - y: 1720
+      x: 48
+      size: 156
+      color: lime
+      opacity: *opacity
+      text: Operational
+
+  # record_video: false
+  record_audio: false
+
+  mix: vocal
+  mixes:
+    vocal:
+      drums: 1.0  # manually pan to 0.7 and back
+      vocals: 0.7
+  tracks:
+    - drums
+    - vocals
+
+  fg_variant: lime
+
+  intro_outro_variant: purple
+
+  background_track: drums
+  logo_track: vocals
+
+  music_thumbnail_variant: 16x9-purple
+  music_thumbnail_variant1: 16x9-yellow
+
+app:
+  # - tasks.obs.record_song
+  # - tasks.music.two_track_animations
+  # - tasks.music.two_track_horizontal
+  - tasks.thumbnail.music_thumbnails
+  # - tasks.music.two_track_vertical
+  # - tasks.wow.irradiated_upscale
+  # - tasks.wow.two_track_upload

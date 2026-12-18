@@ -1,0 +1,72 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug a3
+  asset_subdir: *slug
+
+  youtube_name: Fake Cartman
+  youtube_keywords: []
+
+  # record_video: false
+  record_audio: false
+
+  keys_track_name: piano
+
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+  fg_variant: dred
+  bg_variant: green
+  thumbnail_text_opacity: &opacity 0.85
+
+  # for 9x16
+  thumbnail_texts:
+    - y: 400
+      x: 256
+      size: 256
+      color: DarkGreen
+      opacity: *opacity
+      text: Fake
+    - y: 1720
+      x: 64
+      size: 224
+      color: DarkGreen
+      opacity: *opacity
+      text: Cartman
+
+  album_text_color: DarkRed
+  album_text_color1: DarkGreen
+
+  has_vocals: true
+  mix: instrumental_mix
+  mixes:
+    vocal_mix:
+      piano: 1.0  # drop to 0.55
+      drums: 0.55
+      bass: 0.55
+      vocals: 0.55
+    instrumental_mix:
+      piano: 1.0  # drop to 0.6
+      drums: 0.55
+      bass: 0.55
+    vocal_record:
+      instrumental_draft: 0.8
+  tracks:
+    - piano
+    - drums
+    - bass
+    # - vocals
+    # - instrumental_draft
+
+app:
+  # - tasks.obs.record_song
+  # - tasks.music.music_video_backgrounds
+  # - tasks.shorts.instrumental_full
+  # - tasks.thumbnail.music_thumbnails
+  # - tasks.shorts.instrumental_short
+  # - tasks.shorts.vocals_full
+  # - tasks.shorts.vocals_short
+  # - tasks.shorts.upscale_4k_music
+  # - tasks.shorts.upload_youtube_music
+  - tasks.thumbnail.music_thumbnails

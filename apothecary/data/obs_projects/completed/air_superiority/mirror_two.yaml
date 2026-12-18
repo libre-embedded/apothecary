@@ -1,0 +1,63 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug mirror_two
+  asset_subdir: *slug
+
+  youtube_name: Mirror Too
+  youtube_keywords: []
+
+  record_audio: false
+  has_vocals: true
+  keys_track_name: guitar
+
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+  album_text_color: &color GhostWhite
+  album_text_color1: *color
+  thumbnail_text_opacity: &opacity 0.85
+
+  # 16x9
+  x_offset: -32
+  y_offset: -32
+
+  thumbnail_texts:
+    - y: 400
+      x: 96
+      size: 256
+      color: *color
+      opacity: *opacity
+      text: Mirror
+    - y: 1720
+      x: 284
+      size: 256
+      color: *color
+      opacity: *opacity
+      text: Too
+
+  mix: vocal
+  mixes:
+    instrumental:
+      bass: 1.0  # drop to 0.6
+      drums: 0.6
+      guitar: 0.6
+    vocal:
+      instrumental: 1.0  # drop to 0.7
+      vocals: 0.7
+  tracks:
+    # - bass
+    # - drums
+    # - guitar
+    - instrumental
+    - vocals
+
+app:
+  # - tasks.obs.record_song
+  # - tasks.thumbnail.music_thumbnails
+  # - tasks.shorts.produce_track
+  # - tasks.shorts.vocals_short
+  # - tasks.publish.upscale_4k_music
+  # - tasks.publish.upload_youtube_music
+  - tasks.thumbnail.music_thumbnails

@@ -1,0 +1,54 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug vons
+  asset_subdir: *slug
+
+  youtube_name: Von's
+  youtube_keywords: []
+
+  record_audio: false
+
+  keys_track_name: guitar
+
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+  fg_variant: dred
+  bg_variant: green
+  thumbnail_text_opacity: &opacity 0.85
+  album_text_color: blue
+  album_text_color1: blue
+
+  font_scalar: 1.4
+  x_offset: 256
+  y_offset: 72
+
+  has_vocals: true
+  mix: instrumental_mix
+  mixes:
+    vocal:
+      drums: 0.5
+      bass: 0.5
+    vocal_record:
+      instrumental_draft: 0.7
+    vocal_mix:
+      drums: 1.0  # drop to 0.6
+      bass: 0.55
+      guitar: 0.5
+      vocals: 0.6
+    instrumental_mix:
+      drums: 1.0  # drop to 0.6
+      bass: 0.55
+      guitar: 0.6
+  tracks:
+    - drums
+    - bass
+    - guitar
+    # - vocals
+
+app:
+  # - tasks.obs.record_song
+  # - tasks.shorts.produce_track
+  - tasks.thumbnail.music_thumbnails

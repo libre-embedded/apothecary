@@ -523,11 +523,14 @@ async def vocals_base(app: AppInfo, kind: VideoType) -> int:
 
         # could hoist '2' variant to param at some point
         source = "Intro Animation"
-        color_str = (
-            color[:2]
-            if color in (DEFAULT_BACKGROUND, DEFAULT_FOREGROUND)
-            else color
-        )
+        color_str = app.config_param(
+            "intro_variant",
+            (
+                color[:2]
+                if color in (DEFAULT_BACKGROUND, DEFAULT_FOREGROUND)
+                else color
+            ),
+        ).replace("16x9-", "")
         intro_outro_name = (
             f"{'9x16' if is_portrait else '16x9'}-{color_str}-2.{suffix}"
         )

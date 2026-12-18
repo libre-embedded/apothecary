@@ -1,0 +1,57 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug hecklers
+  asset_subdir: *slug
+
+  youtube_name: Unrepentant Hecklers
+  youtube_keywords: []
+
+  has_vocals: true
+
+  keys_track_name: piano
+  record_audio: false
+
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+  album_text_color: &color GhostWhite
+  album_text_color1: *color
+  thumbnail_text_opacity: &opacity 0.85
+
+  font_scalar: 0.85
+  x_offset: -108
+
+  thumbnail_texts:
+    - y: 400
+      x: 48
+      size: 152
+      color: *color
+      opacity: *opacity
+      text: Unrepentant
+    - y: 1720
+      x: 96
+      size: 192
+      color: *color
+      opacity: *opacity
+      text: Hecklers
+
+  mix: instrumental
+  mixes:
+    instrumental:
+      piano: 1.0  # drop to 0.7
+      bass: 0.6
+      drums: 0.7
+      # vocals: 0.75
+  tracks:
+    - piano
+    - bass
+    - drums
+    # - vocals
+
+app:
+  # - tasks.obs.record_song
+  # - tasks.thumbnail.music_thumbnails
+  # - tasks.shorts.produce_track
+  - tasks.thumbnail.music_thumbnails

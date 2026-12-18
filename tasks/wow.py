@@ -63,7 +63,7 @@ async def irradiated_thumbnail(app: AppInfo) -> int:
 
     await thumbnail_base(
         app,
-        "16x9-wh",
+        app.config_param("irradiated_thumbnail_variant", "16x9-wh"),
         color=app.config_param("irradiated_thumbnail_color", "GhostWhite"),
         clean=True,
     )

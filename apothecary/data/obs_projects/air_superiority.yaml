@@ -1,0 +1,18 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug album03
+  asset_subdir: *slug
+
+  youtube_name: Air Superiority
+  album_text_color: logo.yellow
+  album_thumbnail_variant: 1x1-yellow
+  thumbnail_text_opacity: 0.75
+  font_scalar: 0.8
+  x_offset: 96
+  y_offset: -24
+
+app:
+  - tasks.thumbnail.album_thumbnail

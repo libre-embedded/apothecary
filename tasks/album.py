@@ -627,7 +627,7 @@ async def waveform_webms_audio(
                         logo_width,
                         frame_data=corner_frame_data_meta,
                         audio=audio,
-                        filter_depth=filter_depth,
+                        filter_depth=2 * filter_depth,
                     )
                 )
             )
@@ -649,7 +649,7 @@ async def waveform_webms_audio(
                         compose=animated_background_config,
                         frame_data=background_frame_data_meta,
                         audio=audio,
-                        filter_depth=2 * filter_depth,
+                        filter_depth=4 * filter_depth,
                     )
                 )
             )
@@ -667,7 +667,7 @@ async def waveform_webms_audio(
                         compose=animated_background_config,
                         frame_data=background_frame_data_meta,
                         audio=audio,
-                        filter_depth=2 * filter_depth,
+                        filter_depth=4 * filter_depth,
                     )
                 )
             )

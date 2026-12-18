@@ -64,6 +64,32 @@ variants:
       width: *height
       height: *width
 
+  - name: dred
+    data:
+      color: DarkRed
+  - name: green
+    data:
+      color: DarkGreen
+  - name: dred-vertical
+    data:
+      color: DarkRed
+      width: *height
+      height: *width
+  - name: green-vertical
+    data:
+      color: DarkGreen
+      width: *height
+      height: *width
+
+  - name: lime
+    data:
+      color: lime
+  - name: lime-vertical
+    data:
+      color: lime
+      width: *height
+      height: *width
+
   - name: jovianfg
     data:
       color: jupiter.primary

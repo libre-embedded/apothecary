@@ -1,0 +1,19 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug a_piano
+  asset_subdir: *slug
+
+  youtube_name: todo
+
+  mix: vocal
+  mixes:
+    vocal:
+      piano: 0.7
+  tracks:
+    - piano
+
+app:
+  - tasks.obs.record_song

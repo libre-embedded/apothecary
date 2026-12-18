@@ -1,0 +1,62 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug never
+  asset_subdir: *slug
+
+  youtube_name: Sadism Fractal
+  youtube_keywords: []
+
+  record_audio: false
+
+  keys_track_name: piano
+  has_vocals: true
+
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+  album_text_color: &color GhostWhite
+  album_text_color1: *color
+  thumbnail_text_opacity: &opacity 0.85
+
+  x_offset: -64
+
+  thumbnail_texts:
+    - y: 400
+      x: 96
+      size: 256
+      color: *color
+      opacity: *opacity
+      text: Sadism
+    - y: 1720
+      x: 32
+      size: 256
+      color: *color
+      opacity: *opacity
+      text: Fractal
+
+  mix: vocal
+  mixes:
+    instrumental:
+      piano: 1.0  # drop to 0.5
+      bass: 0.5
+      drums: 0.5
+    vocal:
+      instrumental: 1.0  # drop to 0.7
+      vocals: 0.7
+  tracks:
+    # - piano
+    # - bass
+    # - drums
+    - instrumental
+    - vocals
+
+app:
+  # - tasks.obs.record_song
+  # - tasks.thumbnail.music_thumbnails
+  # - tasks.shorts.produce_track
+  # - tasks.shorts.vocals_short
+  # - tasks.publish.upscale_4k_music
+  # - tasks.publish.upload_youtube_music
+  - tasks.thumbnail.music_thumbnails

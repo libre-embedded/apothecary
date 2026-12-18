@@ -105,8 +105,14 @@ async def music_thumbnails(app: AppInfo) -> int:
     """Create YouTube video thumbnails."""
 
     variants = [
-        app.config_param("music_thumbnail_variant", "16x9-wh"),
-        app.config_param("music_thumbnail_variant1", "16x9-bl"),
+        app.config_param(
+            "intro_variant",
+            app.config_param("music_thumbnail_variant", "16x9-wh"),
+        ),
+        app.config_param(
+            "outro_variant",
+            app.config_param("music_thumbnail_variant1", "16x9-bl"),
+        ),
     ]
     variants.append(variants[0].replace("16x9", "9x16"))
     variants.append(variants[1].replace("16x9", "9x16"))

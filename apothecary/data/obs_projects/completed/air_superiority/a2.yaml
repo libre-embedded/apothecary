@@ -1,0 +1,62 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug a2
+  asset_subdir: *slug
+
+  youtube_name: Necromantic Gluttons
+  youtube_keywords: []
+
+  record_audio: false
+
+  keys_track_name: piano
+  has_vocals: true
+
+  intro_variant: 16x9-purple  # vocal transitions
+  outro_variant: 16x9-yellow  # instrumental transitions
+  album_text_color: &color GhostWhite
+  album_text_color1: *color
+  thumbnail_text_opacity: &opacity 0.85
+
+  font_scalar: 0.85
+  x_offset: -96
+
+  thumbnail_texts:
+    - y: 400
+      x: 96
+      size: 144
+      color: *color
+      opacity: *opacity
+      text: Necromantic
+    - y: 1720
+      x: 64
+      size: 196
+      color: *color
+      opacity: *opacity
+      text: Gluttons
+
+  mix: vocal_mix
+  mixes:
+    vocal:
+      piano: 0.6
+      drums: 0.6
+    vocal_record:
+      instrumental: 0.7
+    vocal_mix:
+      vocals: 1.0  # drop to 0.8
+      piano: 1.0  # drop to 0.6
+      drums: 0.6
+      bass: 0.65
+  tracks:
+    - piano
+    - drums
+    - bass
+    - vocals
+    # - instrumental
+
+app:
+  # - tasks.obs.record_song
+  - tasks.thumbnail.music_thumbnails
+  # - tasks.shorts.produce_track

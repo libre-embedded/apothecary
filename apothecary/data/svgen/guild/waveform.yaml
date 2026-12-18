@@ -32,6 +32,20 @@ variants:
       <<: *waveform_base
       color: logo.blue
 
+  - name: waveform-dred
+    data:
+      <<: *waveform_base
+      color: DarkRed
+  - name: waveform-green
+    data:
+      <<: *waveform_base
+      color: DarkGreen
+
+  - name: waveform-lime
+    data:
+      <<: *waveform_base
+      color: lime
+
   - name: waveform-jovianfg
     data:
       <<: *waveform_base

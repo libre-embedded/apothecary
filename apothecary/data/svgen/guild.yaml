@@ -20,6 +20,16 @@ variants:
   - name: blue
     data:
       color: logo.blue
+  - name: lime
+    data:
+      color: lime
+
+  - name: dred
+    data:
+      color: DarkRed
+  - name: green
+    data:
+      color: DarkGreen
 
   - name: jovianfg
     data:

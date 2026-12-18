@@ -283,9 +283,9 @@ async def two_track_animations(app: AppInfo) -> int:
     background_kwargs: dict[str, Any] = {
         "compose": animated_background_monochrome_config,
         "frame_data": irradiated_frame_data_meta,
-        "filter_depth": 2 * filter_depth,
+        "filter_depth": 4 * filter_depth,
     }
-    if DEFAULT_FOREGROUND in (fg_variant, bg_variant):
+    if bg_variant == DEFAULT_BACKGROUND:
         background_kwargs["compose"] = animated_background_config
         background_kwargs["frame_data"] = background_frame_data_meta
 
@@ -340,7 +340,7 @@ async def two_track_animations(app: AppInfo) -> int:
                 audio=base.joinpath(
                     f"{app.config_param('logo_track', '', strict=True)}.wav"
                 ),
-                filter_depth=filter_depth,
+                filter_depth=2 * filter_depth,
             )
         )
 

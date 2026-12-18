@@ -1,0 +1,28 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug battlecruiser_operational_instrumental
+  asset_subdir: *slug
+
+  youtube_name: Battlecruiser Operational
+  youtube_name_suffix: " Instrumental"
+  youtube_keywords: []
+  thumbnail_text_opacity: 0.75
+  font_scalar: 0.7
+  x_offset: -96
+
+  fg_variant: black
+  bg_variant: lime
+  intro_variant: 16x9-yellow
+  irradiated_thumbnail_variant: 16x9-yellow
+  irradiated_thumbnail_color: lime
+
+app:
+  # - tasks.wow.irradiated_thumbnail
+  # - tasks.wow.irradiated_animations
+  # - tasks.wow.irradiated_horizontal
+  - tasks.wow.irradiated_vertical
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.irradiated_upload
