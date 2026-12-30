@@ -1,0 +1,20 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug lets_be_frank
+  asset_subdir: *slug
+
+  youtube_name: Let's Be Frank
+  youtube_keywords: []
+
+  mix: vocal
+  mixes:
+    vocal:
+      instrumental: 0.8
+  tracks:
+    - instrumental
+
+app:
+  - tasks.obs.record_song
