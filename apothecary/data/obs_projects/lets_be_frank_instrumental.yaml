@@ -1,0 +1,27 @@
+---
+includes:
+  - base.yaml
+
+config:
+  videos_subdir: &slug lets_be_frank_instrumental
+  asset_subdir: *slug
+
+  youtube_name: Let's Be Frank
+  youtube_name_suffix: " Instrumental"
+  youtube_keywords: []
+  irradiated_thumbnail_color: lime
+  irradiated_thumbnail_variant: 16x9-bl
+  intro_variant: 16x9-bl
+  x_offset: -96
+
+  grayscale: true
+  fg_variant: black
+  bg_variant: white
+
+app:
+  # - tasks.wow.irradiated_thumbnail
+  # - tasks.wow.irradiated_animations
+  # - tasks.wow.irradiated_horizontal
+  # - tasks.wow.irradiated_vertical
+  - tasks.wow.irradiated_upscale
+  - tasks.wow.irradiated_upload

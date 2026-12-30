@@ -8,13 +8,41 @@ config:
 
   youtube_name: Let's Be Frank
   youtube_keywords: []
+  x_offset: -96
 
-  mix: vocal
+  # for 9x16
+  thumbnail_texts:
+    - y: 400
+      x: 96
+      size: 192
+      color: lime
+      text: Let's Be
+    - y: 1720
+      x: 256
+      size: 192
+      color: lime
+      text: Frank
+
+  mix: vocal_mix
   mixes:
-    vocal:
-      instrumental: 0.8
+    vocal_mix:
+      piano: 1.0  # drop to 0.7
+      vocals: 0.9
   tracks:
-    - instrumental
+    - piano
+    - vocals
+
+  record_audio: false
+
+  background_track: piano
+  logo_track: vocals
 
 app:
-  - tasks.obs.record_song
+  # - tasks.obs.record_song
+  # - tasks.music.two_track_animations
+  # - tasks.music.two_track_horizontal
+  # - tasks.thumbnail.music_thumbnails
+  # - tasks.music.two_track_vertical
+  # - tasks.wow.irradiated_upscale
+  # - tasks.wow.two_track_upload
+  - tasks.thumbnail.music_thumbnails
